@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Admin · Brynn.World</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <header class="nav">
+    <a class="brand" href="/">🌙 Brynn<span class="dot">.World</span> <small class="admin-tag">admin</small></a>
+    <nav><a href="/" target="_blank">View site ↗</a></nav>
+    <button class="link-btn" id="logout" hidden>Sign out</button>
+  </header>
+
+  <main class="admin">
+    <!-- LOGIN -->
+    <section class="panel login" id="loginPanel" hidden>
+      <h2>Sign in</h2>
+      <form id="loginForm">
+        <label>Admin password <input type="password" name="password" autocomplete="current-password" required autofocus /></label>
+        <button class="btn btn-twitch" type="submit">Sign in</button>
+        <p class="msg" id="loginMsg"></p>
+      </form>
+    </section>
+
+    <!-- SETTINGS -->
+    <form id="settingsForm" hidden>
+      <section class="panel">
+        <h2>🌙 Site</h2>
+        <div class="fields">
+          <label>Display name <input name="site.displayName" /></label>
+          <label>Tagline <input name="site.tagline" /></label>
+          <label class="wide">About text <textarea name="site.about" rows="3"></textarea></label>
+          <label>YouTube URL <input name="site.socials.youtube" placeholder="https://youtube.com/@…" /></label>
+          <label>TikTok URL <input name="site.socials.tiktok" placeholder="https://tiktok.com/@…" /></label>
+          <label>Instagram URL <input name="site.socials.instagram" placeholder="https://instagram.com/…" /></label>
+          <label>X / Twitter URL <input name="site.socials.x" placeholder="https://x.com/…" /></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <h2>🟣 Twitch</h2>
+          <span class="badge" id="twitchBadge"></span>
+        </div>
+        <details class="help">
+          <summary>Where do I get these?</summary>
+          <ol>
+            <li>Go to <b>dev.twitch.tv/console</b> and sign in with the Twitch account (turn on 2-factor auth if asked).</li>
+            <li>Click <b>Register Your Application</b>. Name: <i>Brynn.World</i>. OAuth Redirect URL: <code>http://localhost</code>. Category: <i>Website Integration</i>. Client type: <i>Confidential</i>.</li>
+            <li>Open the app, copy the <b>Client ID</b>, then click <b>New Secret</b> and copy the <b>Client Secret</b>.</li>
+          </ol>
+          <p>This powers: live status, viewer count, follower count, past broadcasts, clips and the stream schedule.</p>
+        </details>
+        <div class="fields">
+          <label>Channel name <input name="twitch.channel" placeholder="e.g. brynn" /></label>
+          <label>Client ID <input name="twitch.clientId" autocomplete="off" /></label>
+          <label class="wide">Client Secret <input name="twitch.clientSecret" type="password" autocomplete="new-password" placeholder="Leave blank to keep the saved secret" /></label>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn ghost" data-test="twitch">Test Twitch connection</button>
+          <span class="msg" data-msg="twitch"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <h2>💬 Discord</h2>
+          <span class="badge" id="discordBadge"></span>
+        </div>
+        <details class="help">
+          <summary>Where do I get these?</summary>
+          <ul>
+            <li><b>Invite link</b> (simplest): in Discord, right-click the server → <i>Invite People</i> → <i>Edit invite link</i> → set to <i>Never expire</i>. This alone gives member and online counts.</li>
+            <li><b>Server ID</b>: Discord Settings → Advanced → turn on <i>Developer Mode</i>, then right-click the server icon → <i>Copy Server ID</i>. Also turn on <i>Server Settings → Widget → Enable Server Widget</i> to show online member avatars.</li>
+            <li><b>Bot token</b> (optional, for exact counts and Discord scheduled events): <b>discord.com/developers/applications</b> → New Application → Bot → <i>Reset Token</i> and copy it. Then OAuth2 → URL Generator → scope <i>bot</i>, no permissions needed → open the link and add the bot to the server.</li>
+            <li><b>Webhook URL</b> (optional, for "I'm live!" posts): channel settings → Integrations → Webhooks → New Webhook → <i>Copy Webhook URL</i>.</li>
+          </ul>
+        </details>
+        <div class="fields">
+          <label>Invite link <input name="discord.inviteUrl" placeholder="https://discord.gg/…" /></label>
+          <label>Server ID <input name="discord.guildId" placeholder="e.g. 123456789012345678" inputmode="numeric" /></label>
+          <label class="wide">Bot token <input name="discord.botToken" type="password" autocomplete="new-password" placeholder="Optional. Leave blank to keep the saved token" /></label>
+          <label class="wide">Webhook URL <input name="discord.webhookUrl" type="password" autocomplete="new-password" placeholder="Optional. Leave blank to keep the saved URL" /></label>
+          <label class="check wide"><input type="checkbox" name="discord.liveAnnounce" /> Post to Discord automatically when the Twitch stream goes live</label>
+          <label class="wide">Go-live message <input name="discord.liveMessage" />
+            <small>Placeholders: {name} {title} {game} {url}. Add @everyone if you want a ping.</small></label>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn ghost" data-test="discord">Test Discord connection</button>
+          <button type="button" class="btn ghost" data-test="webhook">Send test webhook message</button>
+          <span class="msg" data-msg="discord"></span>
+          <span class="msg" data-msg="webhook"></span>
+        </div>
+      </section>
+
+      <div class="savebar">
+        <span class="msg" id="saveMsg"></span>
+        <button class="btn btn-twitch" type="submit">Save settings</button>
+      </div>
+    </form>
+  </main>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>
