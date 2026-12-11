@@ -4,32 +4,30 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Brynn.World</title>
-  <meta name="description" content="Brynn's little planet: live streams, schedule, clips and the community Discord. Drag to explore." />
+  <meta name="description" content="Brynn's little planet: live streams, schedule, clips, merch and the community Discord. Drag to explore." />
+  <meta name="theme-color" content="#111735" />
   <meta property="og:title" content="Brynn.World" />
   <meta property="og:description" content="A tiny planet of streams, clips and community. Come explore." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪐</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
-  <script type="importmap">
-    { "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/addons/" } }
-  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/site.css" />
+  <link rel="modulepreload" href="/dist/site.js" />
 </head>
-<body class="world-page">
-  <!-- 3D globe renders here -->
+<body>
+  <!-- the 3D planet draws here -->
   <div id="world" aria-hidden="true"></div>
 
-  <!-- Overlay -->
   <header class="hud-top">
     <h1 class="world-title"><span data-bind="displayName">Brynn</span>.World</h1>
     <p class="hint">drag to explore · click a building to enter ✨</p>
-    <p class="status" id="heroStatus"></p>
+    <p class="status" id="heroStatus" aria-live="polite"></p>
   </header>
 
-  <a class="admin-link" href="/admin" title="Admin" aria-label="Admin page">⚙️</a>
-
-  <div class="stardust" id="stardust" hidden>✨ <b id="stardustCount">0</b> stardust</div>
+  <a class="corner-btn admin-link" href="/admin/" title="Admin" aria-label="Admin page">⚙️</a>
+  <div class="corner-btn stardust" id="stardust" hidden>✨ <b id="stardustCount">0</b> stardust</div>
 
   <nav class="places" aria-label="Places on the planet">
     <button data-place="theatre">🎭 <span>Theatre</span><i class="live-dot" id="navLive" hidden></i></button>
@@ -41,15 +39,15 @@
     <button data-place="merch">🛍️ <span>Merch Shop</span></button>
   </nav>
 
-  <!-- One dialog; the clicked place's section is shown inside it -->
-  <dialog id="placeDialog" aria-labelledby="dialogTitle">
+  <!-- One panel; the clicked place's section is shown inside it. -->
+  <dialog id="placeDialog" aria-label="Place on the planet">
     <button class="close" id="dialogClose" aria-label="Close">✕</button>
 
     <section data-section="live">
-      <h2 id="dialogTitle">🎭 The Theatre</h2>
+      <h2>🎭 The Theatre</h2>
       <p class="sub" id="liveSub">Brynn's stream plays here.</p>
       <div class="player" id="player">
-        <div class="player-empty">The stage is dark. Connect Twitch in the admin panel to show the stream here.</div>
+        <div class="player-empty">The stage is dark for now. Check back soon!</div>
       </div>
       <div class="row">
         <span class="chip" id="followersChip" hidden>💜 <b id="statFollowers">—</b> followers</span>
@@ -103,6 +101,7 @@
       <p class="sub">Every place to find Brynn, all in one mailbag.</p>
       <div class="socials" id="socials"><p class="empty">No links added yet.</p></div>
     </section>
+
     <section data-section="merch">
       <h2>🛍️ The Merch Shop</h2>
       <p class="sub">Take a little piece of Brynn.World home with you.</p>
@@ -111,7 +110,6 @@
     </section>
   </dialog>
 
-  <script src="/app.js"></script>
-  <script type="module" src="/world.js"></script>
+  <script type="module" src="/dist/site.js"></script>
 </body>
 </html>

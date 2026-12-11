@@ -1,0 +1,200 @@
+// The admin page: sign in, tabs, the overview, saving, connection tests and merch products.
+import { $, $$, el } from '../shared/dom.js';
+
+const form = $('#settingsForm');
+let dirty = false;
+let current = null; // last settings from the server (secrets masked)
+
+// ---- helpers -------------------------------------------------------------------
+function show(node, text, kind = '') { node.textContent = text; node.className = `result ${kind}`; }
+
+async function api(method, url, body) {
+  const res = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body && JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && url !== '/api/admin/login') { showLogin(); throw new Error('Please sign in again.'); }
+  if (!res.ok) throw new Error(data.error || `Something went wrong (${res.status})`);
+  return data;
+}
+
+const getPath = (obj, path) => path.split('.').reduce((o, k) => o?.[k], obj);
+function setPath(obj, path, val) {
+  const keys = path.split('.'), last = keys.pop();
+  keys.reduce((o, k) => (o[k] ??= {}), obj)[last] = val;
+}
+
+function setDirty(v) {
+  dirty = v;
+  $('#saveBtn').disabled = !v;
+  if (v) show($('#saveMsg'), 'You have unsaved changes');
+}
+
+// ---- tabs (remembered in the address, e.g. /admin/#twitch) -----------------------
+function openTab(name) {
+  if (!$(`.page[data-page="${name}"]`)) name = 'overview';
+  $$('.page').forEach((p) => p.classList.toggle('active', p.dataset.page === name));
+  $$('.tabs-nav a').forEach((a) => a.classList.toggle('active', a.dataset.tab === name));
+  window.scrollTo({ top: 0 });
+}
+addEventListener('hashchange', () => openTab(location.hash.slice(1)));
+
+// ---- overview + status dots ------------------------------------------------------
+function statusOf(s) {
+  const socials = Object.values(s.site.socials).filter(Boolean).length;
+  return [
+    { tab: 'site', title: '🌙 Site', on: true, state: `${s.site.displayName}.World`, detail: `${socials} social link${socials === 1 ? '' : 's'}` },
+    { tab: 'twitch', title: '🟣 Twitch', on: Boolean(s.twitch.channel && s.twitch.clientId && s.twitch.clientSecretSet),
+      state: s.twitch.clientSecretSet ? 'Set up' : 'Not set up', detail: s.twitch.channel ? `twitch.tv/${s.twitch.channel}` : 'Needed for the live stream' },
+    { tab: 'discord', title: '💬 Discord', on: Boolean(s.discord.inviteUrl || s.discord.guildId),
+      state: s.discord.inviteUrl || s.discord.guildId ? 'Set up' : 'Not set up',
+      detail: [s.discord.guildId && 'online list', s.discord.botTokenSet && 'bot'].filter(Boolean).join(' + ') || 'Invite link only' },
+    { tab: 'discord', title: '📣 "I\'m live!" posts', on: Boolean(s.discord.liveAnnounce && s.discord.webhookUrlSet),
+      state: s.discord.liveAnnounce && s.discord.webhookUrlSet ? 'On' : 'Off', detail: 'Posts in Discord when Brynn goes live' },
+    { tab: 'merch', title: '🛍️ Merch', on: s.merch.items.length > 0,
+      state: s.merch.items.length ? `${s.merch.items.length} product${s.merch.items.length === 1 ? '' : 's'}` : 'No products yet', detail: 'Shown in the Merch Shop' },
+  ];
+}
+
+function renderStatus(s) {
+  const items = statusOf(s);
+  $('#statusGrid').replaceChildren(...items.map((it) => el('button', { type: 'button', class: 'status-card', onclick: () => { location.hash = it.tab; } },
+    el('span', { class: 'title', text: it.title }),
+    el('span', { class: `state ${it.on ? 'on' : 'off'}`, text: `${it.on ? '✓' : '○'} ${it.state}` }),
+    el('span', { class: 'detail', text: it.detail }))));
+  $('[data-dot="twitch"]').classList.toggle('on', items[1].on);
+  $('[data-dot="discord"]').classList.toggle('on', items[2].on);
+  $('[data-dot="announce"]').classList.toggle('on', items[3].on);
+  // Open the how-to guides only while something isn't set up yet.
+  $('[data-guide="twitch"]').open = !items[1].on;
+  $('[data-guide="discord"]').open = !items[2].on;
+  $$('[data-bind="displayName"]').forEach((n) => { n.textContent = s.site.displayName; });
+}
+
+// ---- secret fields: never shown, but you can see one is saved and remove it -------
+function renderSecret(input, maskedValue) {
+  input.value = '';
+  delete input.dataset.clear;
+  input.placeholder = maskedValue ? 'Saved. Paste a new one to replace it.' : '';
+  let note = input.parentElement.querySelector('.secret-saved');
+  if (!maskedValue) { note?.remove(); return; }
+  if (!note) { note = el('span', { class: 'secret-saved' }); input.after(note); }
+  note.replaceChildren(`✓ Saved (${maskedValue})`, el('button', { type: 'button', text: 'Remove', onclick: () => {
+    input.dataset.clear = '1';
+    note.replaceChildren('Will be removed when you save');
+    setDirty(true);
+  } }));
+}
+
+// ---- merch rows ---------------------------------------------------------------
+const MERCH_FIELDS = [['name', 'Product name', 'Cozy Planet Hoodie'], ['price', 'Price', '$45'], ['image', 'Picture link', 'https://…/hoodie.jpg'], ['url', 'Buy link', 'https://…/products/hoodie']];
+
+function merchRow(item = {}) {
+  const thumb = el('div', { class: 'thumb', text: '🛍️' });
+  const showThumb = (url) => {
+    if (!/^https:\/\//.test(url)) { thumb.replaceChildren('🛍️'); return; }
+    thumb.replaceChildren(el('img', { src: url, alt: '', onerror: () => thumb.replaceChildren('⚠️') }));
+  };
+  const row = el('div', { class: 'merch-row' }, thumb,
+    ...MERCH_FIELDS.map(([field, label, ph]) => el('label', {}, label,
+      el('input', { 'data-field': field, placeholder: ph, value: item[field] || '', onchange: field === 'image' ? (e) => showThumb(e.target.value.trim()) : null }))),
+    el('button', { type: 'button', class: 'remove', text: 'Remove', onclick: () => { row.remove(); setDirty(true); } }));
+  showThumb(item.image || '');
+  return row;
+}
+
+$('#addMerch').addEventListener('click', () => {
+  const r = merchRow();
+  $('#merchItems').append(r);
+  r.querySelector('input').focus();
+});
+
+// ---- fill & collect --------------------------------------------------------------
+function fill(s) {
+  current = s;
+  for (const input of $$('[name]', form)) {
+    const v = getPath(s, input.name);
+    if (input.type === 'checkbox') input.checked = Boolean(v);
+    else if (input.type === 'password') renderSecret(input, v);
+    else input.value = v ?? '';
+  }
+  $('#merchItems').replaceChildren(...s.merch.items.map(merchRow));
+  renderStatus(s);
+  setDirty(false);
+}
+
+function collect() {
+  const out = {};
+  for (const input of $$('[name]', form)) {
+    let v = input.type === 'checkbox' ? input.checked : input.value.trim();
+    if (input.dataset.clear) v = '__clear__';
+    setPath(out, input.name, v);
+  }
+  out.merch.items = $$('.merch-row').map((row) => Object.fromEntries($$('[data-field]', row).map((i) => [i.dataset.field, i.value.trim()])))
+    .filter((it) => it.name);
+  return out;
+}
+
+async function save() {
+  show($('#saveMsg'), 'Saving…');
+  $('#saveBtn').disabled = true;
+  try {
+    fill(await api('PUT', '/api/admin/settings', collect()));
+    show($('#saveMsg'), 'Saved ✓ It\'s live on the site now.', 'ok');
+    return true;
+  } catch (err) {
+    show($('#saveMsg'), err.message, 'err');
+    $('#saveBtn').disabled = false;
+    return false;
+  }
+}
+
+form.addEventListener('submit', (e) => { e.preventDefault(); save(); });
+form.addEventListener('input', () => setDirty(true));
+addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 's' && !form.hidden) { e.preventDefault(); if (dirty) save(); }
+});
+addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+
+// "Test connection": saves what's on screen first, then asks the server to try it.
+$$('[data-test]').forEach((btn) => btn.addEventListener('click', async () => {
+  const out = $(`[data-result="${btn.dataset.test}"]`);
+  btn.disabled = true;
+  show(out, 'Testing…');
+  try {
+    if (dirty && !(await save())) throw new Error('Fix the problem above, then test again.');
+    show(out, `✅ ${(await api('POST', `/api/admin/test/${btn.dataset.test}`)).summary}`, 'ok');
+  } catch (err) { show(out, `❌ ${err.message}`, 'err'); }
+  btn.disabled = false;
+}));
+
+// ---- sign in / out ---------------------------------------------------------------
+function showLogin() {
+  $('#loginPanel').hidden = false;
+  form.hidden = true;
+  $('#logout').hidden = true;
+}
+
+async function showApp() {
+  fill(await api('GET', '/api/admin/settings'));
+  $('#loginPanel').hidden = true;
+  form.hidden = false;
+  $('#logout').hidden = false;
+  openTab(location.hash.slice(1));
+}
+
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await api('POST', '/api/admin/login', { password: e.target.password.value });
+    e.target.reset();
+    await showApp();
+  } catch (err) { show($('#loginMsg'), err.message, 'err'); }
+});
+
+$('#logout').addEventListener('click', async () => {
+  if (dirty && !confirm('You have unsaved changes. Sign out anyway?')) return;
+  await api('POST', '/api/admin/logout');
+  setDirty(false);
+  showLogin();
+});
+
+showApp().catch(showLogin);

@@ -1,17 +1,21 @@
 {
   "name": "brynn-world",
   "version": "1.0.0",
-  "description": "Brynn.World — streamer site with an admin panel for Twitch and Discord integrations",
-  "main": "server.js",
+  "description": "Brynn.World \u2014 streamer site with an admin panel for Twitch and Discord integrations",
+  "main": "server/index.js",
   "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "build": "node build.mjs",
+    "prestart": "node build.mjs",
+    "start": "node server/index.js",
+    "dev": "node build.mjs --watch & node --watch server/index.js"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
+    "compression": "^1.8.2",
+    "esbuild": "^0.28.2",
     "express": "^4.21.2",
     "three": "^0.187.0"
   }

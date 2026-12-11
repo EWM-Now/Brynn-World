@@ -1,0 +1,52 @@
+/* Shared by the site and the admin page: colours, fonts, buttons, cards. */
+:root {
+  --night: #0f0b24;
+  --night-2: #1a1440;
+  --card: rgba(255, 255, 255, 0.06);
+  --card-border: rgba(255, 255, 255, 0.12);
+  --text: #f3eefe;
+  --muted: #b9b0d9;
+  --lavender: #c4a7ff;
+  --peach: #ffb38a;
+  --mint: #5fe3c4;
+  --pink: #ff6fb8;
+  --twitch: #9146ff;
+  --discord: #5865f2;
+  --live: #ff3d6e;
+  --ok: #5fe3c4;
+  --err: #ff9bb0;
+  --radius: 18px;
+  --font-display: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--night-2); }
+body { margin: 0; font-family: var(--font-body); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; }
+h2 { font-size: clamp(1.5rem, 4vw, 2rem); margin: 0 0 6px; }
+h3 { font-size: 1.25rem; margin: 0; font-weight: 600; }
+a { color: var(--lavender); }
+:focus-visible { outline: 2px solid var(--lavender); outline-offset: 2px; }
+
+.sub { color: var(--muted); margin: 0 0 20px; }
+.empty { color: var(--muted); font-style: italic; }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 999px;
+  color: #fff; text-decoration: none; font: 800 1rem var(--font-body); border: 0; cursor: pointer;
+  background: var(--twitch); transition: transform .15s, box-shadow .15s, opacity .15s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:disabled { opacity: .5; cursor: default; transform: none; }
+.btn-twitch { background: var(--twitch); box-shadow: 0 8px 30px rgba(145, 70, 255, .4); }
+.btn-discord { background: var(--discord); box-shadow: 0 8px 30px rgba(88, 101, 242, .4); }
+.btn-shop { background: linear-gradient(90deg, #2fd3b4, #4fb3ff); box-shadow: 0 8px 30px rgba(47, 211, 180, .35); }
+.btn-ghost { background: transparent; border: 1px solid var(--card-border); box-shadow: none; padding: 10px 18px; font-weight: 700; }
+.btn-ghost:hover { border-color: var(--lavender); }
+
+@keyframes pulse { 50% { opacity: .35; } }
+@keyframes pop { from { transform: scale(.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
