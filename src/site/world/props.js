@@ -61,13 +61,35 @@ function crystals(ctx) {
 }
 
 function flag(ctx) {
-  const cloth = box(0.2, 0.12, 0.006, glow('#ff6fb8', 0.4), 0.1, 0, 0);
-  const heart = box(0.04, 0.04, 0.008, glow('#ffffff', 0.8), 0.1, 0, 0); heart.rotation.z = Math.PI / 4;
-  const pivot = group(cloth, heart); pivot.position.set(0, 0.36, 0);
-  ctx.makeThing(group(cyl(0.008, 0.008, 0.42, mat('#e8e8f0'), 0, 0.21, 0, 6), pivot), {
-    lat: 64, lon: -60, label: '🚩 Brynn was here', color: '#ff8fc8', size: 'small', onClick: (o) => {
-      ctx.sparkle(ctx.worldTop(o), '#ffb3da', 20, 0.4);
-      ctx.tween(1600, (p) => { pivot.rotation.y = Math.sin(p * Math.PI * 6) * 0.6 * (1 - p); });
+  // Brynn's flower flag: a waving cloth with the flower picture on it.
+  const W = 0.46, H = 0.32, POLE = 0.8;
+  const tex = new THREE.TextureLoader().load('/img/flag-flower.webp', () => ctx.tween(1, () => {}));
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const geo = new THREE.PlaneGeometry(W, H, 12, 1);
+  geo.translate(W / 2, 0, 0); // hinge on the pole side
+  const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+    map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: 0.55, roughness: 0.9, side: THREE.DoubleSide,
+  }));
+  const pivot = group(cloth); pivot.position.set(0.008, POLE - H / 2 - 0.01, 0);
+  const pos = geo.attributes.position, baseX = Float32Array.from({ length: pos.count }, (_, i) => pos.getX(i));
+  let flutter = 0;
+  ctx.onFrame((t) => {
+    const amp = 0.012 + flutter * 0.05;
+    for (let i = 0; i < pos.count; i++) {
+      const x = baseX[i];
+      pos.setZ(i, Math.sin(x * 15 - t * 0.004 * (1 + flutter * 2)) * amp * (x / W));
+    }
+    pos.needsUpdate = true;
+  });
+  ctx.makeThing(group(
+    cyl(0.012, 0.012, POLE, mat('#e8e8f0'), 0, POLE / 2, 0, 6),
+    mesh(new THREE.SphereGeometry(0.024, 10, 8), glow('#ffd36b', 0.6), 0, POLE + 0.015, 0),
+    pivot,
+  ), {
+    lat: 50, lon: -42, label: '🌸 Brynn was here', color: '#ff8fc8', size: 'small', onClick: (o) => {
+      ctx.sparkle(ctx.worldTop(o), '#ffb3da', 24, 0.4);
+      ctx.tween(1800, (p) => { flutter = 1 - p; pivot.rotation.y = Math.sin(p * Math.PI * 6) * 0.5 * (1 - p); });
     },
   });
 }

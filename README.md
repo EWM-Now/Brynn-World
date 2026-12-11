@@ -49,7 +49,7 @@ The homepage is a 3D planet built with Three.js (`src/site/world/`). Visitors dr
 | 📮 Post Office | find all of Brynn's links and socials |
 | 🛍️ Merch Shop | browse merch products and the store link |
 | 🏡 The Town | zoom in on the town |
-| 🚀 🍄 💎 🚩 ⛲ 🌳 | Easter eggs: the rocket launches, mushrooms bounce, crystals glow, the flag waves, the fountain splashes |
+| 🚀 🍄 💎 🌸 ⛲ 🌳 | Easter eggs: the rocket launches, mushrooms bounce, crystals glow, the flower flag flutters, the fountain splashes |
 | ✨ floating stardust | collect it; a counter appears in the corner |
 
 The bar at the bottom reaches the same places with a click or the keyboard. Browsers without WebGL get that bar as a plain menu instead of the planet. To move a building, change its `lat`/`lon` in `src/site/world/buildings.js`.
