@@ -53,9 +53,11 @@
         <details class="help">
           <summary>Where do I get these?</summary>
           <ol>
-            <li>Go to <b>dev.twitch.tv/console</b> and sign in with the Twitch account (turn on 2-factor auth if asked).</li>
-            <li>Click <b>Register Your Application</b>. Name: <i>Brynn.World</i>. OAuth Redirect URL: <code>http://localhost</code>. Category: <i>Website Integration</i>. Client type: <i>Confidential</i>.</li>
-            <li>Open the app, copy the <b>Client ID</b>, then click <b>New Secret</b> and copy the <b>Client Secret</b>.</li>
+            <li>Go to <b>dev.twitch.tv/console</b> and sign in with any Twitch account. If Twitch asks you to turn on two-factor authentication, do that first.</li>
+            <li>Click <b>Register Your Application</b> and fill in: Name <i>BrynnWorld Site</i> (no word "Twitch"), OAuth Redirect URL = this website's address, Category <i>Website Integration</i>, Client Type <i>Confidential</i>. Click <b>Create</b>.</li>
+            <li>Click <b>Applications</b> on the left, then <b>Manage</b> next to your app.</li>
+            <li>At the bottom: copy the <b>Client ID</b>. Then click <b>New Secret</b> and copy the <b>Client Secret</b> right away (Twitch only shows it once).</li>
+            <li>Paste both below, type Brynn's channel name, and click <b>Test Twitch connection</b>.</li>
           </ol>
           <p>This powers: live status, viewer count, follower count, past broadcasts, clips and the stream schedule.</p>
         </details>
