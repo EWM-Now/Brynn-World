@@ -266,3 +266,12 @@ footer { text-align: center; color: var(--muted); padding: 30px 16px 50px; font-
 .merch-card img, .merch-placeholder { aspect-ratio: 1 / 1; object-fit: cover; }
 .merch-placeholder { display: grid; place-items: center; font-size: 3rem; background: linear-gradient(135deg, #2a2266, #1b1745); }
 .merch-card .price { color: #5fe3c4; font-weight: 800; font-size: .95rem; }
+
+/* small gear in the corner that leads to /admin */
+.admin-link {
+  position: fixed; top: 14px; left: 14px; z-index: 3;
+  width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
+  font-size: 1.15rem; text-decoration: none; opacity: .45; transition: opacity .2s, transform .3s;
+  background: rgba(20, 24, 60, .6); border: 1px solid rgba(255,255,255,.12);
+}
+.admin-link:hover, .admin-link:focus-visible { opacity: 1; transform: rotate(60deg); outline: none; }
