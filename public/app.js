@@ -27,7 +27,7 @@ async function getJSON(url) { try { return await (await fetch(url)).json(); } ca
 // ---- places → panels ------------------------------------------------------
 const PLACE_SECTIONS = {
   theatre: 'live', library: 'vods', townhall: 'community',
-  clocktower: 'schedule', cottage: 'about', postoffice: 'links',
+  clocktower: 'schedule', cottage: 'about', postoffice: 'links', merch: 'merch',
 };
 const dialog = $('#placeDialog');
 let channel = '';
@@ -87,6 +87,15 @@ async function loadSite() {
     if (safeUrl(s.socials?.[k])) links.push(el('a', { href: s.socials[k], target: '_blank', rel: 'noopener', text: label }));
   }
   if (links.length) $('#socials').replaceChildren(...links);
+
+  // Merch Shop
+  const merch = s.merch || {};
+  if (safeUrl(merch.storeUrl)) { $('#merchStore').href = merch.storeUrl; $('#merchStore').hidden = false; }
+  if (merch.items?.length) {
+    $('#merchGrid').replaceChildren(...merch.items.map((it) => el('a', { class: 'card merch-card', href: safeUrl(it.url) || safeUrl(merch.storeUrl), target: '_blank', rel: 'noopener' },
+      safeUrl(it.image) ? el('img', { src: it.image, alt: it.name, loading: 'lazy' }) : el('div', { class: 'merch-placeholder', text: '🛍️' }),
+      el('div', { class: 'meta' }, el('b', { text: it.name }), it.price ? el('span', { class: 'price', text: it.price }) : null))));
+  }
 }
 
 async function loadTwitch() {

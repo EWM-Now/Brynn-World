@@ -368,6 +368,36 @@ function init() {
   }
   makeThing(buildPostOffice(), { id: 'postoffice', place: 'postoffice', lat: -43, lon: -76, turn: -0.3, label: '📮 Post Office', color: '#ff8f80', size: 'small' });
 
+  // 🛍️ Merch Shop: products
+  function buildMerchShop() {
+    const g = new THREE.Group();
+    const wall = mat('#7fe0c8'), trim = mat('#ffffff'), roof = mat('#3a8fd9');
+    g.add(box(0.46, 0.04, 0.34, mat('#e8e2f5'), 0, 0.02, 0));
+    g.add(box(0.4, 0.28, 0.28, wall, 0, 0.18, -0.01));
+    g.add(prism(0.46, 0.16, 0.32, roof, 0.32));
+    // striped awning over the shop front
+    for (let i = 0; i < 6; i++) {
+      const stripe = box(0.07, 0.012, 0.12, mat(i % 2 ? '#ffffff' : '#ff6fa8'), -0.175 + i * 0.07, 0.27, 0.18);
+      stripe.rotation.x = 0.45; g.add(stripe);
+    }
+    // glowing shop window with a little T-shirt on display
+    g.add(box(0.2, 0.12, 0.012, glow('#fff3c4', 0.7), -0.07, 0.16, 0.135));
+    const shirt = new THREE.Group(); shirt.position.set(-0.07, 0.16, 0.145);
+    const pink = mat('#ff4f9a');
+    shirt.add(box(0.05, 0.06, 0.008, pink), box(0.025, 0.02, 0.008, pink, -0.033, 0.018, 0), box(0.025, 0.02, 0.008, pink, 0.033, 0.018, 0));
+    g.add(shirt);
+    g.add(box(0.08, 0.15, 0.012, mat('#2b5f9e'), 0.11, 0.075, 0.135)); // door
+    g.add(mesh(new THREE.SphereGeometry(0.008, 6, 4), glow('#ffd84d', 1), 0.085, 0.075, 0.143));
+    // rooftop sign: a shopping bag
+    const bag = new THREE.Group(); bag.position.set(0, 0.56, 0.02);
+    bag.add(box(0.13, 0.12, 0.06, glow('#ffd166', 0.55)));
+    const handle = mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 16, Math.PI), mat('#8a5a00'), 0, 0.06, 0); bag.add(handle);
+    g.add(bag);
+    g.userData.bag = bag;
+    return g;
+  }
+  const merchShop = makeThing(buildMerchShop(), { id: 'merch', place: 'merch', lat: 26, lon: -80, turn: 0.15, label: '🛍️ Merch Shop', color: '#5fe3c4' });
+
   // ---- LITTLE INTERACTIVE THINGS ------------------------------------------
   // ⛲ fountain: splashes
   {
@@ -581,6 +611,7 @@ function init() {
     clockHands.minute.rotation.z = -((d.getMinutes() + d.getSeconds() / 60) / 60) * Math.PI * 2;
     clockHands.hour.rotation.z = -(((d.getHours() % 12) + d.getMinutes() / 60) / 12) * Math.PI * 2;
 
+    merchShop.userData.inner.userData.bag.rotation.y = Math.sin(t * 1.2) * 0.4; // the bag sign sways
     stars.rotation.y = t * 0.005;
     renderer.render(scene, camera);
     labelRenderer.render(scene, camera);

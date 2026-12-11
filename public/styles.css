@@ -259,3 +259,10 @@ footer { text-align: center; color: var(--muted); padding: 30px 16px 50px; font-
 .no-webgl .places { top: 50%; bottom: auto; transform: translate(-50%, -50%); flex-direction: column; border-radius: 24px; }
 .no-webgl .places button span { display: inline; }
 #placeDialog h3 { font-family: 'Fredoka', sans-serif; font-weight: 600; }
+
+/* merch shop panel */
+.btn-shop { background: linear-gradient(90deg, #2fd3b4, #4fb3ff); box-shadow: 0 8px 30px rgba(47, 211, 180, .35); }
+.merch-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.merch-card img, .merch-placeholder { aspect-ratio: 1 / 1; object-fit: cover; }
+.merch-placeholder { display: grid; place-items: center; font-size: 3rem; background: linear-gradient(135deg, #2a2266, #1b1745); }
+.merch-card .price { color: #5fe3c4; font-weight: 800; font-size: .95rem; }

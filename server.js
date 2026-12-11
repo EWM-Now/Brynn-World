@@ -43,6 +43,7 @@ const DEFAULTS = {
     liveAnnounce: false,
     liveMessage: '✨ {name} is LIVE: **{title}** — come hang out! {url}',
   },
+  merch: { storeUrl: '', items: [] }, // items: [{ name, price, image, url }]
   state: { lastAnnouncedStreamId: '' },
 };
 
@@ -258,7 +259,7 @@ app.get('/healthz', (req, res) => res.send('ok'));
 // Public endpoints
 app.get('/api/public/site', (req, res) => {
   const { site, twitch, discord } = settings;
-  res.json({ ...site, twitchChannel: twitch.channel, discordInvite: discord.inviteUrl });
+  res.json({ ...site, twitchChannel: twitch.channel, discordInvite: discord.inviteUrl, merch: settings.merch });
 });
 
 app.get('/api/public/twitch', async (req, res) => {
@@ -274,6 +275,17 @@ app.get('/api/public/discord', async (req, res) => {
 });
 
 // Admin endpoints
+// Merch is shown publicly, so keep it tidy: https links only, short text, at most 24 products.
+const httpsOrEmpty = (u) => (/^https:\/\/[^\s"'<>]+$/.test(String(u || '').trim()) ? String(u).trim() : '');
+function cleanMerch(m = {}) {
+  const items = (Array.isArray(m.items) ? m.items : []).slice(0, 24).map((it) => ({
+    name: String(it?.name || '').trim().slice(0, 80),
+    price: String(it?.price || '').trim().slice(0, 20),
+    image: httpsOrEmpty(it?.image),
+    url: httpsOrEmpty(it?.url),
+  })).filter((it) => it.name);
+  return { storeUrl: httpsOrEmpty(m.storeUrl), items };
+}
 const friendly = (e) => (e.message === 'fetch failed' ? 'Could not reach the service from this server (network error).' : e.message);
 app.post('/api/admin/login', (req, res) => {
   const ip = req.ip;
@@ -301,7 +313,8 @@ app.get('/api/admin/settings', requireAdmin, (req, res) => res.json(maskedSettin
 
 app.put('/api/admin/settings', requireAdmin, (req, res) => {
   const body = req.body || {};
-  const next = deepMerge(settings, { site: body.site, twitch: body.twitch, discord: body.discord });
+  const next = deepMerge(settings, { site: body.site, twitch: body.twitch, discord: body.discord, merch: body.merch });
+  next.merch = cleanMerch(next.merch);
   // Secret fields: blank or still-masked means "keep what's stored"; "__clear__" removes it.
   for (const [section, fields] of Object.entries(SECRET_FIELDS)) {
     for (const f of fields) {

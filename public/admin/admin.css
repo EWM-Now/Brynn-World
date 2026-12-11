@@ -38,3 +38,9 @@ label.check input { width: auto; accent-color: var(--lavender); }
   background: rgba(15, 11, 36, .85); backdrop-filter: blur(12px); border-top: 1px solid var(--card-border);
 }
 @media (max-width: 640px) { .fields { grid-template-columns: 1fr; } }
+
+.merch-items { display: grid; gap: 12px; margin-top: 16px; }
+.merch-row { display: grid; grid-template-columns: 64px 1.4fr .6fr 1.4fr 1.4fr auto; gap: 10px; align-items: end; background: rgba(0,0,0,.2); border-radius: 12px; padding: 12px; }
+.merch-row .thumb { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: rgba(255,255,255,.06); display: grid; place-items: center; font-size: 1.6rem; }
+.merch-row .remove { background: none; border: 1px solid var(--card-border); color: #ff9bb0; border-radius: 10px; padding: 10px 12px; cursor: pointer; font: inherit; }
+@media (max-width: 800px) { .merch-row { grid-template-columns: 1fr 1fr; } .merch-row .thumb { grid-column: 1 / -1; } }

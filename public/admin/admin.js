@@ -24,6 +24,7 @@ function fill(s) {
     else if (input.type === 'password') { input.value = ''; input.placeholder = v ? `Saved (${v}). Leave blank to keep.` : input.placeholder; }
     else input.value = v ?? '';
   }
+  $('#merchItems').replaceChildren(...(s.merch?.items || []).map(merchRow));
   const tw = s.twitch.channel && s.twitch.clientId && s.twitch.clientSecretSet;
   const dc = s.discord.guildId || s.discord.inviteUrl;
   $('#twitchBadge').textContent = tw ? 'configured' : 'not set up';
@@ -37,8 +38,36 @@ function collect() {
   for (const input of form.querySelectorAll('[name]')) {
     set(out, input.name, input.type === 'checkbox' ? input.checked : input.value.trim());
   }
+  out.merch.items = [...document.querySelectorAll('.merch-row')].map((row) => Object.fromEntries(
+    [...row.querySelectorAll('[data-field]')].map((i) => [i.dataset.field, i.value.trim()]),
+  )).filter((it) => it.name);
   return out;
 }
+
+// ---- merch product rows ----
+function merchRow(item = {}) {
+  const row = document.createElement('div');
+  row.className = 'merch-row';
+  const thumb = document.createElement('div'); thumb.className = 'thumb'; thumb.textContent = '🛍️';
+  const showThumb = (url) => {
+    thumb.replaceChildren();
+    if (/^https:\/\//.test(url)) { const img = document.createElement('img'); img.className = 'thumb'; img.src = url; img.alt = ''; img.onerror = () => { thumb.textContent = '⚠️'; }; thumb.append(img); }
+    else thumb.textContent = '🛍️';
+  };
+  row.append(thumb);
+  for (const [field, label, ph] of [['name', 'Product name', 'Cozy Planet Hoodie'], ['price', 'Price', '$45'], ['image', 'Picture link', 'https://…/hoodie.jpg'], ['url', 'Buy link', 'https://…/products/hoodie']]) {
+    const l = document.createElement('label'); l.textContent = label;
+    const i = document.createElement('input'); i.dataset.field = field; i.placeholder = ph; i.value = item[field] || '';
+    if (field === 'image') i.addEventListener('change', () => showThumb(i.value.trim()));
+    l.append(i); row.append(l);
+  }
+  const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'remove'; rm.textContent = 'Remove';
+  rm.addEventListener('click', () => row.remove());
+  row.append(rm);
+  showThumb(item.image || '');
+  return row;
+}
+$('#addMerch').addEventListener('click', () => { const r = merchRow(); $('#merchItems').append(r); r.querySelector('input').focus(); });
 
 function showLogin() { $('#loginPanel').hidden = false; form.hidden = true; $('#logout').hidden = true; }
 async function showSettings() {
