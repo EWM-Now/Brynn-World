@@ -36,21 +36,25 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   const small = Math.min(innerWidth, innerHeight) < 700; // phones get a lighter planet
   const touch = /iPad|iPhone|iPod|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
   const highQuality = /[?&]hq\b/.test(location.search); // skips the automatic quality drop (for testing)
-  // Glow needs extra full-screen images in graphics memory. Phones and tablets run out of it (the browser
-  // then wipes the picture), so they skip the glow; computers get it at a size that stays affordable.
-  // Switches in the address bar, for tracking down display problems on a particular device:
-  // ?noglow ?noshadow ?nosky ?nowater ?nolabels, or ?lite for all of them (and normal sharpness).
-  const lite = /[?&]lite\b/.test(location.search);
-  const off = (name) => lite || new RegExp(`[?&]no${name}\\b`).test(location.search);
-  const flags = ['glow', 'shadow', 'sky', 'water', 'labels'].filter(off);
-  const glow = !touch && !small && !off('glow');
+  // The steady look: glow, shadows, floating labels and extra sharpness are OFF, because on real
+  // devices (phones and computers) one of them made the picture flash; with them off it's steady.
+  // Each can be switched back on from the address bar for testing: ?glow ?shadow ?labels ?hd.
+  // ?nosky ?nowater turn those off, and ?lite turns everything optional off.
+  const has = (name) => new RegExp(`[?&]${name}\\b`).test(location.search);
+  const lite = has('lite');
+  const off = (name) => lite || has(`no${name}`);
+  const on = (name) => !lite && has(name);
+  const flags = [...['glow', 'shadow', 'labels', 'hd'].filter(on).map((f) => `+${f}`), ...['sky', 'water'].filter(off).map((f) => `-${f}`)];
+  // Glow needs extra full-screen images in graphics memory, which phones and tablets don't have to spare.
+  const glow = on('glow') && !touch && !small;
+  const hd = on('hd');
   let fitW = innerWidth, fitH = innerHeight; // the size everything was last set up for
 
   /** Sharpness: as crisp as the screen allows, within a pixel budget that keeps memory use safe. */
   function pickPixelRatio() {
     const budget = glow ? 2.4e6 : touch ? 1.6e6 : 3.5e6; // drawn pixels
     const fit = Math.sqrt(budget / (innerWidth * innerHeight));
-    return lite ? 1 : Math.max(1, Math.min(devicePixelRatio, glow ? 1.5 : 2, fit));
+    return hd ? Math.max(1, Math.min(devicePixelRatio, glow ? 1.5 : 2, fit)) : 1;
   }
 
   // ---- renderer, scene, camera ---------------------------------------------
@@ -61,7 +65,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
-  const shadows = !touch && !off('shadow');
+  const shadows = on('shadow') && !touch;
   renderer.shadowMap.enabled = shadows;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const canvas = renderer.domElement;
@@ -75,7 +79,8 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   const labelRenderer = new CSS2DRenderer();
   labelRenderer.setSize(innerWidth, innerHeight);
   labelRenderer.domElement.className = 'label-layer';
-  if (off('labels')) labelRenderer.domElement.style.display = 'none';
+  const showLabels = on('labels');
+  if (!showLabels) labelRenderer.domElement.style.display = 'none'; // names show in the panels instead
   container.appendChild(labelRenderer.domElement);
 
   const scene = new THREE.Scene();
@@ -236,7 +241,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     model.traverse((o) => { if (o.isMesh && o.material.blending !== THREE.AdditiveBlending) { o.userData.owner = outer; hitTargets.push(o); } });
 
     const text = label ?? (t ? `${t.emoji} ${t.name}` : null);
-    if (text) {
+    if (text && showLabels) {
       const div = document.createElement('div');
       div.className = `place-label ${size}`;
       div.style.color = color;
@@ -506,7 +511,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     sky.update(t, reduceMotion);
 
     if (composer) composer.render(); else renderer.render(scene, camera);
-    labelRenderer.render(scene, camera);
+    if (showLabels) labelRenderer.render(scene, camera);
     checkSpeed(dt);
     if (!readySent) { readySent = true; container.classList.add('ready'); onReady?.(); }
     if (debugEl) showDebug(dt);
@@ -523,7 +528,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     if (dbgT < 0.5) return;
     const i = renderer.info;
     debugEl.textContent = [
-      `build ${__BUILD__}${flags.length ? `  off: ${flags.join(' ')}` : ''}`,
+      `build ${__BUILD__}${flags.length ? `  ${flags.join(' ')}` : ''}`,
       `fps ${Math.round(dbgN / dbgT)}  size ${canvas.width}x${canvas.height} @${pixelRatio.toFixed(2)}`,
       `glow ${composer ? (bloom.enabled ? 'on' : 'off (slow)') : 'none'}  shadows ${sun.castShadow ? 'on' : 'off'}  ${touch ? 'touch' : 'desktop'}${small ? ' small' : ''}`,
       `draws ${i.render.calls}  tris ${(i.render.triangles / 1000).toFixed(0)}k  gfx lost ${losses}x`,
