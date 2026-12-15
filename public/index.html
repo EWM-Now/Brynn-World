@@ -33,85 +33,15 @@
   <a class="corner-btn pill-link" href="/build/">🌍 <span class="long">Build your own planet</span><span class="short">Build</span></a>
   <div class="corner-btn stardust" id="stardust" hidden>✨ <b id="stardustCount">0</b> stardust</div>
 
-  <nav class="places" aria-label="Places on the planet">
-    <button data-place="theatre">🎭 <span>Theatre</span><i class="live-dot" id="navLive" hidden></i></button>
-    <button data-place="library">📚 <span>Library</span></button>
-    <button data-place="townhall">🏛️ <span>Town Hall</span></button>
-    <button data-place="clocktower">🕰️ <span>Clock Tower</span></button>
-    <button data-place="cottage">🏡 <span>Cottage</span></button>
-    <button data-place="postoffice">📮 <span>Post Office</span></button>
-    <button data-place="merch">🛍️ <span>Merch Shop</span></button>
-  </nav>
+  <!-- The planet's places, as a menu: shown instead of the 3D planet when 3D can't run. -->
+  <nav class="places" aria-label="Places on the planet"></nav>
 
-  <!-- One panel; the clicked place's section is shown inside it. -->
+  <!-- One dialog; the clicked building's panel is shown inside it. -->
   <dialog id="placeDialog" aria-label="Place on the planet">
     <button class="close" id="dialogClose" aria-label="Close">✕</button>
 
-    <section data-section="live">
-      <h2>🎭 The Theatre</h2>
-      <p class="sub" id="liveSub">Brynn's stream plays here.</p>
-      <div class="player" id="player">
-        <div class="player-empty">The stage is dark for now. Check back soon!</div>
-      </div>
-      <div class="row">
-        <span class="chip" id="followersChip" hidden>💜 <b id="statFollowers">—</b> followers</span>
-        <a class="btn btn-twitch" id="ctaTwitch" href="#" hidden target="_blank" rel="noopener">Watch on Twitch</a>
-      </div>
-    </section>
-
-    <section data-section="vods">
-      <h2>📚 The Library</h2>
-      <p class="sub">Every past adventure, shelved and ready to rewatch.</p>
-      <div class="tabs" role="tablist">
-        <button role="tab" class="tab active" data-tab="vodGrid">Past streams</button>
-        <button role="tab" class="tab" data-tab="clipGrid">Top clips</button>
-      </div>
-      <div class="grid" id="vodGrid"><p class="empty">The shelves are empty for now.</p></div>
-      <div class="grid" id="clipGrid" hidden><p class="empty">No clips yet.</p></div>
-    </section>
-
-    <section data-section="community">
-      <h2>🏛️ Town Hall</h2>
-      <p class="sub">Where the whole town hangs out between streams.</p>
-      <div class="discord-card">
-        <div class="discord-head">
-          <img id="dIcon" alt="" hidden />
-          <div>
-            <h3 id="dName">The Discord</h3>
-            <p class="sub" id="dCounts">Come say hi!</p>
-          </div>
-          <a class="btn btn-discord" id="dJoin" href="#" hidden target="_blank" rel="noopener">Join the Discord</a>
-        </div>
-        <div class="avatars" id="dOnline"></div>
-        <div id="dEvents"></div>
-      </div>
-    </section>
-
-    <section data-section="schedule">
-      <h2>🕰️ The Clock Tower</h2>
-      <p class="sub">Upcoming streams, in your local time.</p>
-      <ul class="schedule" id="scheduleList"><li class="empty">No upcoming streams posted yet.</li></ul>
-    </section>
-
-    <section data-section="about">
-      <h2>🏡 <span data-bind="displayName">Brynn</span>'s Cottage</h2>
-      <img class="about-avatar" id="avatar" alt="" hidden />
-      <p class="tagline" data-bind="tagline"></p>
-      <p data-bind="about"></p>
-    </section>
-
-    <section data-section="links">
-      <h2>📮 The Post Office</h2>
-      <p class="sub">Every place to find Brynn, all in one mailbag.</p>
-      <div class="socials" id="socials"><p class="empty">No links added yet.</p></div>
-    </section>
-
-    <section data-section="merch">
-      <h2>🛍️ The Merch Shop</h2>
-      <p class="sub">Take a little piece of Brynn.World home with you.</p>
-      <div class="grid merch-grid" id="merchGrid"><p class="empty">The shop is opening soon! ✨</p></div>
-      <div class="row"><span></span><a class="btn btn-shop" id="merchStore" href="#" hidden target="_blank" rel="noopener">Visit the full shop →</a></div>
-    </section>
+    <!-- Each building's panel is added here the first time it opens (see src/panels/). -->
+    <div id="placeBody"></div>
   </dialog>
 
   <script type="module" src="/dist/site.js"></script>

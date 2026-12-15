@@ -218,7 +218,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
 
   /**
    * Put a clickable thing on the planet.
-   * t: its catalog entry (name, emoji, place, lat/lon) or null · place: opens that panel (Brynn mode)
+   * t: its catalog entry (name, emoji, place, lat/lon) or null · place: opens its panel (onOpen gets { id, type, name })
    * onClick: custom action · keep: moving parts (not merged) · free: a group to hang it on instead of planting
    * size: '' | 'big' | 'small' (small labels only show when facing the camera)
    */
@@ -236,7 +236,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     if (free) { free.add(outer); outer.userData.normal = new THREE.Vector3(0, 1, 0); }
     else plant(outer, lat ?? t.lat, lon ?? t.lon, { lift, turn });
     Object.assign(outer.userData, {
-      id: t?.id, inner, onClick, free: Boolean(free), place: mode === 'brynn' ? t?.place : null, building: t?.kind === 'building',
+      id: t?.id, inner, onClick, free: Boolean(free), place: mode === 'brynn' && t?.place ? { id: t.id, type: t.type || t.id, name: t.name } : null, building: t?.kind === 'building',
       hoverTarget: 1, hoverScale: hover, busy: false,
     });
     model.traverse((o) => { if (o.isMesh && o.material.blending !== THREE.AdditiveBlending) { o.userData.owner = outer; hitTargets.push(o); } });
@@ -356,7 +356,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     for (const b of list) {
       const type = TYPES[b.type];
       // t: the type's details with this building's own id, name, spot and turn on top
-      const t = { ...type, id: b.id, name: b.name, rotation: b.rotation, ...(b.lat !== null ? { lat: b.lat, lon: b.lon } : {}) };
+      const t = { ...type, id: b.id, type: type.id, name: b.name, rotation: b.rotation, ...(b.lat !== null ? { lat: b.lat, lon: b.lon } : {}) };
       const make = BUILDINGS[type.id] || EXTRAS[type.id];
       try { make?.(ctx, t, pal); }
       catch (e) { console.error(`Couldn't build ${b.id}`, e); }
