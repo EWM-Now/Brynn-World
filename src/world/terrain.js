@@ -107,7 +107,7 @@ export function buildGround(shape, pal, small) {
 }
 
 // ---- water ------------------------------------------------------------------------
-export function buildWater(pal, small) {
+export function buildWater(pal, small, { ripples = true } = {}) {
   const uTime = { value: 0 };
   const glow = pal.waterGlow;
   const m = new THREE.MeshStandardMaterial({
@@ -116,7 +116,7 @@ export function buildWater(pal, small) {
     emissive: glow || '#000000', emissiveIntensity: glow ? pal.waterGlowK : 0,
   });
   // Ripples: nudge the surface normal with moving waves so the light shimmers.
-  m.onBeforeCompile = (sh) => {
+  if (ripples) m.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = uTime;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vSea;')
@@ -130,7 +130,7 @@ export function buildWater(pal, small) {
                          sin(q.x * 1.5 + uTime * 0.8) + sin(q.y * 2.6 + uTime * 1.2));
         normal = normalize(normal + wave * 0.05);`);
   };
-  m.customProgramCacheKey = () => 'brynn-water';
+  if (ripples) m.customProgramCacheKey = () => 'brynn-water';
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(R, small ? 72 : 112, small ? 48 : 80), m);
   mesh.receiveShadow = true;
   mesh.renderOrder = 1;

@@ -101,13 +101,16 @@ export function createSky(scene, camera, tween, { small, pixelRatio }) {
   const st = stars(small ? 1100 : 2200, pixelRatio);
   scene.add(neb.mesh, st.points);
   const shoot = shootingStars(camera, tween);
+  let on = true;
   return {
+    /** Hide or show the whole sky (stars, nebula, shooting stars). */
+    setVisible(v) { on = v; neb.mesh.visible = v; st.points.visible = v; },
     setColors(sky) { neb.uniforms.c1.value.set(sky[0]); neb.uniforms.c2.value.set(sky[1]); neb.uniforms.c3.value.set(sky[2]); },
     setPixelRatio(pr) { st.uniforms.uScale.value = pr; },
     update(t, reduceMotion) {
       st.uniforms.uTime.value = t;
       st.points.rotation.y = t * 0.004;
-      if (!reduceMotion) shoot(t);
+      if (!reduceMotion && on) shoot(t);
     },
   };
 }

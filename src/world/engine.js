@@ -38,14 +38,19 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   const highQuality = /[?&]hq\b/.test(location.search); // skips the automatic quality drop (for testing)
   // Glow needs extra full-screen images in graphics memory. Phones and tablets run out of it (the browser
   // then wipes the picture), so they skip the glow; computers get it at a size that stays affordable.
-  const glow = !touch && !small && !/[?&]noglow\b/.test(location.search);
+  // Switches in the address bar, for tracking down display problems on a particular device:
+  // ?noglow ?noshadow ?nosky ?nowater ?nolabels, or ?lite for all of them (and normal sharpness).
+  const lite = /[?&]lite\b/.test(location.search);
+  const off = (name) => lite || new RegExp(`[?&]no${name}\\b`).test(location.search);
+  const flags = ['glow', 'shadow', 'sky', 'water', 'labels'].filter(off);
+  const glow = !touch && !small && !off('glow');
   let fitW = innerWidth, fitH = innerHeight; // the size everything was last set up for
 
   /** Sharpness: as crisp as the screen allows, within a pixel budget that keeps memory use safe. */
   function pickPixelRatio() {
     const budget = glow ? 2.4e6 : touch ? 1.6e6 : 3.5e6; // drawn pixels
     const fit = Math.sqrt(budget / (innerWidth * innerHeight));
-    return Math.max(1, Math.min(devicePixelRatio, glow ? 1.5 : 2, fit));
+    return lite ? 1 : Math.max(1, Math.min(devicePixelRatio, glow ? 1.5 : 2, fit));
   }
 
   // ---- renderer, scene, camera ---------------------------------------------
@@ -56,7 +61,8 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = !touch;
+  const shadows = !touch && !off('shadow');
+  renderer.shadowMap.enabled = shadows;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const canvas = renderer.domElement;
   container.appendChild(canvas);
@@ -69,6 +75,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   const labelRenderer = new CSS2DRenderer();
   labelRenderer.setSize(innerWidth, innerHeight);
   labelRenderer.domElement.className = 'label-layer';
+  if (off('labels')) labelRenderer.domElement.style.display = 'none';
   container.appendChild(labelRenderer.domElement);
 
   const scene = new THREE.Scene();
@@ -89,7 +96,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   scene.add(new THREE.HemisphereLight('#fff4fb', '#3a2f6a', 0.45));
   const sun = new THREE.DirectionalLight('#fff4e6', 2.0);
   sun.position.set(5, 4, 3);
-  sun.castShadow = !touch; // phones and tablets skip shadows: smoother, and far less graphics memory
+  sun.castShadow = shadows; // phones and tablets skip shadows: smoother, and far less graphics memory
   sun.shadow.mapSize.setScalar(touch || small ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -3.4, right: 3.4, top: 3.4, bottom: -3.4, near: 1, far: 40 });
   sun.shadow.bias = -0.0004;
@@ -123,6 +130,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   const tweens = [];
   const tween = (ms, fn, done, owner = 0) => tweens.push({ t0: performance.now(), ms: reduceMotion ? Math.min(ms, 250) : ms, fn, done, owner });
   const sky = createSky(scene, camera, tween, { small, pixelRatio });
+  if (off('sky')) sky.setVisible(false);
 
   function sparkle(at, color = '#fff2a8', n = 26, spread = 0.7) {
     const pos = new Float32Array(n * 3);
@@ -294,7 +302,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     shape = makeShape(cfg, sites);
 
     root.add(buildGround(shape, pal, small));
-    if (T.oceans) { water = buildWater(pal, small); root.add(water.mesh); }
+    if (T.oceans) { water = buildWater(pal, small, { ripples: !off('water') }); root.add(water.mesh); }
     root.add(buildAtmosphere(pal));
 
     const plants = buildPlants(shape, pal, cfg, small);
@@ -515,7 +523,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     if (dbgT < 0.5) return;
     const i = renderer.info;
     debugEl.textContent = [
-      `build ${__BUILD__}`,
+      `build ${__BUILD__}${flags.length ? `  off: ${flags.join(' ')}` : ''}`,
       `fps ${Math.round(dbgN / dbgT)}  size ${canvas.width}x${canvas.height} @${pixelRatio.toFixed(2)}`,
       `glow ${composer ? (bloom.enabled ? 'on' : 'off (slow)') : 'none'}  shadows ${sun.castShadow ? 'on' : 'off'}  ${touch ? 'touch' : 'desktop'}${small ? ' small' : ''}`,
       `draws ${i.render.calls}  tris ${(i.render.triangles / 1000).toFixed(0)}k  gfx lost ${losses}x`,
