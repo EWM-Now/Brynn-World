@@ -411,9 +411,11 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   // Resizing re-creates the big drawing buffers, so it happens at most once per frame, only when the
   // size really changed. (Phone browsers fire lots of resize events as their address bar slides.)
   let resizeQueued = false;
+  let resizes = 0;
   function resize() {
     resizeQueued = false;
     if (innerWidth === fitW && innerHeight === fitH) return;
+    resizes++;
     fitW = innerWidth; fitH = innerHeight;
     pixelRatio = pickPixelRatio();
     camera.aspect = innerWidth / innerHeight;
@@ -505,9 +507,11 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   // ---- ?debug in the address bar shows a small info box (handy for screenshots when something's off) ----
   const debugEl = /[?&]debug\b/.test(location.search) ? document.body.appendChild(document.createElement('pre')) : null;
   if (debugEl) debugEl.style.cssText = 'position:fixed;left:8px;bottom:90px;z-index:99;margin:0;padding:8px 10px;font:12px/1.4 monospace;color:#cfe;background:rgba(0,0,0,.75);border-radius:8px;pointer-events:none';
-  let dbgT = 0, dbgN = 0;
+  let dbgT = 0, dbgN = 0, slowest = 0, hitches = 0;
   function showDebug(dt) {
     dbgT += dt; dbgN++;
+    if (dt > 0.1) hitches++; // a frame that took longer than 1/10 s
+    slowest = Math.max(slowest, dt);
     if (dbgT < 0.5) return;
     const i = renderer.info;
     debugEl.textContent = [
@@ -515,8 +519,9 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
       `fps ${Math.round(dbgN / dbgT)}  size ${canvas.width}x${canvas.height} @${pixelRatio.toFixed(2)}`,
       `glow ${composer ? (bloom.enabled ? 'on' : 'off (slow)') : 'none'}  shadows ${sun.castShadow ? 'on' : 'off'}  ${touch ? 'touch' : 'desktop'}${small ? ' small' : ''}`,
       `draws ${i.render.calls}  tris ${(i.render.triangles / 1000).toFixed(0)}k  gfx lost ${losses}x`,
+      `resizes ${resizes}  hitches ${hitches}  slowest ${Math.round(slowest * 1000)}ms  zoom ${camera.position.length().toFixed(1)}`,
     ].join('\n');
-    dbgT = 0; dbgN = 0;
+    dbgT = 0; dbgN = 0; slowest = 0;
   }
 
   return {

@@ -17,11 +17,11 @@ body {
   font: 600 clamp(12px, 1.3vw, 18px) var(--font-display);
   white-space: nowrap; cursor: pointer; user-select: none; pointer-events: auto; padding: 2px 6px;
   text-shadow: 0 0 2px rgba(0,0,0,.95), 0 2px 8px rgba(0,0,0,.7), 0 0 16px currentColor;
-  transition: opacity .3s, transform .2s;
+  transition: opacity .3s; /* never transition transform: the 3D engine moves labels every frame */
 }
 .place-label.small { font-size: clamp(11px, 1vw, 14px); }
 .place-label.big { font-size: clamp(14px, 1.7vw, 23px); }
-.place-label.hover { transform: scale(1.15); }
+.place-label.hover { filter: brightness(1.35); }
 .place-label.hidden { opacity: 0; pointer-events: none; }
 .live-tag {
   background: var(--live); color: #fff; border-radius: 6px; font-size: .7em; padding: 1px 6px; margin-left: 6px;
@@ -33,7 +33,8 @@ body {
   position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none;
   transition: opacity .8s ease;
 }
-.loading.done { opacity: 0; }
+.loading.done { opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s .8s; }
+.loading.done::before { animation: none; } /* stop spinning once hidden: nothing should animate over the planet */
 .loading::before {
   content: ''; width: 54px; height: 54px; border-radius: 50%;
   border: 3px solid rgba(255,255,255,.12); border-top-color: var(--pink);
