@@ -1,6 +1,7 @@
 // The Planet Builder: anyone can design their own planet and share it with a link.
 // The planet lives in the address bar (#style.seed.terrain.things.name) and in this browser's
 // storage, so nothing is saved on the server unless the admin chooses "Use on Brynn.World".
+import '../shared/polyfills.js';
 import { createWorld, webglAvailable } from '../world/engine.js';
 import { STYLES, TERRAIN, THINGS, DEFAULT_WORLD, normalizeWorld, encodeWorld, decodeWorld } from '../world/catalog.js';
 import { $, $$, el } from '../shared/dom.js';

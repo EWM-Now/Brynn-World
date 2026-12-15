@@ -76,3 +76,15 @@ body {
 }
 .pill-link .short { display: none; }
 @media (max-width: 640px) { .pill-link .short { display: inline; } }
+
+/* Phones and tablets: blurred see-through panels and big glowing text over a moving 3D picture make
+   mobile Safari flicker, so on touch screens they become solid and the label glow gets lighter. */
+@media (hover: none) {
+  .corner-btn, .places, .builder, .visit-banner, #placeDialog::backdrop {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .corner-btn { background: rgba(20, 24, 60, .92); }
+  .places { background: rgba(15, 19, 48, .94); }
+  .place-label { text-shadow: 0 0 2px rgba(0,0,0,.95), 0 1px 4px rgba(0,0,0,.8); }
+  .world-title { filter: none; }
+}

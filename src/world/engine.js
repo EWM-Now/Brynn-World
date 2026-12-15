@@ -24,7 +24,7 @@ import { EXTRAS } from './props.js';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function webglAvailable() {
-  try { const c = document.createElement('canvas'); return Boolean(c.getContext('webgl2') || c.getContext('webgl')); }
+  try { return Boolean(document.createElement('canvas').getContext('webgl2')); } // three.js needs WebGL 2
   catch { return false; }
 }
 
@@ -56,15 +56,15 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !touch;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const canvas = renderer.domElement;
   container.appendChild(canvas);
   // If the browser takes the graphics away (low memory, tab in the background), wait for it to come back
   // and carry on: three.js re-uploads everything itself. (Reloading the page here caused a reload loop.)
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); contextLost = true; });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); contextLost = true; losses++; });
   canvas.addEventListener('webglcontextrestored', () => { contextLost = false; });
-  let contextLost = false;
+  let contextLost = false, losses = 0;
 
   const labelRenderer = new CSS2DRenderer();
   labelRenderer.setSize(innerWidth, innerHeight);
@@ -89,7 +89,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   scene.add(new THREE.HemisphereLight('#fff4fb', '#3a2f6a', 0.45));
   const sun = new THREE.DirectionalLight('#fff4e6', 2.0);
   sun.position.set(5, 4, 3);
-  sun.castShadow = true;
+  sun.castShadow = !touch; // phones and tablets skip shadows: smoother, and far less graphics memory
   sun.shadow.mapSize.setScalar(touch || small ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -3.4, right: 3.4, top: 3.4, bottom: -3.4, near: 1, far: 40 });
   sun.shadow.bias = -0.0004;
@@ -499,7 +499,25 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     labelRenderer.render(scene, camera);
     checkSpeed(dt);
     if (!readySent) { readySent = true; container.classList.add('ready'); onReady?.(); }
+    if (debugEl) showDebug(dt);
   });
+
+  // ---- ?debug in the address bar shows a small info box (handy for screenshots when something's off) ----
+  const debugEl = /[?&]debug\b/.test(location.search) ? document.body.appendChild(document.createElement('pre')) : null;
+  if (debugEl) debugEl.style.cssText = 'position:fixed;left:8px;bottom:90px;z-index:99;margin:0;padding:8px 10px;font:12px/1.4 monospace;color:#cfe;background:rgba(0,0,0,.75);border-radius:8px;pointer-events:none';
+  let dbgT = 0, dbgN = 0;
+  function showDebug(dt) {
+    dbgT += dt; dbgN++;
+    if (dbgT < 0.5) return;
+    const i = renderer.info;
+    debugEl.textContent = [
+      `build ${__BUILD__}`,
+      `fps ${Math.round(dbgN / dbgT)}  size ${canvas.width}x${canvas.height} @${pixelRatio.toFixed(2)}`,
+      `glow ${composer ? (bloom.enabled ? 'on' : 'off (slow)') : 'none'}  shadows ${sun.castShadow ? 'on' : 'off'}  ${touch ? 'touch' : 'desktop'}${small ? ' small' : ''}`,
+      `draws ${i.render.calls}  tris ${(i.render.triangles / 1000).toFixed(0)}k  gfx lost ${losses}x`,
+    ].join('\n');
+    dbgT = 0; dbgN = 0;
+  }
 
   return {
     build,
