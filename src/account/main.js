@@ -160,15 +160,15 @@ async function showPlanets() {
   const ownsPersonal = list.some((p) => p.role === 'owner' && p.kind === 'personal');
   $('#planetsBox').hidden = false;
   $('#planetList').replaceChildren(...[...list.map((p) => el('li', { class: 'way planet-row' },
-    el('span', { class: 'way-name', text: p.role === 'owner' ? '👑' : '✏️' }),
+    el('span', { class: 'way-name', text: p.role === 'owner' ? 'Owner' : 'Editor' }),
     el('a', { class: 'planet-name', href: p.slug === 'brynn' ? '/' : `/p/${p.slug}`, text: `${p.name}.World` }),
-    p.status === 'suspended' ? el('span', { class: 'hidden-tag', text: '⛔ taken down' })
-      : p.visibility === 'private' && el('span', { class: 'hidden-tag', text: '🔒 hidden' }),
+    p.status === 'suspended' ? el('span', { class: 'hidden-tag', text: 'taken down' })
+      : p.visibility === 'private' && el('span', { class: 'hidden-tag', text: 'hidden' }),
     p.status === 'suspended'
       ? el('span', { class: 'hidden-tag', text: 'Contact the team' })
-      : el('a', { class: 'btn btn-twitch small', href: `/studio/${p.slug}`, text: 'Open studio' }))),
+      : el('a', { class: 'btn small', href: `/studio/${p.slug}`, text: 'Open studio' }))),
   ownsPersonal ? null : el('li', { class: 'way planet-row create-row' },
-    el('span', { class: 'way-name', text: '🚀' }),
+    el('span', { class: 'way-name', text: 'New' }),
     el('span', { class: 'planet-name', text: 'Make your own planet' }),
     el('a', { class: 'btn btn-shop small', href: '/create', text: 'Create' }))].filter(Boolean));
   if (list.length && location.hash === '#planets') $('#planets').scrollIntoView();
@@ -224,7 +224,7 @@ $('#deleteForm').addEventListener('submit', async (e) => {
   try {
     await api('POST', '/api/me/delete', { confirm: f.confirm.value, password: f.password.value });
     document.querySelector('main').replaceChildren(Object.assign(document.createElement('section'), {
-      innerHTML: '<div class="hello">👋</div><h1>Your account is deleted</h1><p class="sub">Thanks for visiting the universe. You can make a new account any time.</p><p><a class="btn btn-ghost" href="/">Back to Brynn.World</a></p>',
+      innerHTML: '<h1>Your account is deleted</h1><p class="sub">Thanks for visiting the universe. You can make a new account any time.</p><p><a class="btn btn-ghost" href="/">Back to Brynn.World</a></p>',
     }));
   } catch (err) { say(f, err.message); }
 });

@@ -110,3 +110,6 @@ input, textarea, select { font: inherit; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 html.calm *, html.calm *::before, html.calm *::after { animation: none !important; transition: none !important; }
 .icon .fill { fill: currentColor; fill-opacity: .35; }
+
+/* Icons that sit in a page heading are a little smaller than the letters, in yellow. */
+h1 > .icon { width: .8em; height: .8em; vertical-align: -.06em; color: var(--yellow); }

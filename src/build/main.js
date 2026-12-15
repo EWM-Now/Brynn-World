@@ -79,9 +79,9 @@ async function share() {
   const url = `${location.origin}/build/#${encodeWorld(cfg)}`;
   const title = `${cfg.name || 'My Planet'}.World`;
   try {
-    if (navigator.share && !wide()) { await navigator.share({ title, text: `Come visit ${title} 🪐`, url }); return; }
+    if (navigator.share && !wide()) { await navigator.share({ title, text: `Come visit ${title}`, url }); return; }
     await navigator.clipboard.writeText(url);
-    flash('#shareMsg', 'Link copied! Send it to a friend 💌');
+    flash('#shareMsg', 'Link copied! Send it to a friend.');
   } catch (e) {
     if (e?.name === 'AbortError') return; // they closed the share sheet
     window.prompt('Copy your planet link:', url);

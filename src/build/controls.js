@@ -5,7 +5,7 @@ import { $$, el } from '../shared/dom.js';
 
 function check(group, item) {
   const input = el('input', { type: 'checkbox', 'data-group': group, 'data-id': item.id });
-  return el('label', { class: 'check' }, input, el('span', { text: `${item.emoji} ${item.name}` }));
+  return el('label', { class: 'check' }, input, el('span', { text: item.name }));
 }
 
 /**

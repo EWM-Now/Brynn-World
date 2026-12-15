@@ -7,6 +7,7 @@ import { THINGS, TYPES, PLOTS, plotAt, floats, needsBigPlot, normalizeWorld } fr
 import { renderControls, syncControls } from '../build/controls.js';
 import { avatarEmoji } from '../shared/avatars.js';
 import { $, $$, el } from '../shared/dom.js';
+import { icon, TYPE_ICON } from '../shared/icons.js';
 
 const slug = location.pathname.match(/^\/studio\/([a-z0-9-]+)\/?$/i)?.[1]?.toLowerCase() || '';
 const wide = () => innerWidth >= 900;
@@ -126,7 +127,7 @@ function drawBuildings() {
     name.addEventListener('change', () => rebuild3D(b.id));
     let where;
     if (floats(b.type)) {
-      where = el('span', { class: 'floaty', text: '☁️ floats around the sky' });
+      where = el('span', { class: 'floaty', text: 'floats around the sky' });
     } else {
       const used = taken(b), here = plotOf(b);
       where = el('select', { 'aria-label': `Where ${b.name} stands` }, ...PLOTS.map((p) => el('option', {
@@ -137,14 +138,14 @@ function drawBuildings() {
     }
     const turn = (deg) => () => { b.rotation = ((Number(b.rotation) || 0) + deg + 540) % 360 - 180; changed({ rebuild: false }); rebuild3D(b.id); };
     return el('li', { class: 'brow' },
-      el('span', { class: 'bemoji', text: type.emoji, title: type.name }),
+      el('span', { class: 'bemoji', title: type.name }, icon(TYPE_ICON[type.id] || 'star')),
       el('div', { class: 'bmain' }, name, where),
       el('div', { class: 'bbtns' },
         !floats(b.type) && el('button', { type: 'button', class: 'icon-btn', title: 'Turn left', 'aria-label': `Turn ${b.name} left`, onclick: turn(-45) }, '↺'),
         !floats(b.type) && el('button', { type: 'button', class: 'icon-btn', title: 'Turn right', 'aria-label': `Turn ${b.name} right`, onclick: turn(45) }, '↻'),
         el('button', { type: 'button', class: 'icon-btn danger', title: 'Take away', 'aria-label': `Take away ${b.name}`, onclick: () => {
           draft.buildings = draft.buildings.filter((x) => x !== b); drawBuildings(); changed();
-        } }, '✕')));
+        } }, icon('close'))));
   }));
   drawAddOptions();
 }
@@ -159,7 +160,7 @@ function drawAddOptions() {
   const options = THINGS.map((t) => {
     const why = full ? 'full' : floats(t.id) ? (present.has(t.id) ? 'have' : '') : (freePlotFor(t.id) ? '' : 'no spot')
       || (t.id === 'plaza' && present.has('plaza') ? 'have' : '');
-    return el('option', { value: t.id, disabled: Boolean(why) }, `${t.emoji} ${t.name}${why === 'have' ? ' (have one)' : why === 'no spot' ? ' (no free spot)' : ''}`);
+    return el('option', { value: t.id, disabled: Boolean(why) }, `${t.name}${why === 'have' ? ' (have one)' : why === 'no spot' ? ' (no free spot)' : ''}`);
   });
   const keep = $('#addType').value;
   $('#addType').replaceChildren(...options);
@@ -200,7 +201,7 @@ function drawFindMe() {
   // Official galaxies are the team's to give: they only show here when this planet is already in one.
   const choices = gals.filter((g) => !g.official || g.slug === draft.galaxy);
   $('#galaxySelect').replaceChildren(el('option', { value: '' }, '— None yet —'),
-    ...choices.map((g) => el('option', { value: g.slug, selected: g.slug === draft.galaxy }, `${g.emoji} ${g.name}${g.official ? ' (given by the Brynn.World team)' : ''}`)));
+    ...choices.map((g) => el('option', { value: g.slug, selected: g.slug === draft.galaxy }, `${g.name}${g.official ? ' (given by the Brynn.World team)' : ''}`)));
   $('#galaxySelect').value = mine ? mine.slug : '';
   $('#galaxyNote').textContent = mine?.description || 'Pick the galaxy that fits your planet best.';
   const max = info.limits?.interests || 5;
@@ -212,7 +213,7 @@ function drawFindMe() {
       draft.interests = picked.has(it.id) ? draft.interests.filter((x) => x !== it.id) : [...draft.interests, it.id];
       drawFindMe(); changed({ rebuild: false });
     },
-  }, `${it.emoji} ${it.name}`)));
+  }, it.name)));
 }
 $('#galaxySelect').addEventListener('change', (e) => { draft.galaxy = e.target.value; drawFindMe(); changed({ rebuild: false }); });
 
@@ -220,8 +221,8 @@ $('#galaxySelect').addEventListener('change', (e) => { draft.galaxy = e.target.v
 $('#storeInput').addEventListener('input', (e) => { draft.merch = { ...draft.merch, storeUrl: e.target.value }; changed({ rebuild: false }); });
 function drawShop() {
   const hasShop = draft.buildings.some((b) => b.type === 'merch');
-  $('#shopNote').textContent = hasShop ? 'These show in your 🛍️ shop building.'
-    : 'Add a 🛍️ Merch Shop on the Buildings tab so visitors can find these.';
+  $('#shopNote').textContent = hasShop ? 'These show in your Merch Shop building.'
+    : 'Add a Merch Shop on the Buildings tab so visitors can find these.';
   $('#storeInput').value = draft.merch.storeUrl || '';
   $('#ilist').replaceChildren(...draft.merch.items.map((it, i) => {
     const field = (key, label, attrs = {}) => {
@@ -235,7 +236,7 @@ function drawShop() {
         field('url', 'Link (https://…)', { maxlength: 300, inputmode: 'url' }), field('image', 'Picture link (https://…)', { maxlength: 300, inputmode: 'url' })),
       el('button', { type: 'button', class: 'icon-btn danger', 'aria-label': 'Remove item', onclick: () => {
         draft.merch.items.splice(i, 1); drawShop(); changed({ rebuild: false });
-      } }, '✕'));
+      } }, icon('close')));
   }));
   $('#addItemBtn').disabled = draft.merch.items.length >= 24;
 }
@@ -258,7 +259,7 @@ $$('#visBox input').forEach((r) => r.addEventListener('change', async () => {
   try {
     const res = await api('PUT', `/api/studio/${slug}/visibility`, { visibility: r.value });
     info.planet.visibility = res.visibility;
-    flash('#teamMsg', res.visibility === 'public' ? '🌍 Your planet is public.' : '🔒 Your planet is hidden from visitors.');
+    flash('#teamMsg', res.visibility === 'public' ? 'Your planet is public.' : 'Your planet is hidden from visitors.');
   } catch (e) { flash('#teamMsg', e.message, true); drawSettings(); }
 }));
 async function loadTeam() {
@@ -280,7 +281,7 @@ function drawTeam(team) {
           if (self) { location.href = '/account#planets'; return; }
           drawTeam(r.team);
         } catch (e) { flash('#teamMsg', e.message, true); }
-      } }, '✕'));
+      } }, icon('close')));
   }));
 }
 $('#teamForm').addEventListener('submit', async (e) => {
@@ -302,7 +303,7 @@ $('#publishBtn').addEventListener('click', async () => {
   try {
     const r = await api('POST', `/api/studio/${slug}/publish`);
     load(r.draft, false);
-    flash('#footMsg', '🎉 Published! Visitors see your changes now.');
+    flash('#footMsg', 'Published! Visitors see your changes now.');
   } catch (e) { problem(e.message); chip('draft'); }
 });
 $('#discardBtn').addEventListener('click', async () => {
@@ -345,13 +346,13 @@ function gate(kind, text) {
   $('#gate').hidden = false;
   $('#saveChip').hidden = true;
   const set = (emoji, title, body, href, label) => {
-    $('#gateEmoji').textContent = emoji; $('#gateTitle').textContent = title; $('#gateText').textContent = body;
+    $('#gateEmoji').replaceChildren(icon(emoji)); $('#gateTitle').textContent = title; $('#gateText').textContent = body;
     $('#gateLink').href = href; $('#gateLink').textContent = label;
   };
-  if (kind === 'signin') set('🔒', 'Please sign in', 'Sign in to edit your planet.', `/account?next=${encodeURIComponent(location.pathname)}`, '👤 Sign in');
-  else if (kind === 'missing') set('🪐', 'This planet isn\'t yours', 'There\'s no planet here, or you\'re not on its team.', '/account#planets', 'My planets');
-  else if (kind === 'lost') set('🔒', 'Signed out', 'You were signed out, or you\'re no longer on this planet\'s team.', `/account?next=${encodeURIComponent(location.pathname)}`, '👤 Sign in again');
-  else set('🛠️', 'Studio unavailable', text || 'Try again in a minute.', '/account#planets', 'My planets');
+  if (kind === 'signin') set('lock', 'Please sign in', 'Sign in to edit your planet.', `/account?next=${encodeURIComponent(location.pathname)}`, 'Sign in');
+  else if (kind === 'missing') set('planet', 'This planet isn\'t yours', 'There\'s no planet here, or you\'re not on its team.', '/account#planets', 'My planets');
+  else if (kind === 'lost') set('lock', 'Signed out', 'You were signed out, or you\'re no longer on this planet\'s team.', `/account?next=${encodeURIComponent(location.pathname)}`, 'Sign in again');
+  else set('brush', 'Studio unavailable', text || 'Try again in a minute.', '/account#planets', 'My planets');
 }
 
 async function start() {

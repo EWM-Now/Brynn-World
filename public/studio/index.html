@@ -22,32 +22,32 @@
 
   <header class="hud-top">
     <h1 class="world-title"><span id="planetTitle">My Planet</span>.World</h1>
-    <p class="hint" id="hint">your changes stay private until you publish ✨</p>
+    <p class="hint" id="hint">your changes stay private until you publish <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fill" d="M12 3c.8 4.2 2.8 6.2 7 7-4.2.8-6.2 2.8-7 7-.8-4.2-2.8-6.2-7-7 4.2-.8 6.2-2.8 7-7Z"/><path d="M19 16.5v4M17 18.5h4"/></svg></p>
   </header>
 
   <a class="corner-btn back-link" href="/account#planets">← <span>My account</span></a>
 
   <aside class="builder wizard studio" id="studio" aria-label="Planet Studio">
     <div class="builder-head">
-      <h2>🛠️ Planet Studio</h2>
+      <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.5 19.5 10 11 18.5 5.5 13Z"/><path class="fill" d="M5.5 13 11 18.5c-1.5 2-4.5 2.5-7 2 .5-1.8 0-4.5 1.5-7.5Z"/></svg> Planet Studio</h2>
       <span class="chip" id="saveChip" role="status">Loading…</span>
     </div>
 
     <!-- Not signed in / not yours / problems loading -->
     <section class="gate" id="gate" hidden>
-      <p class="big-emoji" id="gateEmoji">🔒</p>
+      <p class="big-emoji" id="gateEmoji"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></p>
       <h3 class="step-title" id="gateTitle">Please sign in</h3>
       <p class="sub" id="gateText"></p>
-      <a class="btn btn-twitch wide" id="gateLink" href="/account">Sign in</a>
+      <a class="btn wide" id="gateLink" href="/account">Sign in</a>
     </section>
 
     <div id="editor" hidden>
       <nav class="tabs" id="tabs" role="tablist" aria-label="Studio sections">
-        <button type="button" role="tab" data-tab="look" aria-selected="true"><i>🎨</i>Look</button>
-        <button type="button" role="tab" data-tab="buildings"><i>🏠</i>Buildings</button>
-        <button type="button" role="tab" data-tab="about"><i>📝</i>About</button>
-        <button type="button" role="tab" data-tab="shop"><i>🛍️</i>Shop</button>
-        <button type="button" role="tab" data-tab="settings"><i>⚙️</i>Settings</button>
+        <button type="button" role="tab" data-tab="look" aria-selected="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.5 19.5 10 11 18.5 5.5 13Z"/><path class="fill" d="M5.5 13 11 18.5c-1.5 2-4.5 2.5-7 2 .5-1.8 0-4.5 1.5-7.5Z"/></svg>Look</button>
+        <button type="button" role="tab" data-tab="buildings"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>Buildings</button>
+        <button type="button" role="tab" data-tab="about"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.5 4.5 4 4L8.5 19.5l-5 1 1-5Z"/><path d="m13 7 4 4"/></svg>About</button>
+        <button type="button" role="tab" data-tab="shop"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.5H6.2Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>Shop</button>
+        <button type="button" role="tab" data-tab="settings"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3 5.5 5.5"/><circle cx="12" cy="12" r="6.6"/></svg>Settings</button>
       </nav>
       <div class="scroller" id="scroller">
       <p class="problem" id="problem" role="alert" hidden></p>
@@ -56,7 +56,7 @@
         <label class="field"><span>Planet name</span><input id="nameInput" maxlength="24" autocomplete="off" /></label>
         <h3>Style</h3>
         <div class="styles" id="styles" role="radiogroup" aria-label="Planet style"></div>
-        <button type="button" class="btn btn-ghost wide" id="rerollBtn">🎲 New land shapes</button>
+        <button type="button" class="btn btn-ghost wide" id="rerollBtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle class="fill" cx="9" cy="9" r="1.4"/><circle class="fill" cx="15" cy="15" r="1.4"/><circle class="fill" cx="15" cy="9" r="1.4"/><circle class="fill" cx="9" cy="15" r="1.4"/></svg> New land shapes</button>
         <h3>Terrain</h3>
         <div class="checks" id="terrainChecks"></div>
       </section>
@@ -74,14 +74,14 @@
       <section class="pane" data-pane="about" hidden>
         <label class="field"><span>Tagline</span><input id="taglineInput" maxlength="80" autocomplete="off" /></label>
         <label class="field"><span>About (shown in your Cottage)</span><textarea id="aboutInput" maxlength="1000" rows="5"></textarea></label>
-        <label class="field"><span>💜 Twitch channel</span><input id="twitchInput" maxlength="100" placeholder="your channel name" autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
-        <label class="field"><span>💬 Discord invite link</span><input id="discordInput" maxlength="200" placeholder="https://discord.gg/…" inputmode="url" autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
+        <label class="field"><span>Twitch channel</span><input id="twitchInput" maxlength="100" placeholder="your channel name" autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
+        <label class="field"><span>Discord invite link</span><input id="discordInput" maxlength="200" placeholder="https://discord.gg/…" inputmode="url" autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
         <h3>Links (shown in your Post Office)</h3>
         <label class="field"><span>YouTube</span><input data-social="youtube" maxlength="300" placeholder="https://youtube.com/@…" inputmode="url" autocomplete="off" /></label>
         <label class="field"><span>TikTok</span><input data-social="tiktok" maxlength="300" placeholder="https://tiktok.com/@…" inputmode="url" autocomplete="off" /></label>
         <label class="field"><span>Instagram</span><input data-social="instagram" maxlength="300" placeholder="https://instagram.com/…" inputmode="url" autocomplete="off" /></label>
         <label class="field"><span>X</span><input data-social="x" maxlength="300" placeholder="https://x.com/…" inputmode="url" autocomplete="off" /></label>
-        <h3>🔭 Help people find you</h3>
+        <h3>Help people find you</h3>
         <label class="field"><span>Galaxy (your neighbourhood in the universe)</span><select id="galaxySelect"></select></label>
         <p class="hint-small" id="galaxyNote"></p>
         <div class="field"><span>Interests <small id="interestCount"></small></span>
@@ -102,8 +102,8 @@
         <p class="sub"><a id="planetLink" href="/"></a></p>
         <h3>Who can visit</h3>
         <div class="vis" id="visBox">
-          <label class="vis-opt"><input type="radio" name="vis" value="public" /><span><b>🌍 Public</b><small>Anyone with the address can visit.</small></span></label>
-          <label class="vis-opt"><input type="radio" name="vis" value="private" /><span><b>🔒 Hidden</b><small>Only you and your team. Visitors see "no planet here".</small></span></label>
+          <label class="vis-opt"><input type="radio" name="vis" value="public" /><span><b><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5Z"/></svg> Public</b><small>Anyone with the address can visit.</small></span></label>
+          <label class="vis-opt"><input type="radio" name="vis" value="private" /><span><b><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg> Hidden</b><small>Only you and your team. Visitors see "no planet here".</small></span></label>
         </div>
         <p class="hint-small" id="visNote">This changes straight away (no need to publish).</p>
         <h3>Team</h3>
@@ -118,9 +118,9 @@
 
       </div>
       <div class="studio-foot">
-        <a class="btn btn-ghost" id="previewBtn" href="/" target="_blank" rel="noopener">👀 Preview</a>
+        <a class="btn btn-ghost" id="previewBtn" href="/" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle class="fill" cx="12" cy="12" r="3"/></svg> Preview</a>
         <button type="button" class="btn btn-ghost" id="discardBtn">↺ Undo all</button>
-        <button type="button" class="btn btn-shop" id="publishBtn">🚀 Publish</button>
+        <button type="button" class="btn btn-shop" id="publishBtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8c3.5 2.5 5 6.2 4.2 11.2H7.8C7 9 8.5 5.3 12 2.8Z"/><circle class="fill" cx="12" cy="9" r="1.8"/><path d="M8 13.5 5 16.5l3 .5M16 13.5l3 3-3 .5M10 17.5l2 3.7 2-3.7"/></svg> Publish</button>
       </div>
       <p class="msg" id="footMsg" role="status"></p>
     </div>

@@ -63,6 +63,15 @@ The homepage is a 3D planet built with Three.js (`src/world/`). Visitors drag to
 
 The bar at the bottom reaches the same places with a click or the keyboard. Browsers without WebGL get that bar as a plain menu instead of the planet. To move a building, change its `lat`/`lon` in `src/world/catalog.js`.
 
+## The look ("Pocket Planets")
+
+Every page shares one design kit, so a change in one place shows up everywhere:
+
+- **Colours, shapes and buttons:** `public/css/base.css` (deep-space blue, cream outlines, yellow buttons with a chunky shadow). Old colour names still work and point at the new colours.
+- **Icons:** `src/shared/icons.js`, a set of original line drawings (`icon('planet')`). The site uses these instead of emoji.
+- **Fonts:** Bagel Fat One (titles), Grandstander (labels) and Figtree (reading text), served from `public/fonts/` with their open licences beside them. Nothing is loaded from Google.
+- A single planet's own colours (Brynn's pink and purple glow, for example) come from its planet style, not from the kit.
+
 ## The planet
 
 The planet is generated from a small config (style, a random seed, and checkboxes), so it costs nothing to download: continents, oceans, beaches, mountains, snowy poles, forests and flower meadows are all grown in the browser from noise. Every building gets a flat patch of land so it sits neatly on the ground. Shadows, soft glow and twinkling space are on by default; on slow devices the page quietly turns off glow, then lowers resolution, then turns off shadows to stay smooth.

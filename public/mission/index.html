@@ -14,7 +14,7 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/">🛰️ Mission <small>control</small></a>
+    <a class="brand" href="/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M5.7 13.6C2.6 15.8 1.6 17.8 2.4 18.7c1.4 1.5 7.6-1 13.8-5.6s9.4-9.3 8-10.8c-.8-.9-3 0-5.8 1.8" /><path class="fill" d="M9 9.5a3.5 3.5 0 0 1 3.5-2"/></svg> Mission <small>control</small></a>
     <span class="who" id="who" hidden></span>
     <a class="top-link" href="/" target="_blank" rel="noopener">View site ↗</a>
     <button class="top-link" id="logout" type="button" hidden>Sign out</button>
@@ -23,9 +23,9 @@
   <!-- SIGN IN -->
   <main class="login" id="loginPanel" hidden>
     <form class="card" id="loginForm">
-      <h1>Mission Control 🛰️</h1>
+      <h1>Mission Control</h1>
       <p class="sub">For staff: reports, taking planets down, galaxies, reserved names and the activity log.</p>
-      <a class="btn btn-twitch account-signin" href="/account?next=/mission-control">👤 Sign in with your account</a>
+      <a class="btn account-signin" href="/account?next=/mission-control"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg> Sign in with your account</a>
       <p class="result" id="notStaff" role="status" hidden>You're signed in, but your account isn't staff.</p>
       <p class="or"><span>or use the admin password</span></p>
       <label>Admin password <input type="password" name="password" autocomplete="current-password" required /></label>
@@ -36,17 +36,17 @@
 
   <div class="app" id="app" hidden>
     <nav class="tabs-nav" aria-label="Mission Control sections">
-      <a href="#reports" data-tab="reports">🚩 <span>Reports</span> <b class="count" id="reportCount" hidden></b></a>
-      <a href="#planets" data-tab="planets">🪐 <span>Planets</span></a>
-      <a href="#citizens" data-tab="citizens">👤 <span>Citizens</span></a>
-      <a href="#galaxies" data-tab="galaxies">🌌 <span>Galaxies</span></a>
-      <a href="#reserved" data-tab="reserved">🔒 <span>Reserved names</span></a>
-      <a href="#activity" data-tab="activity">📜 <span>Activity</span></a>
+      <a href="#reports" data-tab="reports"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V3.5"/><path class="fill" d="M5 4c3-1.6 5.5 1.6 8.5 0S18 3 19 3.5v9c-1 .6-3 1.6-5.5.5S8 12 5 13.5"/></svg> <span>Reports</span> <b class="count" id="reportCount" hidden></b></a>
+      <a href="#planets" data-tab="planets"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M5.7 13.6C2.6 15.8 1.6 17.8 2.4 18.7c1.4 1.5 7.6-1 13.8-5.6s9.4-9.3 8-10.8c-.8-.9-3 0-5.8 1.8" /><path class="fill" d="M9 9.5a3.5 3.5 0 0 1 3.5-2"/></svg> <span>Planets</span></a>
+      <a href="#citizens" data-tab="citizens"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg> <span>Citizens</span></a>
+      <a href="#galaxies" data-tab="galaxies"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fill" d="M12 3c.8 4.2 2.8 6.2 7 7-4.2.8-6.2 2.8-7 7-.8-4.2-2.8-6.2-7-7 4.2-.8 6.2-2.8 7-7Z"/><path d="M19 16.5v4M17 18.5h4"/></svg> <span>Galaxies</span></a>
+      <a href="#reserved" data-tab="reserved"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg> <span>Reserved names</span></a>
+      <a href="#activity" data-tab="activity"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2.2"/></svg> <span>Activity</span></a>
     </nav>
 
     <div class="pages">
       <section class="page" data-page="reports">
-        <h1>🚩 Reports</h1>
+        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V3.5"/><path class="fill" d="M5 4c3-1.6 5.5 1.6 8.5 0S18 3 19 3.5v9c-1 .6-3 1.6-5.5.5S8 12 5 13.5"/></svg> Reports</h1>
         <p class="sub">What visitors have reported. Taking a planet down hides it straight away (its owner can't edit it either) and closes its reports. You can put it back any time.</p>
         <div class="filter-row" role="radiogroup" aria-label="Which reports">
           <button type="button" class="pill" data-rstatus="open" aria-pressed="true">Open</button>
@@ -57,21 +57,21 @@
       </section>
 
       <section class="page" data-page="planets">
-        <h1>🪐 Planets</h1>
+        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M5.7 13.6C2.6 15.8 1.6 17.8 2.4 18.7c1.4 1.5 7.6-1 13.8-5.6s9.4-9.3 8-10.8c-.8-.9-3 0-5.8 1.8" /><path class="fill" d="M9 9.5a3.5 3.5 0 0 1 3.5-2"/></svg> Planets</h1>
         <p class="sub">Every planet in the universe. Brynn.World can't be taken down from here.</p>
         <form class="search-row" id="planetSearch"><input type="search" placeholder="Search by address, name or owner" maxlength="40" /><button class="btn btn-ghost small">Search</button></form>
         <ul class="mc-list" id="planetList"></ul>
       </section>
 
       <section class="page" data-page="citizens">
-        <h1>👤 Citizens</h1>
+        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg> Citizens</h1>
         <p class="sub">Pausing someone signs them out everywhere and stops them signing in. Emails are never shown here.</p>
         <form class="search-row" id="userSearch"><input type="search" placeholder="Search by username or name" maxlength="40" /><button class="btn btn-ghost small">Search</button></form>
         <ul class="mc-list" id="userList"></ul>
       </section>
 
       <section class="page" data-page="galaxies">
-        <h1>🌌 Galaxies</h1>
+        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fill" d="M12 3c.8 4.2 2.8 6.2 7 7-4.2.8-6.2 2.8-7 7-.8-4.2-2.8-6.2-7-7 4.2-.8 6.2-2.8 7-7Z"/><path d="M19 16.5v4M17 18.5h4"/></svg> Galaxies</h1>
         <p class="sub">The neighbourhoods of the universe. Planet owners pick an open galaxy in their Studio. <b>Official</b> galaxies are only given out by staff (on the Planets tab). Galaxies aren't deleted: rename or move them down instead.</p>
         <ul class="mc-list" id="galaxyList"></ul>
         <h2 class="mc-h2">Add a galaxy</h2>
@@ -80,7 +80,7 @@
       </section>
 
       <section class="page" data-page="reserved">
-        <h1>🔒 Reserved names</h1>
+        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg> Reserved names</h1>
         <p class="sub">Nobody can take these as a planet address or a username (the site's own words, like <b>admin</b> or <b>brynn</b>, are always reserved). Reserving a name that's already in use doesn't take it away.</p>
         <form class="search-row" id="reserveForm">
           <input name="name" placeholder="name (e.g. official-brynn)" maxlength="32" autocomplete="off" spellcheck="false" autocapitalize="none" />
@@ -92,7 +92,7 @@
       </section>
 
       <section class="page" data-page="activity">
-        <h1>📜 Activity</h1>
+        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2.2"/></svg> Activity</h1>
         <p class="sub">Everything staff, owners and editors have changed, newest first.</p>
         <form class="search-row" id="auditFilter">
           <input name="planet" placeholder="planet address" maxlength="32" autocomplete="off" spellcheck="false" autocapitalize="none" />

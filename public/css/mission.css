@@ -1,35 +1,33 @@
 /* /mission-control: the staff page (uses the admin page's layout from admin.css). */
 .app[hidden] { display: none; }
-.count { margin-left: auto; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--live); color: #fff; font: 800 .75rem var(--font-body); text-align: center; }
-.btn-danger { background: linear-gradient(90deg, #ff3d6e, #ff6f8f); box-shadow: 0 8px 26px rgba(255, 61, 110, .3); }
-.btn.small { padding: 7px 12px; font-size: .85rem; }
+.count { margin-left: auto; min-width: 22px; padding: 1px 7px; border-radius: 12px; background: var(--live); color: #fff; font: 800 .75rem var(--font-body); text-align: center; }
 
 .filter-row, .search-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; align-items: center; }
 .search-row input { flex: 1 1 180px; }
-.search-row select { font: 600 .95rem var(--font-body); color: var(--text); background: rgba(0,0,0,.25); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px; }
-.search-row select option { background: #1a1440; }
-.pill { border: 1px solid var(--card-border); background: transparent; color: var(--muted); border-radius: 999px; padding: 6px 14px; font: 700 .88rem var(--font-body); cursor: pointer; }
-.pill[aria-pressed="true"] { background: rgba(196, 167, 255, .18); color: var(--text); border-color: var(--lavender); }
+.search-row select { font: 600 .95rem var(--font-body); color: var(--text); background: var(--space); border: 2px solid rgba(255,246,224,.25); border-radius: 12px; padding: 10px; }
+.search-row select option { background: var(--space-2); }
+.pill { border: 2px solid rgba(255,246,224,.25); background: transparent; color: var(--muted); border-radius: 12px; padding: 6px 14px; font: 800 .92rem var(--font-sign); cursor: pointer; }
+.pill[aria-pressed="true"] { background: var(--yellow); color: var(--ink); border-color: var(--ink); }
 
 .mc-list { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
-.mc-item { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--card-border); }
-.mc-item.is-down { border-color: rgba(255, 61, 110, .45); background: rgba(255, 61, 110, .07); }
+.mc-item { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 2px solid rgba(255,246,224,.25); }
+.mc-item.is-down { border-color: var(--red); }
 .mc-main { flex: 1; min-width: 0; }
 .mc-title { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-weight: 700; }
-.mc-title a { color: var(--mint); font-family: var(--font-display); font-size: 1.05rem; }
+.mc-title a { color: var(--blue); font: 800 1.05rem var(--font-sign); }
 .mc-title code, .mc-item code { font-size: .85rem; color: var(--muted); }
 .mc-meta { margin: 4px 0 0; color: var(--muted); font-size: .85rem; }
-.mc-quote { margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid var(--peach); background: rgba(255,255,255,.04); border-radius: 0 10px 10px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mc-quote { margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid var(--peach); background: var(--space-3); border-radius: 0 10px 10px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .mc-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .mc-avatar { font-size: 1.6rem; }
 .mc-empty { color: var(--muted); padding: 18px; text-align: center; border: 1px dashed var(--card-border); border-radius: 16px; }
 .audit .mc-item { padding: 9px 14px; }
-.tag { font: 800 .7rem var(--font-body); text-transform: uppercase; letter-spacing: .05em; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--muted); }
-.tag.ok { background: rgba(95,227,196,.14); color: var(--mint); }
-.tag.warn { background: rgba(255,179,138,.16); color: var(--peach); }
-.tag.down { background: rgba(255,61,110,.18); color: var(--err); }
+.tag { font: 800 .75rem var(--font-sign); text-transform: uppercase; letter-spacing: .04em; padding: 3px 8px; border-radius: 12px; background: var(--space-3); color: var(--muted); }
+.tag.ok { background: var(--green); color: var(--ink); }
+.tag.warn { background: var(--yellow); color: var(--ink); }
+.tag.down { background: var(--red); color: var(--ink); }
 
-.mc-dialog { border: 1px solid var(--card-border); border-radius: 22px; background: #1a1440; color: var(--text); padding: 24px; width: min(460px, calc(100vw - 32px)); }
+.mc-dialog { border: 2px solid rgba(255,246,224,.25); border-radius: 22px; background: var(--space-2); color: var(--text); padding: 24px; width: min(460px, calc(100vw - 32px)); }
 .mc-dialog::backdrop { background: rgba(5, 3, 20, .7); }
 .mc-dialog form { display: grid; gap: 14px; }
 .mc-dialog h2 { margin: 0; }
@@ -42,8 +40,8 @@
 .mc-h2 { font-size: 1.05rem; margin: 22px 0 8px; }
 .galaxy-form { display: grid; grid-template-columns: 70px 1fr 1fr; gap: 8px; align-items: center; width: 100%; }
 .galaxy-form input, .galaxy-form select { min-width: 0; }
-.galaxy-form select, .mc-pick { font: 600 .9rem var(--font-body); color: var(--text); background: rgba(0,0,0,.25); border: 1px solid var(--card-border); border-radius: 10px; padding: 7px 8px; }
-.galaxy-form select option, .mc-pick option { background: #1a1440; }
+.galaxy-form select, .mc-pick { font: 600 .9rem var(--font-body); color: var(--text); background: var(--space); border: 2px solid rgba(255,246,224,.25); border-radius: 10px; padding: 7px 8px; }
+.galaxy-form select option, .mc-pick option { background: var(--space-2); }
 .galaxy-form label.chk input[type=checkbox] { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 0; flex: none; accent-color: #f6c24b; }
 .galaxy-form label.chk { white-space: nowrap; color: var(--muted); font-weight: 700; }
 .galaxy-form .wide { grid-column: 1 / -1; }
@@ -52,5 +50,5 @@
 .galaxy-form label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: .9rem; }
 .mc-item .galaxy-form { margin-top: 4px; }
 .mc-pick { max-width: 190px; }
-.tag.star { background: rgba(246,207,124,.2); color: #f6d77b; }
+.tag.star { background: var(--pink); color: var(--ink); }
 @media (max-width: 560px) { .galaxy-form { grid-template-columns: 60px 1fr; } .galaxy-form .gf-slug { grid-column: 1 / -1; } }

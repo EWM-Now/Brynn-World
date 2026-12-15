@@ -73,7 +73,7 @@ loaders.reports = async () => {
       el('p', { class: 'mc-meta' }, 'Reported ', when(r.created_at), ` by ${r.reporter ? `@${r.reporter}` : 'a visitor'}`,
         r.status !== 'open' ? ` · ${r.status === 'actioned' ? 'done' : 'dismissed'}${r.resolved_by ? ` by @${r.resolved_by}` : ''}${r.resolution_note ? `: ${r.resolution_note}` : ''}` : '')),
     r.status === 'open' && el('div', { class: 'mc-actions' },
-      r.slug && r.slug !== 'brynn' && r.planet_status !== 'suspended' && el('button', { type: 'button', class: 'btn btn-danger small', onclick: () => takeDown(r.slug, r.planet_name) }, '⛔ Take down'),
+      r.slug && r.slug !== 'brynn' && r.planet_status !== 'suspended' && el('button', { type: 'button', class: 'btn btn-danger small', onclick: () => takeDown(r.slug, r.planet_name) }, 'Take down'),
       el('button', { type: 'button', class: 'btn btn-ghost small', onclick: () => resolveReport(r, 'actioned') }, '✓ Done'),
       el('button', { type: 'button', class: 'btn btn-ghost small', onclick: () => resolveReport(r, 'dismissed') }, 'Dismiss')))) : [empty(rstatus === 'open' ? 'No open reports. 🎉' : 'Nothing here yet.')]));
   refreshCounts();
@@ -87,7 +87,7 @@ async function resolveReport(r, status) {
 
 // ---- planets ---------------------------------------------------------------------------------------------------
 async function takeDown(slug, name) {
-  const c = await confirmBox({ title: `Take down ${name || slug}.World?`, text: 'Visitors will see "no planet here" and its team can\'t edit it. Its open reports are closed. You can put it back later.', ok: '⛔ Take down' });
+  const c = await confirmBox({ title: `Take down ${name || slug}.World?`, text: 'Visitors will see "no planet here" and its team can\'t edit it. Its open reports are closed. You can put it back later.', ok: 'Take down' });
   if (!c) return;
   try { await api('POST', `/api/mission/planets/${slug}/suspend`, { reason: c.reason }); } catch (e) { alert(e.message); }
   openTab(location.hash.slice(1) || 'reports');
@@ -100,8 +100,8 @@ async function restorePlanet(slug, name) {
 }
 function galaxyPicker(p) {
   const pick = el('select', { class: 'mc-pick', 'aria-label': `Galaxy for ${p.name}` },
-    el('option', { value: '' }, '🌌 No galaxy'),
-    ...galaxies.map((g) => el('option', { value: g.slug, selected: g.slug === p.galaxy }, `${g.emoji} ${g.name}${g.official ? ' ★' : ''}`)));
+    el('option', { value: '' }, 'No galaxy'),
+    ...galaxies.map((g) => el('option', { value: g.slug, selected: g.slug === p.galaxy }, `${g.name}${g.official ? ' ★' : ''}`)));
   pick.value = p.galaxy || '';
   pick.addEventListener('change', async () => {
     try { await api('POST', `/api/mission/planets/${p.slug}/galaxy`, { galaxy: pick.value }); p.galaxy = pick.value; } catch (e) { alert(e.message); pick.value = p.galaxy || ''; }
@@ -128,7 +128,7 @@ loaders.planets = async () => {
       el('button', { type: 'button', class: 'btn btn-ghost small', onclick: () => setFeatured(p, !p.featured_at) }, p.featured_at ? '☆ Unfeature' : '★ Feature'),
       p.slug === 'brynn' ? null : p.status === 'suspended'
         ? el('button', { type: 'button', class: 'btn btn-ghost small', onclick: () => restorePlanet(p.slug, p.name) }, '↩ Put back')
-        : el('button', { type: 'button', class: 'btn btn-danger small', onclick: () => takeDown(p.slug, p.name) }, '⛔ Take down')))) : [empty('No planets match.')]));
+        : el('button', { type: 'button', class: 'btn btn-danger small', onclick: () => takeDown(p.slug, p.name) }, 'Take down')))) : [empty('No planets match.')]));
 };
 $('#planetSearch').addEventListener('submit', (e) => { e.preventDefault(); loaders.planets(); });
 
@@ -167,7 +167,7 @@ $('#userSearch').addEventListener('submit', (e) => { e.preventDefault(); loaders
 function galaxyForm(form, g, onSave) {
   const input = (name, attrs) => el('input', { name, autocomplete: 'off', ...attrs });
   form.replaceChildren(
-    input('emoji', { value: g?.emoji || '🌌', maxlength: 16, 'aria-label': 'Emoji' }),
+    input('emoji', { value: g?.emoji || '✦', maxlength: 16, 'aria-label': 'Emoji' }),
     input('name', { value: g?.name || '', maxlength: 40, placeholder: 'Name', 'aria-label': 'Name', required: true }),
     g ? el('code', { class: 'gf-slug', text: g.slug })
       : input('slug', { class: 'gf-slug', maxlength: 32, placeholder: 'short-name (for links)', 'aria-label': 'Short name', spellcheck: 'false', autocapitalize: 'none', required: true }),
@@ -188,7 +188,7 @@ function galaxyForm(form, g, onSave) {
 loaders.galaxies = async () => {
   ({ galaxies } = await api('GET', '/api/mission/galaxies'));
   const done = (err, body) => {
-    result($('#galaxyMsg'), err ? `❌ ${err.message}` : `✅ Saved ${body.emoji} ${body.name}.`, err ? 'err' : 'ok');
+    result($('#galaxyMsg'), err ? `${err.message}` : `Saved ${body.emoji} ${body.name}.`, err ? 'err' : 'ok');
     if (!err) loaders.galaxies();
   };
   $('#galaxyList').replaceChildren(...galaxies.map((g) => {
@@ -220,10 +220,10 @@ $('#reserveForm').addEventListener('submit', async (e) => {
   try {
     const r = await api('POST', '/api/mission/reserved', { name: f.name.value, note: f.note.value });
     const used = r.inUse ? ` Note: it's already in use (${[r.inUse.planet && `planet /p/${r.inUse.planet}`, r.inUse.username && `username @${r.inUse.username}`].filter(Boolean).join(', ')}), and that stays.` : '';
-    result($('#reserveMsg'), `✅ "${f.name.value.trim().toLowerCase()}" is reserved.${used}`, 'ok');
+    result($('#reserveMsg'), `"${f.name.value.trim().toLowerCase()}" is reserved.${used}`, 'ok');
     f.reset();
     loaders.reserved();
-  } catch (err) { result($('#reserveMsg'), `❌ ${err.message}`, 'err'); }
+  } catch (err) { result($('#reserveMsg'), `${err.message}`, 'err'); }
 });
 
 // ---- activity log --------------------------------------------------------------------------------------------------
@@ -231,7 +231,7 @@ const ACTIONS = {
   'planet.create': 'made the planet', 'planet.publish': 'published changes', 'planet.draft_discarded': 'threw away a draft',
   'planet.visibility': 'changed who can visit', 'planet.settings_saved': 'saved settings', 'planet.copied_from_settings': 'copied Brynn.World into the database',
   'team.add': 'added to the team', 'team.remove': 'removed from the team',
-  'mission.planet_suspend': '⛔ took a planet down', 'mission.planet_restore': '↩ put a planet back',
+  'mission.planet_suspend': 'took a planet down', 'mission.planet_restore': '↩ put a planet back',
   'mission.user_suspend': '⏸ paused a citizen', 'mission.user_restore': '↩ unpaused a citizen',
   'mission.report_actioned': 'closed a report (done)', 'mission.report_dismissed': 'dismissed a report',
   'mission.reserve_add': 'reserved a name', 'mission.reserve_remove': 'un-reserved a name',

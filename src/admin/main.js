@@ -2,6 +2,7 @@
 import { $, $$, el } from '../shared/dom.js';
 import { STYLES, TERRAIN, THINGS, DEFAULT_WORLD } from '../world/catalog.js';
 import { avatarEmoji } from '../shared/avatars.js';
+import { icon } from '../shared/icons.js';
 
 const form = $('#settingsForm');
 let dirty = false;
@@ -58,17 +59,17 @@ function renderPlanet(w) {
 function statusOf(s) {
   const socials = Object.values(s.site.socials).filter(Boolean).length;
   return [
-    { tab: 'site', title: '🌙 Site', on: true, state: `${s.site.displayName}.World`, detail: `${socials} social link${socials === 1 ? '' : 's'}` },
-    { tab: 'twitch', title: '🟣 Twitch', on: Boolean(s.twitch.channel && s.twitch.clientId && s.twitch.clientSecretSet),
+    { tab: 'site', title: 'Site', on: true, state: `${s.site.displayName}.World`, detail: `${socials} social link${socials === 1 ? '' : 's'}` },
+    { tab: 'twitch', title: 'Twitch', on: Boolean(s.twitch.channel && s.twitch.clientId && s.twitch.clientSecretSet),
       state: s.twitch.clientSecretSet ? 'Set up' : 'Not set up', detail: s.twitch.channel ? `twitch.tv/${s.twitch.channel}` : 'Needed for the live stream' },
-    { tab: 'discord', title: '💬 Discord', on: Boolean(s.discord.inviteUrl || s.discord.guildId),
+    { tab: 'discord', title: 'Discord', on: Boolean(s.discord.inviteUrl || s.discord.guildId),
       state: s.discord.inviteUrl || s.discord.guildId ? 'Set up' : 'Not set up',
       detail: [s.discord.guildId && 'online list', s.discord.botTokenSet && 'bot'].filter(Boolean).join(' + ') || 'Invite link only' },
-    { tab: 'discord', title: '📣 "I\'m live!" posts', on: Boolean(s.discord.liveAnnounce && s.discord.webhookUrlSet),
+    { tab: 'discord', title: '"I\'m live!" posts', on: Boolean(s.discord.liveAnnounce && s.discord.webhookUrlSet),
       state: s.discord.liveAnnounce && s.discord.webhookUrlSet ? 'On' : 'Off', detail: 'Posts in Discord when Brynn goes live' },
-    { tab: 'merch', title: '🛍️ Merch', on: s.merch.items.length > 0,
+    { tab: 'merch', title: 'Merch', on: s.merch.items.length > 0,
       state: s.merch.items.length ? `${s.merch.items.length} product${s.merch.items.length === 1 ? '' : 's'}` : 'No products yet', detail: 'Shown in the Merch Shop' },
-    { tab: 'planet', title: '🪐 Planet', on: true, state: `${styleName(s.world.style)} style`,
+    { tab: 'planet', title: 'Planet', on: true, state: `${styleName(s.world.style)} style`,
       detail: `${countOn(s.world, 'building')} buildings · ${countOn(s.world, 'extra')} extras` },
   ];
 }
@@ -107,10 +108,10 @@ function renderSecret(input, maskedValue) {
 const MERCH_FIELDS = [['name', 'Product name', 'Cozy Planet Hoodie'], ['price', 'Price', '$45'], ['image', 'Picture link', 'https://…/hoodie.jpg'], ['url', 'Buy link', 'https://…/products/hoodie']];
 
 function merchRow(item = {}) {
-  const thumb = el('div', { class: 'thumb', text: '🛍️' });
+  const thumb = el('div', { class: 'thumb' }, icon('bag'));
   const showThumb = (url) => {
-    if (!/^https:\/\//.test(url)) { thumb.replaceChildren('🛍️'); return; }
-    thumb.replaceChildren(el('img', { src: url, alt: '', onerror: () => thumb.replaceChildren('⚠️') }));
+    if (!/^https:\/\//.test(url)) { thumb.replaceChildren(icon('bag')); return; }
+    thumb.replaceChildren(el('img', { src: url, alt: '', onerror: () => thumb.replaceChildren(icon('flag')) }));
   };
   const row = el('div', { class: 'merch-row' }, thumb,
     ...MERCH_FIELDS.map(([field, label, ph]) => el('label', {}, label,
@@ -182,8 +183,8 @@ $$('[data-test]').forEach((btn) => btn.addEventListener('click', async () => {
   show(out, 'Testing…');
   try {
     if (dirty && !(await save())) throw new Error('Fix the problem above, then test again.');
-    show(out, `✅ ${(await api('POST', `/api/admin/test/${btn.dataset.test}`)).summary}`, 'ok');
-  } catch (err) { show(out, `❌ ${err.message}`, 'err'); }
+    show(out, `${(await api('POST', `/api/admin/test/${btn.dataset.test}`)).summary}`, 'ok');
+  } catch (err) { show(out, `${err.message}`, 'err'); }
   btn.disabled = false;
 }));
 
@@ -212,14 +213,16 @@ $('#resetPlanet').addEventListener('click', async () => {
     const s = await api('PUT', '/api/admin/settings', { world: DEFAULT_WORLD });
     current.world = s.world;
     renderPlanet(s.world); renderStatus(current);
-    show($('#planetMsg'), '✅ The original planet is back.', 'ok');
-  } catch (err) { show($('#planetMsg'), `❌ ${err.message}`, 'err'); }
+    show($('#planetMsg'), 'The original planet is back.', 'ok');
+  } catch (err) { show($('#planetMsg'), `${err.message}`, 'err'); }
 });
 
 // ---- backup & storage -------------------------------------------------------------
 const ago = (iso) => { const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
-const sysCard = (ok, icon, title, text) => el('div', { class: 'status-card static' },
-  el('span', { class: 'title', text: `${icon} ${title}` }), el('span', { class: `state ${ok ? 'on' : 'off'}`, text }));
+// A status card: the icon is picked from the old emoji the callers pass (✅ ⚠️ ❌ ⏳ ○ 🧭 👥).
+const SYS_ICON = { '✅': 'check', '⚠️': 'flag', '❌': 'close', '⏳': 'clocktower', '○': 'eye', '🧭': 'globe', '👥': 'users' };
+const sysCard = (ok, mark, title, text) => el('div', { class: 'status-card static' },
+  el('span', { class: 'title' }, icon(SYS_ICON[mark] || 'star'), ` ${title}`), el('span', { class: `state ${ok ? 'on' : 'off'}`, text }));
 
 async function renderSystem() {
   try {
@@ -253,8 +256,8 @@ $('#restoreFile').addEventListener('change', async (e) => {
     if (!window.confirm(`Restore the backup from ${data.exportedAt ? new Date(data.exportedAt).toLocaleString() : 'this file'}? This replaces your current settings.`)) return;
     fill(await api('POST', '/api/admin/restore', data));
     renderSystem();
-    show($('#backupMsg'), '✅ Restored! Check the Twitch and Discord tabs in case a key needs pasting again.', 'ok');
-  } catch (err) { show($('#backupMsg'), `❌ ${err instanceof SyntaxError ? 'That file isn\'t a backup file.' : err.message}`, 'err'); }
+    show($('#backupMsg'), 'Restored! Check the Twitch and Discord tabs in case a key needs pasting again.', 'ok');
+  } catch (err) { show($('#backupMsg'), `${err instanceof SyntaxError ? 'That file isn\'t a backup file.' : err.message}`, 'err'); }
 });
 
 // ---- accounts -------------------------------------------------------------------------
@@ -320,7 +323,7 @@ function drawTeam(team) {
   $('#teamList').replaceChildren(...team.map((m) => el('li', { class: 'team-member' },
     el('span', { class: 'team-pic', text: avatarEmoji(m.avatar) }),
     el('span', { class: 'team-name' }, el('b', { text: m.displayName }), el('span', { text: `@${m.username}` })),
-    el('span', { class: `role-chip ${m.role}`, text: m.role === 'owner' ? '👑 Owner' : '✏️ Editor' }),
+    el('span', { class: `role-chip ${m.role}`, text: m.role === 'owner' ? 'Owner' : 'Editor' }),
     m.role === 'owner' ? el('span') : el('button', { type: 'button', class: 'btn btn-ghost small', text: 'Remove', onclick: () => removeMember(m.username) }))));
 }
 async function removeMember(username) {
@@ -328,7 +331,7 @@ async function removeMember(username) {
   try {
     drawTeam((await api('DELETE', `/api/studio/brynn/members/${encodeURIComponent(username)}`)).team);
     show($('#teamMsg'), `Removed @${username}.`, 'ok');
-  } catch (err) { show($('#teamMsg'), `❌ ${err.message}`, 'err'); }
+  } catch (err) { show($('#teamMsg'), `${err.message}`, 'err'); }
 }
 $('#teamAdd').addEventListener('click', async () => {
   const input = $('#teamUsername');
@@ -337,8 +340,8 @@ $('#teamAdd').addEventListener('click', async () => {
   try {
     drawTeam((await api('POST', '/api/studio/brynn/members', { username, role: 'editor' })).team);
     input.value = '';
-    show($('#teamMsg'), `✅ @${username} is now an editor.`, 'ok');
-  } catch (err) { show($('#teamMsg'), `❌ ${err.message}`, 'err'); }
+    show($('#teamMsg'), `@${username} is now an editor.`, 'ok');
+  } catch (err) { show($('#teamMsg'), `${err.message}`, 'err'); }
 });
 $('#teamUsername').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#teamAdd').click(); } });
 

@@ -13,9 +13,9 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/">🪐 <span data-bind="displayName">Brynn</span>.World <small>admin</small></a>
+    <a class="brand" href="/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M5.7 13.6C2.6 15.8 1.6 17.8 2.4 18.7c1.4 1.5 7.6-1 13.8-5.6s9.4-9.3 8-10.8c-.8-.9-3 0-5.8 1.8" /><path class="fill" d="M9 9.5a3.5 3.5 0 0 1 3.5-2"/></svg> <span data-bind="displayName">Brynn</span>.World <small>admin</small></a>
     <span class="who" id="who" hidden></span>
-    <a class="top-link" href="/mission-control" id="missionTop" hidden>🛰️ Mission Control</a>
+    <a class="top-link" href="/mission-control" id="missionTop" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M5.7 13.6C2.6 15.8 1.6 17.8 2.4 18.7c1.4 1.5 7.6-1 13.8-5.6s9.4-9.3 8-10.8c-.8-.9-3 0-5.8 1.8" /><path class="fill" d="M9 9.5a3.5 3.5 0 0 1 3.5-2"/></svg> Mission Control</a>
     <a class="top-link" href="/" target="_blank" rel="noopener">View site ↗</a>
     <button class="top-link" id="logout" type="button" hidden>Sign out</button>
   </header>
@@ -23,9 +23,9 @@
   <!-- SIGN IN -->
   <main class="login" id="loginPanel" hidden>
     <form class="card" id="loginForm">
-      <h1>Welcome back 👋</h1>
+      <h1>Welcome back</h1>
       <p class="sub">Sign in to manage the site.</p>
-      <a class="btn btn-twitch account-signin" id="accountSignin" href="/account?next=/studio/brynn">👤 Sign in with your account</a>
+      <a class="btn account-signin" id="accountSignin" href="/account?next=/studio/brynn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg> Sign in with your account</a>
       <p class="result" id="notOnTeam" role="status" hidden></p>
       <p class="or"><span>or use the admin password</span></p>
       <label>Admin password <input type="password" name="password" autocomplete="current-password" required /></label>
@@ -37,33 +37,33 @@
   <!-- SETTINGS -->
   <form class="app" id="settingsForm" hidden novalidate>
     <nav class="tabs-nav" aria-label="Settings sections">
-      <a href="#overview" data-tab="overview">🏠 <span>Overview</span></a>
-      <a href="#site" data-tab="site">🌙 <span>Site</span></a>
-      <a href="#twitch" data-tab="twitch" data-owner-only>🟣 <span>Twitch</span> <i class="dot" data-dot="twitch"></i></a>
-      <a href="#discord" data-tab="discord" data-owner-only>💬 <span>Discord</span> <i class="dot" data-dot="discord"></i></a>
-      <a href="#accounts" data-tab="accounts" data-owner-only>👤 <span>Accounts</span> <i class="dot" data-dot="accounts"></i></a>
-      <a href="#team" data-tab="team" data-owner-only>👥 <span>Team</span></a>
-      <a href="#merch" data-tab="merch">🛍️ <span>Merch</span></a>
-      <a href="#planet" data-tab="planet">🪐 <span>Planet</span></a>
-      <a href="#backup" data-tab="backup" data-owner-only>🛟 <span>Backup</span> <i class="dot" data-dot="backup"></i></a>
+      <a href="#overview" data-tab="overview"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg> <span>Overview</span></a>
+      <a href="#site" data-tab="site"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fill" d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z"/></svg> <span>Site</span></a>
+      <a href="#twitch" data-tab="twitch" data-owner-only><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="fill" cx="12" cy="12" r="3.5"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16"/></svg> <span>Twitch</span> <i class="dot" data-dot="twitch"></i></a>
+      <a href="#discord" data-tab="discord" data-owner-only><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M15.5 5.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.6 3.5 5.2"/></svg> <span>Discord</span> <i class="dot" data-dot="discord"></i></a>
+      <a href="#accounts" data-tab="accounts" data-owner-only><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg> <span>Accounts</span> <i class="dot" data-dot="accounts"></i></a>
+      <a href="#team" data-tab="team" data-owner-only><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M15.5 5.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.6 3.5 5.2"/></svg> <span>Team</span></a>
+      <a href="#merch" data-tab="merch"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.5H6.2Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg> <span>Merch</span></a>
+      <a href="#planet" data-tab="planet"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M5.7 13.6C2.6 15.8 1.6 17.8 2.4 18.7c1.4 1.5 7.6-1 13.8-5.6s9.4-9.3 8-10.8c-.8-.9-3 0-5.8 1.8" /><path class="fill" d="M9 9.5a3.5 3.5 0 0 1 3.5-2"/></svg> <span>Planet</span></a>
+      <a href="#backup" data-tab="backup" data-owner-only><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="m6 6 3.5 3.5M18 6l-3.5 3.5M6 18l3.5-3.5M18 18l-3.5-3.5"/></svg> <span>Backup</span> <i class="dot" data-dot="backup"></i></a>
     </nav>
 
     <div class="pages">
       <!-- OVERVIEW -->
       <section class="page" data-page="overview">
-        <h1>Overview</h1>
+        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg> Overview</h1>
         <p class="sub">How everything is set up. Click a card to change it.</p>
         <div class="status-grid" id="statusGrid"></div>
       </section>
 
       <!-- SITE -->
       <section class="page" data-page="site">
-        <h1>🌙 Site</h1>
-        <p class="sub">The name and words on the planet, and the links in the 📮 Post Office.</p>
+        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fill" d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z"/></svg> Site</h1>
+        <p class="sub">The name and words on the planet, and the links in the <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg> Post Office.</p>
         <div class="fields">
           <label>Name <input name="site.displayName" maxlength="40" /><small>Shown in the title: "<b>Brynn</b>.World"</small></label>
           <label>Tagline <input name="site.tagline" maxlength="80" /><small>A short line in Brynn's Cottage</small></label>
-          <label class="wide">About Brynn <textarea name="site.about" rows="4" maxlength="2000"></textarea><small>Shown in 🏡 Brynn's Cottage</small></label>
+          <label class="wide">About Brynn <textarea name="site.about" rows="4" maxlength="2000"></textarea><small>Shown in <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path class="fill" d="M12 18s-3.2-2-3.2-4.1A1.7 1.7 0 0 1 12 13a1.7 1.7 0 0 1 3.2.9C15.2 16 12 18 12 18Z"/></svg> Brynn's Cottage</small></label>
         </div>
         <h2>Social links</h2>
         <div class="fields">
@@ -76,8 +76,8 @@
 
       <!-- TWITCH -->
       <section class="page" data-page="twitch">
-        <h1>🟣 Twitch</h1>
-        <p class="sub">Powers the 🎭 Theatre (live stream), 📚 Library (past streams &amp; clips) and 🕰️ Clock Tower (schedule).</p>
+        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="fill" cx="12" cy="12" r="3.5"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16"/></svg> Twitch</h1>
+        <p class="sub">Powers the <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2.5"/><path class="fill" d="m10 8 5 2.8-5 2.7Z"/><path d="M8 21h8M12 17v4"/></svg> Theatre (live stream), <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V5.5M8.5 20V5.5"/><path d="m12.5 6.8 3.6-1.5 4.4 13.4-3.7 1.5Z"/><path d="M3 20.5h18"/><path class="fill" d="M4 9h4.5v3H4z"/></svg> Library (past streams &amp; clips) and <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2.2"/></svg> Clock Tower (schedule).</p>
 
         <details class="guide" data-guide="twitch">
           <summary>How to get these keys</summary>
@@ -103,8 +103,8 @@
 
       <!-- DISCORD -->
       <section class="page" data-page="discord">
-        <h1>💬 Discord</h1>
-        <p class="sub">Powers 🏛️ Town Hall: the server name, member count and a Join button.</p>
+        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M15.5 5.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.6 3.5 5.2"/></svg> Discord</h1>
+        <p class="sub">Powers <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fill" d="M3 9 12 3.5 21 9Z"/><path d="M3 9h18M5.5 9.5v8.5M10 9.5v8.5M14 9.5v8.5M18.5 9.5v8.5M3 20.5h18"/></svg> Town Hall: the server name, member count and a Join button.</p>
 
         <details class="guide" data-guide="discord">
           <summary>How to get an invite link</summary>
@@ -126,9 +126,9 @@
         <h2 class="extras-title">Optional extras</h2>
 
         <details class="extra">
-          <summary><span>📣 "I'm live!" posts</span><small>Post in a Discord channel when Brynn goes live</small><i class="dot" data-dot="announce"></i></summary>
+          <summary><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="fill" cx="12" cy="12" r="3.5"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16"/></svg> "I'm live!" posts</span><small>Post in a Discord channel when Brynn goes live</small><i class="dot" data-dot="announce"></i></summary>
           <ol class="steps">
-            <li>In Discord, hover the channel to post in, click its ⚙️ gear, then <b>Integrations → Webhooks → New Webhook</b>.</li>
+            <li>In Discord, hover the channel to post in, click its <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3 5.5 5.5"/><circle cx="12" cy="12" r="6.6"/></svg> gear, then <b>Integrations → Webhooks → New Webhook</b>.</li>
             <li>Click the new webhook, then <b>Copy Webhook URL</b>, and paste it below.</li>
           </ol>
           <div class="fields">
@@ -143,7 +143,7 @@
         </details>
 
         <details class="extra">
-          <summary><span>👥 Who's online</span><small>Show online members' pictures</small></summary>
+          <summary><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M15.5 5.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.6 3.5 5.2"/></svg> Who's online</span><small>Show online members' pictures</small></summary>
           <ol class="steps">
             <li>Discord <b>Settings → Advanced</b> → turn on <b>Developer Mode</b>. Close Settings.</li>
             <li>Right-click the server's round icon in the far-left column → <b>Copy Server ID</b>.</li>
@@ -155,7 +155,7 @@
         </details>
 
         <details class="extra">
-          <summary><span>🤖 Bot</span><small>Exact member counts and Discord events</small></summary>
+          <summary><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3 5.5 5.5"/><circle cx="12" cy="12" r="6.6"/></svg> Bot</span><small>Exact member counts and Discord events</small></summary>
           <ol class="steps">
             <li>Needs the <b>Server ID</b> above.</li>
             <li>Go to <b>discord.com/developers/applications</b> → <b>New Application</b> → <b>Bot</b> → <b>Reset Token</b>, and copy the token.</li>
@@ -169,7 +169,7 @@
 
       <!-- MERCH -->
       <section class="page" data-page="merch">
-        <h1>🛍️ Merch</h1>
+        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.5H6.2Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg> Merch</h1>
         <p class="sub">Products in the Merch Shop building. For a picture, right-click the product photo on your store and choose <b>Copy image address</b>.</p>
         <div class="fields">
           <label class="wide">Full store link <input name="merch.storeUrl" placeholder="https://your-store.com" inputmode="url" /><small>Optional. Adds a "Visit the full shop" button.</small></label>
@@ -180,16 +180,16 @@
 
       <!-- PLANET -->
       <section class="page" data-page="planet">
-        <h1>🪐 Planet</h1>
+        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M5.7 13.6C2.6 15.8 1.6 17.8 2.4 18.7c1.4 1.5 7.6-1 13.8-5.6s9.4-9.3 8-10.8c-.8-.9-3 0-5.8 1.8" /><path class="fill" d="M9 9.5a3.5 3.5 0 0 1 3.5-2"/></svg> Planet</h1>
         <p class="sub">The planet on the homepage: its style, terrain, and which buildings are on it.</p>
         <div class="planet-summary" id="planetSummary"></div>
         <ol class="steps">
           <li>Click <b>Open the Planet Builder</b> below.</li>
           <li>Pick a style and check the boxes. The planet updates as you go.</li>
-          <li>Press <b>Use on Brynn.World</b> (in the builder, under ⭐ Brynn.World). Done!</li>
+          <li>Press <b>Use on Brynn.World</b> (in the builder, under <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fill" d="m12 2.8 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8Z"/></svg> Brynn.World). Done!</li>
         </ol>
         <div class="row-btns">
-          <a class="btn btn-twitch" href="/build/?brynn">Open the Planet Builder</a>
+          <a class="btn" href="/build/?brynn">Open the Planet Builder</a>
           <button type="button" class="btn btn-ghost" id="resetPlanet">Reset to the original planet</button>
         </div>
         <p class="result" id="planetMsg" role="status"></p>
@@ -198,7 +198,7 @@
       <!-- BACKUP -->
       <!-- ACCOUNTS -->
       <section class="page" data-page="accounts">
-        <h1>👤 Accounts</h1>
+        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg> Accounts</h1>
         <p class="sub">Visitors can become citizens: sign in with Twitch (the big button), Discord, or email and password.
           Everyone confirms they're 13 or older. Nobody's email is ever shown publicly.</p>
         <div class="status-grid" id="accountsGrid"><p class="result">Checking…</p></div>
@@ -208,13 +208,13 @@
           <label class="check wide"><input type="checkbox" name="accounts.planetsOpen" /> Let citizens create their own planet at /create (one each)</label>
         </div>
 
-        <h2>📜 Terms &amp; Privacy</h2>
+        <h2>Terms &amp; Privacy</h2>
         <p class="sub">The <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy</a> pages tell people to write to this address with questions or to ask for their data to be deleted. It's shown publicly on those pages.</p>
         <div class="fields">
-          <label class="wide">Contact email <input name="legal.contactEmail" type="email" maxlength="254" placeholder="e.g. hello@yourdomain.com" /><small>Leave empty to point people to the 🚩 Report button and their account page instead.</small></label>
+          <label class="wide">Contact email <input name="legal.contactEmail" type="email" maxlength="254" placeholder="e.g. hello@yourdomain.com" /><small>Leave empty to point people to the <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V3.5"/><path class="fill" d="M5 4c3-1.6 5.5 1.6 8.5 0S18 3 19 3.5v9c-1 .6-3 1.6-5.5.5S8 12 5 13.5"/></svg> Report button and their account page instead.</small></label>
         </div>
 
-        <h2>🟣 Sign in with Twitch</h2>
+        <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="fill" cx="12" cy="12" r="3.5"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16"/></svg> Sign in with Twitch</h2>
         <p class="sub">Uses the same Client ID and Client Secret as the <a href="#twitch">Twitch tab</a>. One extra step:</p>
         <details class="guide" data-guide="twitchSignin">
           <summary>Add this website's sign-in address to your Twitch app</summary>
@@ -227,7 +227,7 @@
           <p class="hint-small">When Brynn signs in with the Twitch account named on the Twitch tab, she's automatically given the account that owns Brynn.World.</p>
         </details>
 
-        <h2>💬 Sign in with Discord</h2>
+        <h2>Sign in with Discord</h2>
         <p class="sub">Needs its own Discord "application" (separate from the invite link and bot on the Discord tab).</p>
         <details class="guide" data-guide="discordSignin">
           <summary>How to get these keys</summary>
@@ -248,7 +248,7 @@
 
       <!-- TEAM -->
       <section class="page" data-page="team">
-        <h1>👥 Team</h1>
+        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M15.5 5.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.6 3.5 5.2"/></svg> Team</h1>
         <p class="sub">People who can help run <span data-bind="displayName">Brynn</span>.World. <b>Editors</b> can change the site text, links, merch and planet.
           Only the <b>owner</b> can change keys, sign-in settings and backups, or change the team.</p>
         <ul class="team-list" id="teamList"><li class="result">Loading…</li></ul>
@@ -256,21 +256,21 @@
         <p class="sub">They need a Brynn.World account first (they make one at <a href="/account" target="_blank" rel="noopener">/account</a>). Then type their username here.</p>
         <div class="team-add">
           <input id="teamUsername" placeholder="their username" autocomplete="off" spellcheck="false" maxlength="25" aria-label="Username" />
-          <button type="button" class="btn btn-twitch" id="teamAdd">Add editor</button>
+          <button type="button" class="btn" id="teamAdd">Add editor</button>
         </div>
         <p class="result" id="teamMsg" role="status"></p>
         <p class="sub team-note" id="teamNoDb" hidden>The team needs the database (see the Backup tab).</p>
       </section>
 
       <section class="page" data-page="backup">
-        <h1>🛟 Backup &amp; storage</h1>
+        <h1><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="m6 6 3.5 3.5M18 6l-3.5 3.5M6 18l3.5-3.5M18 18l-3.5-3.5"/></svg> Backup &amp; storage</h1>
         <p class="sub">Where your settings are kept, and a copy you can download to keep safe.</p>
         <div class="status-grid" id="systemGrid"><p class="result">Checking…</p></div>
 
         <h2>Download a backup</h2>
         <p class="sub">Saves your site text, links, merch, planet and Twitch/Discord names as one file.
           Passwords, keys and webhooks are <b>not</b> included, to keep them safe: you'd paste those again after a restore.</p>
-        <div class="row-btns"><a class="btn btn-twitch" href="/api/admin/backup" download>⬇️ Download backup</a></div>
+        <div class="row-btns"><a class="btn" href="/api/admin/backup" download>Download backup</a></div>
 
         <h2>Restore from a backup</h2>
         <p class="sub">Puts everything from a backup file back. Keys already saved here are kept.</p>
@@ -283,7 +283,7 @@
 
     <footer class="savebar">
       <span class="result" id="saveMsg" role="status"></span>
-      <button class="btn btn-twitch" type="submit" id="saveBtn" disabled>Save changes</button>
+      <button class="btn" type="submit" id="saveBtn" disabled>Save changes</button>
     </footer>
   </form>
 

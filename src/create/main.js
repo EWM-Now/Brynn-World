@@ -208,7 +208,7 @@ async function start() {
     if (own) {
       $('#haveText').textContent = `${own.name}.World is yours. Everyone gets one planet for now.`;
       $('#haveLink').href = `/studio/${own.slug}`;
-      $('#haveLink').textContent = '🛠️ Edit my planet';
+      $('#haveLink').textContent = 'Edit my planet';
       return showStep('have');
     }
   }
