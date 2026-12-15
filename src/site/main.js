@@ -52,7 +52,7 @@ async function start() {
       const name = site?.displayName || 'Brynn';
       world = createWorld($('#world'), {
         mode: 'brynn',
-        names: { cottage: `🏡 ${name}'s Cottage`, flag: `${name} was here` },
+        names: { cottage: `${name}'s Cottage`, flag: `${name} was here` },
         onOpen: (place) => window.dispatchEvent(new CustomEvent('world:open', { detail: place })),
         onStardust: (n) => { $('#stardustCount').textContent = n; $('#stardust').hidden = false; },
         onReady: () => $('#loading')?.classList.add('done'),
@@ -86,8 +86,8 @@ function showMissing(unreachable = false) {
     ? 'This planet is behind a cosmic cloud right now. Try again in a minute.'
     : `Nobody has claimed "${planetSlug}" in this part of space.`;
   $('#heroStatus').replaceChildren(
-    Object.assign(document.createElement('a'), { href: '/', className: 'missing-link', textContent: '🪐 Visit Brynn.World' }),
-    Object.assign(document.createElement('a'), { href: '/build/', className: 'missing-link', textContent: '🌍 Build your own planet' }),
+    Object.assign(document.createElement('a'), { href: '/', className: 'missing-link', textContent: 'Visit Brynn.World' }),
+    Object.assign(document.createElement('a'), { href: '/build/', className: 'missing-link', textContent: 'Build your own planet' }),
   );
 }
 
@@ -97,7 +97,7 @@ function showPreviewBanner() {
   bar.className = 'preview-banner';
   bar.setAttribute('role', 'status');
   const text = document.createElement('span');
-  text.textContent = '👀 Preview: only your team sees this until you publish.';
+  text.textContent = 'Preview: only your team sees this until you publish.';
   const back = Object.assign(document.createElement('a'), { href: `/studio/${planetSlug}`, textContent: 'Back to studio' });
   bar.append(text, back);
   document.body.append(bar);

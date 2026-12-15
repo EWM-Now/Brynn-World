@@ -1,52 +1,112 @@
-/* Shared by the site and the admin page: colours, fonts, buttons, cards. */
+/*
+ * The Brynn.World design kit ("Pocket Planets"), shared by every page.
+ * Deep-space backgrounds, toy-bright colours, thick cream outlines, chunky pressable buttons.
+ * Fonts are served from /fonts (SIL Open Font License; licences sit next to the files).
+ *
+ * Rules of thumb:
+ *  - Outlines are solid and thick (--line), shadows are solid offsets (--press), never blurry glows.
+ *  - Bagel Fat One is for names and big titles only, Grandstander for signs/labels/buttons,
+ *    Figtree for everything people read or type.
+ *  - Text on --space must stay at 4.5:1 or better: use --cream or --muted, never a darker blue.
+ */
+@font-face { font-family: 'Bagel Fat One'; src: url('/fonts/bagel-fat-one.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Grandstander'; src: url('/fonts/grandstander.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Figtree'; src: url('/fonts/figtree.woff2') format('woff2'); font-weight: 300 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Figtree'; src: url('/fonts/figtree-italic.woff2') format('woff2'); font-weight: 300 900; font-style: italic; font-display: swap; }
+
 :root {
-  --night: #0f0b24;
-  --night-2: #1a1440;
-  --card: rgba(255, 255, 255, 0.06);
-  --card-border: rgba(255, 255, 255, 0.12);
-  --text: #f3eefe;
-  --muted: #b9b0d9;
-  --lavender: #c4a7ff;
-  --peach: #ffb38a;
-  --mint: #5fe3c4;
-  --pink: #ff6fb8;
+  /* the palette */
+  --space: #101a3f;      /* page background */
+  --space-2: #17245a;    /* panels */
+  --space-3: #22327a;    /* raised things, inputs */
+  --ink: #0b1230;        /* dark outlines and button shadows */
+  --cream: #fff6e0;
+  --yellow: #ffcc33;
+  --red: #ff5a4e;
+  --green: #47c46b;
+  --blue: #45c8f0;
+  --pink: #ff9ad1;
+  --muted: #c3cbee;
+  --line: 3px;           /* outline thickness */
+  --press: 0 5px 0 var(--ink);
+  --radius: 22px;
+  --radius-sm: 14px;
+
+  --font-display: 'Bagel Fat One', 'Grandstander', system-ui, sans-serif;
+  --font-sign: 'Grandstander', 'Figtree', system-ui, sans-serif;
+  --font-body: 'Figtree', system-ui, sans-serif;
+
+  /* older names, kept so every page picks up the new colours */
+  --night: var(--space);
+  --night-2: var(--space-2);
+  --card: var(--space-2);
+  --card-border: rgba(255, 246, 224, 0.28);
+  --text: var(--cream);
+  --lavender: var(--blue);
+  --peach: var(--yellow);
+  --mint: var(--green);
   --twitch: #9146ff;
   --discord: #5865f2;
-  --live: #ff3d6e;
-  --ok: #5fe3c4;
-  --err: #ff9bb0;
-  --radius: 18px;
-  --font-display: 'Fredoka', 'Nunito', system-ui, sans-serif;
-  --font-body: 'Nunito', system-ui, sans-serif;
+  --live: var(--red);
+  --ok: #7fe08f;
+  --err: #ff9b92;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { background: var(--night-2); }
-body { margin: 0; font-family: var(--font-body); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; }
-h2 { font-size: clamp(1.5rem, 4vw, 2rem); margin: 0 0 6px; }
-h3 { font-size: 1.25rem; margin: 0; font-weight: 600; }
-a { color: var(--lavender); }
-:focus-visible { outline: 2px solid var(--lavender); outline-offset: 2px; }
+html { background: var(--space); }
+body {
+  margin: 0; font-family: var(--font-body); color: var(--text); line-height: 1.55;
+  -webkit-font-smoothing: antialiased; font-synthesis: none;
+}
+h1, h2 { font-family: var(--font-display); font-weight: 400; line-height: 1.1; letter-spacing: 0.005em; }
+h3 { font-family: var(--font-sign); font-weight: 800; line-height: 1.2; }
+h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0 0 6px; }
+h3 { font-size: 1.25rem; margin: 0; }
+a { color: var(--blue); text-underline-offset: 3px; }
+a:hover { color: var(--cream); }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; border-radius: 6px; }
+::selection { background: var(--yellow); color: var(--ink); }
 
 .sub { color: var(--muted); margin: 0 0 20px; }
 .empty { color: var(--muted); font-style: italic; }
 
-/* buttons */
-.btn {
-  display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 999px;
-  color: #fff; text-decoration: none; font: 800 1rem var(--font-body); border: 0; cursor: pointer;
-  background: var(--twitch); transition: transform .15s, box-shadow .15s, opacity .15s;
+/* A panel: a deep-blue bubble with a thick cream outline. */
+.bubble {
+  background: var(--space-2); border: var(--line) solid var(--cream); border-radius: var(--radius);
+  box-shadow: 0 6px 0 var(--ink);
 }
-.btn:hover { transform: translateY(-2px); }
-.btn:disabled { opacity: .5; cursor: default; transform: none; }
-.btn-twitch { background: var(--twitch); box-shadow: 0 8px 30px rgba(145, 70, 255, .4); }
-.btn-discord { background: var(--discord); box-shadow: 0 8px 30px rgba(88, 101, 242, .4); }
-.btn-shop { background: linear-gradient(90deg, #2fd3b4, #4fb3ff); box-shadow: 0 8px 30px rgba(47, 211, 180, .35); }
-.btn-ghost { background: transparent; border: 1px solid var(--card-border); box-shadow: none; padding: 10px 18px; font-weight: 700; }
-.btn-ghost:hover { border-color: var(--lavender); }
+
+/* Buttons: chunky and pressable. The coloured kinds keep their brand colour. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 22px;
+  border: var(--line) solid var(--ink); border-radius: 16px; box-shadow: var(--press);
+  background: var(--yellow); color: var(--ink); text-decoration: none;
+  font: 800 1.05rem/1.1 var(--font-sign); letter-spacing: 0.01em; cursor: pointer;
+  transition: transform .12s, box-shadow .12s, filter .12s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink); color: var(--ink); filter: brightness(1.05); }
+.btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+.btn:disabled { opacity: .5; cursor: default; transform: none; box-shadow: var(--press); }
+.btn-twitch { background: var(--twitch); color: #fff; }
+.btn-twitch:hover { color: #fff; }
+.btn-discord { background: var(--discord); color: #fff; }
+.btn-discord:hover { color: #fff; }
+.btn-shop { background: var(--green); color: var(--ink); }
+.btn-danger { background: var(--red); color: var(--ink); }
+.btn-ghost { background: transparent; color: var(--cream); border-color: var(--cream); box-shadow: none; }
+.btn-ghost:hover { background: rgba(255, 246, 224, .1); color: var(--cream); box-shadow: none; }
+.btn-ghost:active { box-shadow: none; }
+.btn.small { min-height: 38px; padding: 6px 14px; font-size: .95rem; border-radius: 12px; }
+
+/* Form fields */
+input, textarea, select { font: inherit; }
+
+/* Little drawn icons (src/shared/icons.js) sit on the text line. */
+.icon { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; }
 
 @keyframes pulse { 50% { opacity: .35; } }
 @keyframes pop { from { transform: scale(.9); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+html.calm *, html.calm *::before, html.calm *::after { animation: none !important; transition: none !important; }
+.icon .fill { fill: currentColor; fill-opacity: .35; }

@@ -5,13 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Brynn.World</title>
   <meta name="description" content="Brynn's little planet: live streams, schedule, clips, merch and the community Discord. Drag to explore." />
-  <meta name="theme-color" content="#111735" />
+  <meta name="theme-color" content="#101a3f" />
   <meta property="og:title" content="Brynn.World" />
   <meta property="og:description" content="A tiny planet of streams, clips and community. Come explore." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪐</text></svg>" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/world.css" />
   <link rel="stylesheet" href="/css/site.css" />
@@ -24,28 +23,28 @@
 
   <header class="hud-top">
     <h1 class="world-title"><span data-bind="displayName">Brynn</span>.World</h1>
-    <p class="hint">drag to explore · click a building to enter ✨</p>
+    <p class="hint">drag to explore · tap a building to step inside</p>
     <p class="status" id="heroStatus" aria-live="polite"></p>
   </header>
 
-  <a class="corner-btn admin-link" href="/studio/brynn" title="Admin" aria-label="Admin page">⚙️</a>
-  <a class="corner-btn account-link" id="accountLink" href="/account" hidden><span class="account-pic" id="accountPic">👤</span><span class="account-name" id="accountName">Sign in</span></a>
-  <a class="corner-btn pill-link" href="/build/">🌍 <span class="long">Build your own planet</span><span class="short">Build</span></a>
-  <div class="corner-btn stardust" id="stardust" hidden>✨ <b id="stardustCount">0</b> stardust</div>
+  <a class="corner-btn admin-link" href="/studio/brynn" title="Planet settings" aria-label="Planet settings"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3 5.5 5.5"/><circle cx="12" cy="12" r="6.6"/></svg></a>
+  <a class="corner-btn account-link" id="accountLink" href="/account" hidden><span class="account-pic" id="accountPic"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg></span><span class="account-name" id="accountName">Sign in</span></a>
+  <a class="corner-btn pill-link" href="/build/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M5.7 13.6C2.6 15.8 1.6 17.8 2.4 18.7c1.4 1.5 7.6-1 13.8-5.6s9.4-9.3 8-10.8c-.8-.9-3 0-5.8 1.8" /><path class="fill" d="M9 9.5a3.5 3.5 0 0 1 3.5-2"/></svg> <span class="long">Build your own planet</span><span class="short">Build</span></a>
+  <div class="corner-btn stardust" id="stardust" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fill" d="M12 3c.8 4.2 2.8 6.2 7 7-4.2.8-6.2 2.8-7 7-.8-4.2-2.8-6.2-7-7 4.2-.8 6.2-2.8 7-7Z"/><path d="M19 16.5v4M17 18.5h4"/></svg> <b id="stardustCount">0</b> stardust</div>
 
   <!-- The planet's places, as a menu: shown instead of the 3D planet when 3D can't run. -->
   <nav class="places" aria-label="Places on the planet"></nav>
 
   <!-- One dialog; the clicked building's panel is shown inside it. -->
   <dialog id="placeDialog" aria-label="Place on the planet">
-    <button class="close" id="dialogClose" aria-label="Close">✕</button>
+    <button class="close" id="dialogClose" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 
     <!-- Each building's panel is added here the first time it opens (see src/panels/). -->
     <div id="placeBody"></div>
   </dialog>
 
   <!-- Other people's planets only: lets visitors tell staff about a problem (see src/site/report.js). -->
-  <button class="report-btn" id="reportBtn" type="button" hidden>🚩 Report</button>
+  <button class="report-btn" id="reportBtn" type="button" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V3.5"/><path class="fill" d="M5 4c3-1.6 5.5 1.6 8.5 0S18 3 19 3.5v9c-1 .6-3 1.6-5.5.5S8 12 5 13.5"/></svg> Report</button>
 
   <script type="module" src="/dist/site.js"></script>
 </body>

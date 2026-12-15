@@ -34,8 +34,8 @@ app.use(express.json({ limit: '200kb' })); // room for restoring a backup file
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
-  "style-src 'self' https://fonts.googleapis.com",
-  "font-src https://fonts.gstatic.com",
+  "style-src 'self'",
+  "font-src 'self'",
   "img-src 'self' data: https:",                         // Twitch/Discord pictures and merch photos
   "frame-src https://player.twitch.tv https://www.twitch.tv", // the stream player
   "connect-src 'self'",
@@ -270,6 +270,7 @@ app.use(express.static(path.join(ROOT, 'public'), {
   extensions: ['html'],
   setHeaders(res, file) { // shared code chunks have their content in their name, so they never change
     if (file.includes(`${path.sep}dist${path.sep}chunks${path.sep}`)) res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    else if (file.endsWith('.woff2')) res.set('Cache-Control', 'public, max-age=2592000'); // fonts: 30 days
   },
 }));
 

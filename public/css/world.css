@@ -2,7 +2,7 @@
 
 body {
   overflow: hidden; height: 100vh; height: 100dvh;
-  background: #070a1e;
+  background: var(--space);
 }
 
 /* ---- the planet ---------------------------------------------------------- */
@@ -37,104 +37,90 @@ body {
 .loading.done::before { animation: none; } /* stop spinning once hidden: nothing should animate over the planet */
 .loading::before {
   content: ''; width: 54px; height: 54px; border-radius: 50%;
-  border: 3px solid rgba(255,255,255,.12); border-top-color: var(--pink);
+  border: 6px solid var(--space-3); border-top-color: var(--yellow);
   animation: spin 1s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---- overlay ------------------------------------------------------------- */
 .hud-top { position: fixed; top: 0; left: 0; right: 0; z-index: 2; text-align: center; padding-top: clamp(8px, 2vh, 20px); pointer-events: none; }
+/* The planet's name, like a big sticker: cream letters, a thick ink outline and a solid drop. */
 .world-title {
-  margin: 0; line-height: 1; font-size: clamp(2.4rem, 8vw, 6rem); letter-spacing: -0.01em;
-  background: linear-gradient(90deg, #35c8f0 0%, #9b8cf0 28%, #e94fb4 52%, #f4876a 76%, #f6c24b 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 4px 24px rgba(233, 79, 180, .3));
+  margin: 0; line-height: 1; font: 400 clamp(2.4rem, 8vw, 5.6rem) var(--font-display); letter-spacing: 0.01em;
+  color: var(--cream); -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; text-shadow: 0 6px 0 var(--ink);
 }
-.hint { color: #a9b0d6; font-size: clamp(.9rem, 1.8vw, 1.25rem); margin: 8px 0 4px; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
-.status { font-weight: 700; color: #cfd4f5; margin: 0; font-size: .95rem; min-height: 1.5em; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
-.status.is-live { color: #ff9bb4; }
+.world-title span { color: var(--pink); }
+.hint { color: var(--muted); font: 700 clamp(.95rem, 1.8vw, 1.2rem) var(--font-sign); margin: 10px 0 4px; text-shadow: 0 2px 0 var(--ink); }
+.status { font: 800 .95rem var(--font-sign); color: var(--cream); margin: 0; min-height: 1.5em; text-shadow: 0 2px 0 var(--ink); }
+.status.is-live { color: var(--pink); }
 
 .corner-btn {
   position: fixed; top: 14px; z-index: 3; display: grid; place-items: center;
-  background: rgba(20, 24, 60, .6); border: 1px solid rgba(255,255,255,.12); border-radius: 999px;
-  backdrop-filter: blur(8px);
+  background: var(--space-2); border: var(--line) solid var(--cream); border-radius: var(--radius-sm); box-shadow: var(--press);
+  color: var(--cream); transition: transform .15s, box-shadow .15s;
 }
-.admin-link {
-  left: 14px; width: 40px; height: 40px; font-size: 1.15rem; text-decoration: none;
-  opacity: .45; transition: opacity .2s, transform .3s;
-}
-.admin-link:hover, .admin-link:focus-visible { opacity: 1; transform: rotate(60deg); }
+.corner-btn:hover, .corner-btn:focus-visible { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink); }
+.admin-link { left: 14px; width: 44px; height: 44px; text-decoration: none; }
+.admin-link .icon { width: 22px; height: 22px; }
 .account-link {
-  left: 64px; height: 40px; display: flex; align-items: center; gap: 6px; padding: 0 14px 0 8px; max-width: 46vw;
-  color: #fff; text-decoration: none; font: 600 .95rem var(--font-display);
-  border-color: rgba(145, 70, 255, .55); background: rgba(145, 70, 255, .3); transition: transform .2s, background .2s;
+  left: 70px; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 14px 0 8px; max-width: 46vw;
+  text-decoration: none; font: 800 .95rem var(--font-sign);
 }
-.account-link:hover, .account-link:focus-visible { transform: translateY(-1px); background: rgba(145, 70, 255, .5); }
-.admin-link[hidden] + .account-link { left: 14px; } /* other people's planets have no ⚙️ */
+.admin-link[hidden] + .account-link { left: 14px; } /* other people's planets have no settings gear */
 .account-pic { font-size: 1.15rem; }
 .account-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pill-link {
-  right: 14px; display: flex; align-items: center; gap: 6px; padding: 8px 16px; color: #fff; text-decoration: none; font: 600 .95rem var(--font-display);
-  border-color: rgba(255, 111, 184, .5); background: linear-gradient(135deg, rgba(236,111,183,.35), rgba(95,207,214,.25));
-  transition: transform .2s, box-shadow .2s;
+  right: 14px; display: flex; align-items: center; gap: 6px; padding: 8px 16px; min-height: 44px; text-decoration: none;
+  font: 800 .95rem var(--font-sign); background: var(--yellow); color: var(--ink); border-color: var(--ink);
 }
-.pill-link:hover, .pill-link:focus-visible { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(236,111,183,.35); }
-.stardust { right: 14px; top: 64px; padding: 6px 14px; border-color: rgba(246, 194, 75, .5); color: #f6d77b; font: 600 1rem var(--font-display); }
+.pill-link:hover, .pill-link:focus-visible { color: var(--ink); }
+.stardust { right: 14px; top: 70px; padding: 6px 14px; color: var(--yellow); font: 800 1rem var(--font-sign); gap: 6px; display: flex; }
 @media (max-width: 640px) {
   .pill-link .long { display: none; }
-  .world-title { margin-top: 44px; }
+  .world-title { margin-top: 52px; -webkit-text-stroke-width: 5px; text-shadow: 0 4px 0 var(--ink); }
 }
 .pill-link .short { display: none; }
 @media (max-width: 640px) { .pill-link .short { display: inline; } }
 
-/* Phones and tablets: blurred see-through panels and big glowing text over a moving 3D picture make
-   mobile Safari flicker, so on touch screens they become solid and the label glow gets lighter. */
-@media (hover: none) {
-  .corner-btn, .places, .builder, .visit-banner, #placeDialog::backdrop {
-    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-  }
-  .corner-btn { background: rgba(20, 24, 60, .92); }
-  .places { background: rgba(15, 19, 48, .94); }
-  .place-label { text-shadow: 0 0 2px rgba(0,0,0,.95), 0 1px 4px rgba(0,0,0,.8); }
-  .world-title { filter: none; }
-}
-
 /* /p/<name> with no planet: just the message and two ways onward. */
 body.no-planet .places, body.no-planet .stardust { display: none; }
-@media (hover: none) { .account-link { background: rgba(70, 40, 140, .94); } }
 body.no-planet .hud-top { top: 30vh; pointer-events: auto; }
 body.no-planet .status { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
 .missing-link {
-  color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 999px; font: 600 1rem var(--font-display);
-  background: rgba(20, 24, 60, .8); border: 1px solid rgba(255, 111, 184, .5);
+  color: var(--cream); text-decoration: none; padding: 10px 18px; border-radius: var(--radius-sm); font: 800 1rem var(--font-sign);
+  background: var(--space-2); border: var(--line) solid var(--cream); box-shadow: var(--press); text-shadow: none;
 }
-.missing-link:hover { border-color: #fff; }
+.missing-link:hover { color: var(--yellow); }
 
 /* Preview of a planet's unpublished draft (/p/<planet>?preview) */
 .preview-banner {
   position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); bottom: max(76px, calc(env(safe-area-inset-bottom) + 70px));
-  display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-radius: 999px; max-width: calc(100vw - 24px);
-  background: rgba(255, 179, 138, .95); color: #2a1408; font: 800 .9rem var(--font-body); box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-radius: var(--radius-sm); max-width: calc(100vw - 24px);
+  background: var(--yellow); color: var(--ink); border: var(--line) solid var(--ink); box-shadow: var(--press); font: 800 .95rem var(--font-sign);
 }
-.preview-banner a { color: #2a1408; text-decoration: underline; white-space: nowrap; }
+.preview-banner a { color: var(--ink); text-decoration: underline; white-space: nowrap; }
 
-/* 🚩 Report (other people's planets) */
+/* Report (other people's planets) */
 .report-btn {
-  position: fixed; z-index: 3; left: 14px; bottom: max(14px, env(safe-area-inset-bottom)); padding: 6px 12px; border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.14); background: rgba(20, 24, 60, .55); color: rgba(243, 238, 254, .75); font: 700 .8rem var(--font-body); cursor: pointer;
+  position: fixed; z-index: 3; left: 14px; bottom: max(14px, env(safe-area-inset-bottom)); padding: 6px 12px; border-radius: 12px;
+  border: 2px solid rgba(255, 246, 224, .45); background: var(--space-2); color: var(--muted); font: 700 .85rem var(--font-sign); cursor: pointer;
+  display: inline-flex; gap: 6px; align-items: center; min-height: 36px;
 }
-.report-btn:hover, .report-btn:focus-visible { color: #fff; border-color: rgba(255,255,255,.35); }
-body.no-webgl .report-btn { bottom: auto; top: 64px; }
-.report-dialog { border: 1px solid rgba(255,255,255,.14); border-radius: 24px; padding: 24px; width: min(440px, calc(100vw - 24px)); background: #1d1848; color: var(--text); }
-.report-dialog::backdrop { background: rgba(5, 6, 20, .6); }
+.report-btn:hover, .report-btn:focus-visible { color: var(--cream); border-color: var(--cream); }
+body.no-webgl .report-btn { bottom: auto; top: 70px; }
+.report-dialog {
+  border: 4px solid var(--cream); border-radius: 28px; padding: 24px; width: min(440px, calc(100vw - 24px));
+  background: var(--space-2); color: var(--text); box-shadow: 0 8px 0 var(--ink);
+}
+.report-dialog::backdrop { background: rgba(5, 8, 25, .6); }
 .report-form { display: grid; gap: 12px; }
-.report-form h2 { margin: 0; font-size: 1.3rem; }
+.report-form h2 { margin: 0; font-size: 1.5rem; }
 .report-sub { margin: 0; color: var(--muted); }
 .report-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
-.report-form legend { font-weight: 800; margin-bottom: 6px; }
-.report-reason { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.05); cursor: pointer; }
-.report-reason:has(input:checked) { background: rgba(255, 111, 184, .15); }
-.report-reason input { accent-color: var(--pink); }
-.report-form textarea { font: 600 .95rem var(--font-body); color: #fff; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 10px; resize: vertical; }
+.report-form legend { font: 800 1rem var(--font-sign); margin-bottom: 6px; }
+.report-reason { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 12px; background: var(--space-3); border: 2px solid transparent; cursor: pointer; }
+.report-reason:has(input:checked) { border-color: var(--yellow); }
+.report-reason input { accent-color: var(--yellow); }
+.report-form textarea { font: 600 1rem var(--font-body); color: var(--cream); background: var(--space); border: 2px solid rgba(255,246,224,.35); border-radius: 12px; padding: 10px; resize: vertical; }
 .report-msg { margin: 0; color: var(--err); font-weight: 700; min-height: 1.2em; }
 .report-btns { display: flex; gap: 8px; justify-content: flex-end; }

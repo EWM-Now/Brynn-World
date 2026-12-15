@@ -3,6 +3,7 @@
 // Each kind of building has its own panel module (src/panels/). This file owns the shared dialog,
 // the planet's data (site text, Twitch, Discord), and the parts of the page outside panels: the
 // "live" status line and the no-3D menu. It never touches Three.js: the 3D world sends 'world:open'.
+import { icon, TYPE_ICON } from '../shared/icons.js';
 import { $, $$, el, fmt, getJSON } from '../shared/dom.js';
 import { TYPES, normalizeBuildings, buildingsFromWorld } from '../world/catalog.js';
 import { loadPanel, panelFor } from '../panels/registry.js';
@@ -113,7 +114,7 @@ function buildMenu(has = () => true) {
       if (document.body.classList.contains('webgl')) window.dispatchEvent(new CustomEvent('world:goto', { detail: b.id }));
       else openPlace(b.id);
     },
-  }, `${TYPES[b.type].emoji} `, el('span', { text: b.name.replace(/^The /, '') }), b.type === 'theatre' && el('i', { class: 'live-dot', hidden: true }))));
+  }, icon(TYPE_ICON[b.type] || 'star'), el('span', { text: b.name.replace(/^The /, '') }), b.type === 'theatre' && el('i', { class: 'live-dot', hidden: true }))));
 }
 /** Only list buildings the 3D world actually placed. */
 export const showPlaces = (has) => buildMenu(has);
@@ -128,7 +129,7 @@ async function loadTwitch() {
   $$('.places .live-dot').forEach((d) => { d.hidden = !t.live; });
   status.classList.toggle('is-live', t.live);
   if (t.live) {
-    status.textContent = `🔴 LIVE in the Theatre: ${t.stream.title} · ${fmt(t.stream.viewers)} watching`;
+    status.textContent = `LIVE in the Theatre: ${t.stream.title} · ${fmt(t.stream.viewers)} watching`;
   } else {
     const next = t.schedule.find((s) => !s.canceled);
     status.textContent = next ? `Next show: ${dateTime(next.start, { weekday: 'long', hour: 'numeric', minute: '2-digit' })}` : '';

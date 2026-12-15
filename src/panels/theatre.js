@@ -1,17 +1,17 @@
 // 🎭 Theatre: the planet's Twitch stream. The player only exists while the panel is open,
 // so nothing plays in the background.
-import { el, fmt, section, title, twitchUrl, setLink, usable } from './common.js';
+import { el, fmt, section, heading, twitchUrl, setLink, usable } from './common.js';
 
 export function create(ctx) {
   const channel = ctx.site.twitchChannel || '';
   const sub = el('p', { class: 'sub', text: `${ctx.site.displayName}'s stream plays here.` });
   const player = el('div', { class: 'player' }, el('div', { class: 'player-empty', text: 'The stage is dark for now. Check back soon!' }));
   const followers = el('b', { text: '—' });
-  const chip = el('span', { class: 'chip', hidden: true }, '💜 ', followers, ' followers');
+  const chip = el('span', { class: 'chip', hidden: true }, followers, ' followers');
   const watch = el('a', { class: 'btn btn-twitch', href: '#', hidden: true, target: '_blank', rel: 'noopener', text: 'Watch on Twitch' });
   setLink(watch, twitchUrl(ctx.site));
 
-  const node = section(ctx, el('h2', { text: title(ctx, '🎭 The Theatre') }), sub, player, el('div', { class: 'row' }, chip, watch));
+  const node = section(ctx, heading(ctx, 'The Theatre'), sub, player, el('div', { class: 'row' }, chip, watch));
   return {
     node,
     update({ twitch }) {
@@ -28,7 +28,7 @@ export function create(ctx) {
       }));
     },
     close() {
-      if (channel) player.replaceChildren(el('div', { class: 'player-empty', text: 'The curtain is closed 🎭' }));
+      if (channel) player.replaceChildren(el('div', { class: 'player-empty', text: 'The curtain is closed' }));
     },
   };
 }

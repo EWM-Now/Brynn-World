@@ -1,5 +1,5 @@
 // 📚 Library: past streams and top clips from Twitch.
-import { el, fmt, timeAgo, card, section, title, usable } from './common.js';
+import { el, fmt, timeAgo, card, section, heading, usable } from './common.js';
 
 export function create(ctx) {
   const vods = el('div', { class: 'grid' }, el('p', { class: 'empty', text: 'The shelves are empty for now.' }));
@@ -13,7 +13,7 @@ export function create(ctx) {
     },
   }));
   const node = section(ctx,
-    el('h2', { text: title(ctx, '📚 The Library') }),
+    heading(ctx, 'The Library'),
     el('p', { class: 'sub', text: 'Every past adventure, shelved and ready to rewatch.' }),
     el('div', { class: 'tabs', role: 'tablist' }, tabs), vods, clips);
   return {

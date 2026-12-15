@@ -17,7 +17,7 @@ export function openReport(slug, name) {
     const details = el('textarea', { name: 'details', maxlength: 500, rows: 3, placeholder: 'What\'s wrong? (optional). Please don\'t include anyone\'s private info.' });
     const send = el('button', { class: 'btn btn-shop', type: 'submit' }, 'Send report');
     const form = el('form', { class: 'report-form' },
-      el('h2', { text: '🚩 Report this planet' }),
+      el('h2', { text: 'Report this planet' }),
       el('p', { class: 'report-sub', text: `Tell the Brynn.World team about a problem with ${name}.World. They'll take a look.` }),
       el('fieldset', {}, el('legend', { text: 'What\'s the problem?' }),
         ...REASONS.map(([value, label], i) => el('label', { class: 'report-reason' },
@@ -36,7 +36,7 @@ export function openReport(slug, name) {
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || 'That didn\'t send. Try again in a minute.');
-        form.replaceChildren(el('h2', { text: '💌 Thanks!' }),
+        form.replaceChildren(el('h2', { text: 'Thanks!' }),
           el('p', { class: 'report-sub', text: 'Your report went to the Brynn.World team.' }),
           el('div', { class: 'report-btns' }, el('button', { class: 'btn btn-shop', type: 'button', onclick: () => dialog.close() }, 'Close')));
       } catch (err) {

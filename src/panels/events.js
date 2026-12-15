@@ -1,10 +1,10 @@
 // 🕰️ Event Center (Brynn's Clock Tower): upcoming streams, in the visitor's own time zone.
-import { el, dateTime, section, title, usable } from './common.js';
+import { el, dateTime, section, heading, usable } from './common.js';
 
 export function create(ctx) {
   const list = el('ul', { class: 'schedule' }, el('li', { class: 'empty', text: 'No upcoming streams posted yet.' }));
   const node = section(ctx,
-    el('h2', { text: title(ctx, '🕰️ The Clock Tower') }),
+    heading(ctx, 'The Clock Tower'),
     el('p', { class: 'sub', text: 'Upcoming streams, in your local time.' }), list);
   return {
     node,

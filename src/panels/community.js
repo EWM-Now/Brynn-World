@@ -1,5 +1,5 @@
 // 🏛️ Community Center (Brynn's Town Hall): the planet's Discord server.
-import { el, fmt, safeUrl, dateTime, section, title, setLink } from './common.js';
+import { el, fmt, safeUrl, dateTime, section, heading, setLink } from './common.js';
 
 export function create(ctx) {
   const icon = el('img', { alt: '', hidden: true });
@@ -11,7 +11,7 @@ export function create(ctx) {
   const events = el('div');
 
   const node = section(ctx,
-    el('h2', { text: title(ctx, '🏛️ Town Hall') }),
+    heading(ctx, 'Town Hall'),
     el('p', { class: 'sub', text: 'Where the whole town hangs out between streams.' }),
     el('div', { class: 'discord-card' },
       el('div', { class: 'discord-head' }, icon, el('div', {}, name, counts), join),

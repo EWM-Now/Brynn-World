@@ -7,6 +7,7 @@
 //   open/close   – called as the panel is shown and hidden (e.g. start/stop the stream player)
 // Panels only ever put text in with textContent (via el()), and only https links.
 import { el, safeUrl } from '../shared/dom.js';
+import { icon, TYPE_ICON } from '../shared/icons.js';
 
 export { el, safeUrl };
 export { fmt, timeAgo } from '../shared/dom.js';
@@ -14,13 +15,16 @@ export { fmt, timeAgo } from '../shared/dom.js';
 export const dateTime = (iso, opts) => new Date(iso).toLocaleString(undefined, opts);
 
 /**
- * The panel's title. A building keeps its panel's usual title (e.g. "🎭 The Theatre") unless its
+ * The panel's title. A building keeps its panel's usual title (e.g. "The Theatre") unless its
  * owner renamed it, in which case its own name is used.
  */
 export function title(ctx, usual) {
   const b = ctx.building;
-  return b.name && b.name !== b.defaultName ? `${b.emoji} ${b.name}` : usual;
+  return b.name && b.name !== b.defaultName ? b.name : usual;
 }
+
+/** The panel's heading: the building's drawn icon, then its title. */
+export const heading = (ctx, usual) => el('h2', { class: 'panel-title' }, icon(TYPE_ICON[ctx.building.type] || 'star'), el('span', { text: title(ctx, usual) }));
 
 /** The section every panel lives in. */
 export const section = (ctx, ...kids) => el('section', { 'data-panel': ctx.building.id }, ...kids);
