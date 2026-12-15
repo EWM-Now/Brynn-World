@@ -117,6 +117,24 @@ export function update(body = {}) {
   return null;
 }
 
+/** A copy of the settings safe to download as a backup: everything except passwords, keys and webhooks. */
+export function backup() {
+  const s = structuredClone(current);
+  delete s.state;
+  for (const [section, fields] of Object.entries(SECRET_FIELDS)) for (const f of fields) delete s[section][f];
+  return { kind: 'brynn-world-backup', version: 1, exportedAt: new Date().toISOString(), settings: s };
+}
+
+/** Put a backup back. Goes through the same checks as a normal save; stored secrets are kept. */
+export function restore(file) {
+  if (file?.kind !== 'brynn-world-backup' || typeof file.settings !== 'object' || !file.settings) {
+    return 'That file isn\'t a Brynn.World backup.';
+  }
+  const s = structuredClone(file.settings);
+  for (const [section, fields] of Object.entries(SECRET_FIELDS)) for (const f of fields) if (s[section]) delete s[section][f];
+  return update({ ...s, world: s.world ?? undefined });
+}
+
 const mask = (v) => (v ? `••••${String(v).slice(-4)}` : '');
 /** Settings as the admin page sees them: secrets masked, plus "…Set" flags. */
 export function masked() {

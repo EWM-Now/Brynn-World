@@ -21,6 +21,9 @@ export const SESSION_SECRET_SET = Boolean(process.env.SESSION_SECRET);
 export const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 export const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data'); // a persistent volume in production
 export const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
+// Railway sets these: which environment this is (production / staging) and where a volume is mounted.
+export const ENVIRONMENT = process.env.RAILWAY_ENVIRONMENT_NAME || (process.env.RAILWAY_ENVIRONMENT_ID ? 'railway' : 'local');
+export const VOLUME_PATH = process.env.RAILWAY_VOLUME_MOUNT_PATH || '';
 
 export const CACHE_MS = 60_000;          // how long Twitch/Discord answers are reused
 export const ANNOUNCE_POLL_MS = 120_000; // how often the go-live announcer checks Twitch

@@ -1,7 +1,7 @@
 {
   "name": "brynn-world",
   "version": "1.0.0",
-  "description": "Brynn.World \u2014 streamer site with an admin panel for Twitch and Discord integrations",
+  "description": "Brynn.World — streamer site with an admin panel for Twitch and Discord integrations",
   "main": "server/index.js",
   "type": "module",
   "scripts": {
@@ -17,6 +17,7 @@
     "compression": "^1.8.2",
     "esbuild": "^0.28.2",
     "express": "^4.21.2",
+    "pg": "^8.23.1",
     "three": "^0.187.0"
   }
 }

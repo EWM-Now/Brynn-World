@@ -200,12 +200,48 @@ $('#resetPlanet').addEventListener('click', async () => {
   } catch (err) { show($('#planetMsg'), `❌ ${err.message}`, 'err'); }
 });
 
+// ---- backup & storage -------------------------------------------------------------
+const ago = (iso) => { const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
+const sysCard = (ok, icon, title, text) => el('div', { class: 'status-card static' },
+  el('span', { class: 'title', text: `${icon} ${title}` }), el('span', { class: `state ${ok ? 'on' : 'off'}`, text }));
+
+async function renderSystem() {
+  try {
+    const s = await api('GET', '/api/admin/system');
+    const { storage: st, database: d } = s;
+    $('#systemGrid').replaceChildren(
+      sysCard(true, '🧭', 'Environment', s.environment === 'local' ? 'Running on this computer' : `Railway: ${s.environment}`),
+      sysCard(st.persistent, st.persistent ? '✅' : '⚠️', 'Settings storage',
+        st.persistent ? `Kept safely${st.savedAt ? ` · last saved ${ago(st.savedAt)}` : ''}`
+          : 'NOT kept between updates! Download a backup now, then add a volume (see the guide).'),
+      sysCard(d.ok, d.ok ? '✅' : d.configured ? '❌' : '⏳', 'Database',
+        d.ok ? `Connected · ${d.version}` : d.configured ? `Can't connect: ${d.error}` : 'Not added yet (needed for the next phase)'),
+    );
+    const dot = $('[data-dot="backup"]');
+    if (dot) dot.className = `dot ${st.persistent ? 'on' : 'warn'}`;
+  } catch (err) { $('#systemGrid').replaceChildren(el('p', { class: 'result err', text: err.message })); }
+}
+
+$('#restoreFile').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!window.confirm(`Restore the backup from ${data.exportedAt ? new Date(data.exportedAt).toLocaleString() : 'this file'}? This replaces your current settings.`)) return;
+    fill(await api('POST', '/api/admin/restore', data));
+    renderSystem();
+    show($('#backupMsg'), '✅ Restored! Check the Twitch and Discord tabs in case a key needs pasting again.', 'ok');
+  } catch (err) { show($('#backupMsg'), `❌ ${err instanceof SyntaxError ? 'That file isn\'t a backup file.' : err.message}`, 'err'); }
+});
+
 async function showApp() {
   fill(await api('GET', '/api/admin/settings'));
   $('#loginPanel').hidden = true;
   form.hidden = false;
   $('#logout').hidden = false;
   openTab(location.hash.slice(1));
+  renderSystem();
 }
 
 $('#loginForm').addEventListener('submit', async (e) => {

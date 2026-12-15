@@ -103,3 +103,8 @@ label.check input { width: 20px; height: 20px; accent-color: var(--lavender); }
 .steps { padding-left: 22px; color: var(--muted); }
 .steps li { margin: 6px 0; }
 .row-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+/* Backup tab */
+.status-card.static { cursor: default; }
+.status-card.static:hover { transform: none; border-color: var(--card-border); }
+.dot.warn { background: var(--peach); box-shadow: 0 0 8px var(--peach); }

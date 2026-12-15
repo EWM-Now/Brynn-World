@@ -4,7 +4,8 @@ import express from 'express';
 import compression from 'compression';
 import fs from 'node:fs';
 import path from 'node:path';
-import { PORT, ROOT, ADMIN_PASSWORD, SESSION_SECRET_SET, SETTINGS_FILE } from './config.js';
+import { PORT, ROOT, ADMIN_PASSWORD, SESSION_SECRET_SET, SETTINGS_FILE, DATA_DIR, ENVIRONMENT, VOLUME_PATH } from './config.js';
+import * as db from './db.js';
 import * as settings from './settings.js';
 import * as twitch from './twitch.js';
 import * as discord from './discord.js';
@@ -18,7 +19,7 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // behind the host's HTTPS proxy: real client IPs + secure cookies
 app.use(compression());
-app.use(express.json({ limit: '50kb' }));
+app.use(express.json({ limit: '200kb' })); // room for restoring a backup file
 
 const CSP = [
   "default-src 'self'",
@@ -82,6 +83,31 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
   res.json(settings.masked());
 });
 
+// ---- storage, database and backups (admin → Backup tab) --------------------------
+function storageStatus() {
+  const inside = (dir, root) => { const rel = path.relative(root, dir); return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel)); };
+  let savedAt = null;
+  try { savedAt = fs.statSync(SETTINGS_FILE).mtime.toISOString(); } catch { /* not saved yet */ }
+  // On Railway, files only survive an update if they're on a volume. Locally, the disk keeps them.
+  const persistent = ENVIRONMENT === 'local' ? true : Boolean(VOLUME_PATH && inside(path.resolve(DATA_DIR), path.resolve(VOLUME_PATH)));
+  return { persistent, dataDir: DATA_DIR, volumePath: VOLUME_PATH, savedAt };
+}
+
+app.get('/api/admin/system', requireAdmin, async (req, res) => {
+  res.json({ environment: ENVIRONMENT, storage: storageStatus(), database: await db.status() });
+});
+app.get('/api/admin/backup', requireAdmin, (req, res) => {
+  const day = new Date().toISOString().slice(0, 10);
+  res.set('Content-Disposition', `attachment; filename="brynn-world-backup-${day}.json"`);
+  res.set('Cache-Control', 'no-store');
+  res.json(settings.backup());
+});
+app.post('/api/admin/restore', requireAdmin, (req, res) => {
+  const error = settings.restore(req.body);
+  if (error) return res.status(400).json({ error });
+  res.json(settings.masked());
+});
+
 const tests = {
   twitch: async () => {
     if (!twitch.configured()) throw new Error('Fill in the channel name, Client ID and Client Secret first.');
@@ -123,6 +149,8 @@ app.listen(PORT, () => {
   console.log(`Brynn.World running on http://localhost:${PORT}  (admin: /admin)`);
   console.log(`Settings file: ${SETTINGS_FILE}`);
   if (!ADMIN_PASSWORD) console.warn('⚠  ADMIN_PASSWORD is not set: the admin page will refuse sign-ins.');
+  const st = storageStatus();
+  if (!st.persistent) console.warn(`⚠  Settings are saved in ${st.dataDir}, which is not on a Railway volume: they reset on every deploy.`);
   if (!SESSION_SECRET_SET) console.warn('⚠  SESSION_SECRET is not set: admin sign-ins reset whenever the server restarts.');
   if (!fs.existsSync(path.join(ROOT, 'public/dist/site.js'))) console.warn('⚠  public/dist is missing: run `npm run build`.');
   startAnnouncer();

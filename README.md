@@ -108,3 +108,9 @@ Every integration has a **Test** button. Secrets (Twitch Client Secret, Discord 
 ## Deploying
 
 This runs on any Node host (Render, Railway, Fly.io, a VPS). Set `ADMIN_PASSWORD` and `SESSION_SECRET` as environment variables and serve it over HTTPS. Put settings on a persistent disk so they survive redeploys: on Railway, attach a volume at `/data` and set `DATA_DIR=/data`. `GET /healthz` returns `ok` for health checks.
+
+**Backups and storage:** the admin page's 🛟 Backup tab shows whether settings are on a volume (Railway sets `RAILWAY_VOLUME_MOUNT_PATH`), whether the database connects, and has *Download backup* / *Restore* buttons. Backups leave out keys, tokens and webhooks.
+
+**Database (being added for the multi-planet universe, see `docs/UNIVERSE_PLAN.md`):** set `DATABASE_URL` to a PostgreSQL connection string. Nothing depends on it yet; it is only checked and reported.
+
+**Staging:** the `staging` branch is meant for a separate Railway environment, so changes can be tried at a test address before they reach `main` and brynn.online.
