@@ -26,15 +26,25 @@ export function publicSiteFromSettings(s) {
 
 /** The same data, read from the database. Null if the planet isn't there or isn't public. */
 export async function publicSiteFromDb(slug = FLAGSHIP) {
-  const db = getPool();
-  const { rows: [p] } = await db.query(
+  const { rows: [p] } = await getPool().query(
+    `select id from planets where lower(slug) = lower($1) and status = 'published' and visibility = 'public'`, [slug]);
+  return p ? planetState(p.id) : null;
+}
+
+/**
+ * A planet's published data (what visitors see), whatever its visibility: for the Planet Studio
+ * and the public pages. Only public buildings; merch comes from the planet's first shop building.
+ */
+export async function planetState(planetId, q = getPool()) {
+  const { rows: [p] } = await q.query(
     `select p.id, p.name, p.appearance_published, s.tagline, s.about, s.socials
-       from planets p left join planet_settings s on s.planet_id = p.id
-      where lower(p.slug) = lower($1) and p.status = 'published' and p.visibility = 'public'`, [slug]);
+       from planets p left join planet_settings s on s.planet_id = p.id where p.id = $1`, [planetId]);
   if (!p) return null;
-  const { rows: ints } = await db.query('select provider, public_config from integrations where planet_id = $1', [p.id]);
-  const { rows: [shop] } = await db.query(`select config_published from buildings where planet_id = $1 and slot = 'merch'`, [p.id]);
-  const { rows: blds } = await db.query(
+  const { rows: ints } = await q.query('select provider, public_config from integrations where planet_id = $1', [p.id]);
+  const { rows: [shop] } = await q.query(
+    `select config_published from buildings where planet_id = $1 and type_id = 'merch'
+      order by slot = 'merch' desc, active desc, sort, created_at limit 1`, [p.id]);
+  const { rows: blds } = await q.query(
     `select id, slot, type_id, name, lat, lon, rotation from buildings
       where planet_id = $1 and active and visibility = 'public' order by sort, created_at`, [p.id]);
   const int = Object.fromEntries(ints.map((r) => [r.provider, r.public_config]));

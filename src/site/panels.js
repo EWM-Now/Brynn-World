@@ -14,6 +14,8 @@ const body = $('#placeBody');
 // Which planet this page shows: /p/<name> in the address, or (on the homepage) the one this domain belongs to.
 export const planetSlug = location.pathname.match(/^\/p\/([a-z0-9-]+)\/?$/i)?.[1]?.toLowerCase() || null;
 const api = (what) => (planetSlug ? `/api/planets/${planetSlug}${what ? `/${what}` : ''}` : `/api/public/${what || 'site'}`);
+// ?preview on a planet's page: its owner/editors see their unpublished draft (the server checks who's asking).
+export const previewing = Boolean(planetSlug) && new URLSearchParams(location.search).has('preview');
 
 // The planet's data. Panels get it when they're made and again whenever a feed updates.
 const data = { site: null, twitch: null, discord: null };
@@ -82,8 +84,8 @@ function refresh() {
 export async function loadSite() {
   let s = null;
   try {
-    const res = await fetch(api(''));
-    if (res.status === 404) return { missing: true };
+    const res = await fetch(previewing ? `/api/studio/${planetSlug}/preview` : api(''), { credentials: 'same-origin' });
+    if (res.status === 404 || res.status === 401 || res.status === 400) return { missing: true };
     if (res.status === 503) return { unreachable: true };
     s = await res.json();
   } catch { return null; }

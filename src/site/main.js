@@ -1,12 +1,12 @@
 // Entry point for the public site (Brynn.World).
 import '../shared/polyfills.js';
-import { setupPanels, loadSite, loadFeeds, showPlaces, planetSlug } from './panels.js';
+import { setupPanels, loadSite, loadFeeds, showPlaces, planetSlug, previewing } from './panels.js';
 import { createWorld, webglAvailable } from '../world/engine.js';
 import { $ } from '../shared/dom.js';
 import { avatarEmoji } from '../shared/avatars.js';
 
 setupPanels();
-// The ⚙️ studio link is for Brynn.World; other planets' studios come with the next update.
+// The ⚙️ studio link: always on Brynn.World (it asks for the password); on other planets only for their team.
 if (planetSlug && planetSlug !== 'brynn') $('.admin-link').hidden = true;
 start();
 showAccount();
@@ -22,6 +22,14 @@ async function showAccount() {
       $('#accountPic').textContent = avatarEmoji(me.user.avatar);
       $('#accountName').textContent = me.user.displayName;
       link.title = 'Your account';
+      if (planetSlug && planetSlug !== 'brynn') {
+        const mine = await fetch('/api/studio', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        if (mine?.planets?.some((p) => p.slug === planetSlug)) {
+          const gear = $('.admin-link');
+          gear.href = `/studio/${planetSlug}`;
+          gear.hidden = false;
+        }
+      }
     } else {
       link.href = `/account?next=${encodeURIComponent(location.pathname)}`;
     }
@@ -32,6 +40,7 @@ async function showAccount() {
 async function start() {
   const site = await loadSite();
   if (site?.missing || site?.unreachable) return showMissing(site.unreachable);
+  if (previewing && site?.preview) showPreviewBanner();
   let world = null;
   if (webglAvailable()) {
     try {
@@ -75,4 +84,17 @@ function showMissing(unreachable = false) {
     Object.assign(document.createElement('a'), { href: '/', className: 'missing-link', textContent: '🪐 Visit Brynn.World' }),
     Object.assign(document.createElement('a'), { href: '/build/', className: 'missing-link', textContent: '🌍 Build your own planet' }),
   );
+}
+
+/** Preview mode: a banner so nobody mistakes the draft for the live planet. */
+function showPreviewBanner() {
+  const bar = document.createElement('div');
+  bar.className = 'preview-banner';
+  bar.setAttribute('role', 'status');
+  const text = document.createElement('span');
+  text.textContent = '👀 Preview: only your team sees this until you publish.';
+  const back = Object.assign(document.createElement('a'), { href: `/studio/${planetSlug}`, textContent: 'Back to studio' });
+  bar.append(text, back);
+  document.body.append(bar);
+  document.body.classList.add('previewing');
 }

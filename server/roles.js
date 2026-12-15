@@ -80,7 +80,7 @@ router.get('/', wrap(async (req, res) => {
 }));
 
 // Everything under /:slug needs a role on that planet. Planets you're not on look like they don't exist.
-const onPlanet = (min) => wrap(async (req, res, next) => {
+export const onPlanet = (min) => wrap(async (req, res, next) => {
   const slug = String(req.params.slug).toLowerCase();
   if (!SLUG_RE.test(slug)) return res.status(404).json({ error: 'There\'s no planet here.' });
   const a = await access(req, slug);

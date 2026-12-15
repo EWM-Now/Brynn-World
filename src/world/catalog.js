@@ -129,3 +129,40 @@ export function normalizeBuildings(list) {
   }
   return out;
 }
+
+// ---- plots: the spots a planet owner can put a building on -----------------------------------
+// The first 13 are the catalog's usual spots (so every planet made so far is already on plots);
+// the rest are spread around the far side. Big plots fit the big buildings (theatre, library, shop,
+// town square). Things that float (balloon, mushrooms, stardust) don't use a plot.
+export const PLOTS = [
+  { id: 'sunny-hill', name: 'Sunny Hill', lat: 12, lon: -22, big: true },
+  { id: 'willow-bend', name: 'Willow Bend', lat: 26, lon: -150, big: true },
+  { id: 'town-west', name: 'Town: West Corner', lat: -25, lon: -99 },
+  { id: 'town-east', name: 'Town: East Corner', lat: -29, lon: -72 },
+  { id: 'town-lane', name: 'Town: South Lane', lat: -43, lon: -97 },
+  { id: 'town-row', name: 'Town: Market Row', lat: -42, lon: -76 },
+  { id: 'market-hill', name: 'Market Hill', lat: 24, lon: -78, big: true },
+  { id: 'town-square', name: 'Town Square', lat: -34, lon: -86, big: true },
+  { id: 'harbor-point', name: 'Harbor Point', lat: -8, lon: -136 },
+  { id: 'breezy-ridge', name: 'Breezy Ridge', lat: 46, lon: -112 },
+  { id: 'starfield', name: 'Starfield', lat: 6, lon: 95 },
+  { id: 'crystal-cliffs', name: 'Crystal Cliffs', lat: 46, lon: 30 },
+  { id: 'flag-peak', name: 'Flag Peak', lat: 50, lon: -50 },
+  { id: 'far-meadow', name: 'Far Meadow', lat: 20, lon: 20, big: true },
+  { id: 'lagoon-shore', name: 'Lagoon Shore', lat: -15, lon: 50, big: true },
+  { id: 'moonrise-hill', name: 'Moonrise Hill', lat: 30, lon: 140, big: true },
+  { id: 'dusk-valley', name: 'Dusk Valley', lat: -30, lon: 150, big: true },
+  { id: 'coral-cape', name: 'Coral Cape', lat: 10, lon: 175 },
+  { id: 'twilight-glade', name: 'Twilight Glade', lat: -50, lon: 20 },
+  { id: 'echo-bluff', name: 'Echo Bluff', lat: 40, lon: 75 },
+  { id: 'hidden-cove', name: 'Hidden Cove', lat: -20, lon: -165 },
+  { id: 'frosty-rim', name: 'Frosty Rim', lat: -55, lon: 120 },
+  { id: 'dawn-point', name: 'Dawn Point', lat: 60, lon: 150 },
+];
+
+/** The plot at this position, or null. */
+export const plotAt = (lat, lon) => PLOTS.find((p) => p.lat === lat && p.lon === lon) || null;
+/** Does this building type float (no plot)? */
+export const floats = (type) => TYPES[type]?.lat === undefined;
+/** Does this building type need a big plot? */
+export const needsBigPlot = (type) => (TYPES[type]?.r || 0) > 6;

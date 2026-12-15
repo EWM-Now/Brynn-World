@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Planet Studio · Brynn.World</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#070a1e" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛠️</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/world.css" />
+  <link rel="stylesheet" href="/css/build.css" />
+  <link rel="stylesheet" href="/css/create.css" />
+  <link rel="stylesheet" href="/css/studio.css" />
+  <link rel="modulepreload" href="/dist/studio.js" />
+</head>
+<body class="building">
+  <div id="world" aria-hidden="true"></div>
+  <div class="loading" id="loading" aria-hidden="true"></div>
+
+  <header class="hud-top">
+    <h1 class="world-title"><span id="planetTitle">My Planet</span>.World</h1>
+    <p class="hint" id="hint">your changes stay private until you publish ✨</p>
+  </header>
+
+  <a class="corner-btn back-link" href="/account#planets">← <span>My account</span></a>
+
+  <aside class="builder wizard studio" id="studio" aria-label="Planet Studio">
+    <div class="builder-head">
+      <h2>🛠️ Planet Studio</h2>
+      <span class="chip" id="saveChip" role="status">Loading…</span>
+    </div>
+
+    <!-- Not signed in / not yours / problems loading -->
+    <section class="gate" id="gate" hidden>
+      <p class="big-emoji" id="gateEmoji">🔒</p>
+      <h3 class="step-title" id="gateTitle">Please sign in</h3>
+      <p class="sub" id="gateText"></p>
+      <a class="btn btn-twitch wide" id="gateLink" href="/account">Sign in</a>
+    </section>
+
+    <div id="editor" hidden>
+      <nav class="tabs" id="tabs" role="tablist" aria-label="Studio sections">
+        <button type="button" role="tab" data-tab="look" aria-selected="true"><i>🎨</i>Look</button>
+        <button type="button" role="tab" data-tab="buildings"><i>🏠</i>Buildings</button>
+        <button type="button" role="tab" data-tab="about"><i>📝</i>About</button>
+        <button type="button" role="tab" data-tab="shop"><i>🛍️</i>Shop</button>
+        <button type="button" role="tab" data-tab="settings"><i>⚙️</i>Settings</button>
+      </nav>
+      <div class="scroller" id="scroller">
+      <p class="problem" id="problem" role="alert" hidden></p>
+
+      <section class="pane" data-pane="look">
+        <label class="field"><span>Planet name</span><input id="nameInput" maxlength="24" autocomplete="off" /></label>
+        <h3>Style</h3>
+        <div class="styles" id="styles" role="radiogroup" aria-label="Planet style"></div>
+        <button type="button" class="btn btn-ghost wide" id="rerollBtn">🎲 New land shapes</button>
+        <h3>Terrain</h3>
+        <div class="checks" id="terrainChecks"></div>
+      </section>
+
+      <section class="pane" data-pane="buildings" hidden>
+        <p class="hint-small">Rename them, move them to another spot, turn them, or take them away. Big buildings need a ★ spot.</p>
+        <ul class="blist" id="blist"></ul>
+        <div class="add-row">
+          <select id="addType" aria-label="Building to add"></select>
+          <button type="button" class="btn btn-shop" id="addBtn">＋ Add</button>
+        </div>
+        <p class="hint-small" id="addNote"></p>
+      </section>
+
+      <section class="pane" data-pane="about" hidden>
+        <label class="field"><span>Tagline</span><input id="taglineInput" maxlength="80" autocomplete="off" /></label>
+        <label class="field"><span>About (shown in your Cottage)</span><textarea id="aboutInput" maxlength="1000" rows="5"></textarea></label>
+        <label class="field"><span>💜 Twitch channel</span><input id="twitchInput" maxlength="100" placeholder="your channel name" autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
+        <label class="field"><span>💬 Discord invite link</span><input id="discordInput" maxlength="200" placeholder="https://discord.gg/…" inputmode="url" autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
+        <h3>Links (shown in your Post Office)</h3>
+        <label class="field"><span>YouTube</span><input data-social="youtube" maxlength="300" placeholder="https://youtube.com/@…" inputmode="url" autocomplete="off" /></label>
+        <label class="field"><span>TikTok</span><input data-social="tiktok" maxlength="300" placeholder="https://tiktok.com/@…" inputmode="url" autocomplete="off" /></label>
+        <label class="field"><span>Instagram</span><input data-social="instagram" maxlength="300" placeholder="https://instagram.com/…" inputmode="url" autocomplete="off" /></label>
+        <label class="field"><span>X</span><input data-social="x" maxlength="300" placeholder="https://x.com/…" inputmode="url" autocomplete="off" /></label>
+        <p class="hint-small">Only public names and links go here. Never paste passwords or keys.</p>
+      </section>
+
+      <section class="pane" data-pane="shop" hidden>
+        <p class="hint-small" id="shopNote"></p>
+        <label class="field"><span>Your store link</span><input id="storeInput" maxlength="300" placeholder="https://…" inputmode="url" autocomplete="off" /></label>
+        <h3>Items</h3>
+        <ul class="ilist" id="ilist"></ul>
+        <button type="button" class="btn btn-ghost wide" id="addItemBtn">＋ Add an item</button>
+      </section>
+
+      <section class="pane" data-pane="settings" hidden>
+        <h3>Address</h3>
+        <p class="sub"><a id="planetLink" href="/"></a></p>
+        <h3>Who can visit</h3>
+        <div class="vis" id="visBox">
+          <label class="vis-opt"><input type="radio" name="vis" value="public" /><span><b>🌍 Public</b><small>Anyone with the address can visit.</small></span></label>
+          <label class="vis-opt"><input type="radio" name="vis" value="private" /><span><b>🔒 Hidden</b><small>Only you and your team. Visitors see "no planet here".</small></span></label>
+        </div>
+        <p class="hint-small" id="visNote">This changes straight away (no need to publish).</p>
+        <h3>Team</h3>
+        <p class="hint-small">Editors can change everything here except who can visit and the team.</p>
+        <ul class="team" id="team"></ul>
+        <form class="add-row" id="teamForm" hidden>
+          <input id="teamName" placeholder="their username" maxlength="25" autocomplete="off" spellcheck="false" autocapitalize="none" />
+          <button class="btn btn-shop">Add editor</button>
+        </form>
+        <p class="msg" id="teamMsg" role="status"></p>
+      </section>
+
+      </div>
+      <div class="studio-foot">
+        <a class="btn btn-ghost" id="previewBtn" href="/" target="_blank" rel="noopener">👀 Preview</a>
+        <button type="button" class="btn btn-ghost" id="discardBtn">↺ Undo all</button>
+        <button type="button" class="btn btn-shop" id="publishBtn">🚀 Publish</button>
+      </div>
+      <p class="msg" id="footMsg" role="status"></p>
+    </div>
+  </aside>
+
+  <noscript><p class="noscript">The Planet Studio needs JavaScript.</p></noscript>
+  <script type="module" src="/dist/studio.js"></script>
+</body>
+</html>

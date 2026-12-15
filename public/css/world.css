@@ -109,3 +109,11 @@ body.no-planet .status { display: flex; gap: 12px; justify-content: center; flex
   background: rgba(20, 24, 60, .8); border: 1px solid rgba(255, 111, 184, .5);
 }
 .missing-link:hover { border-color: #fff; }
+
+/* Preview of a planet's unpublished draft (/p/<planet>?preview) */
+.preview-banner {
+  position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); bottom: max(76px, calc(env(safe-area-inset-bottom) + 70px));
+  display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-radius: 999px; max-width: calc(100vw - 24px);
+  background: rgba(255, 179, 138, .95); color: #2a1408; font: 800 .9rem var(--font-body); box-shadow: 0 10px 30px rgba(0,0,0,.4);
+}
+.preview-banner a { color: #2a1408; text-decoration: underline; white-space: nowrap; }

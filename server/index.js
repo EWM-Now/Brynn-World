@@ -17,6 +17,7 @@ import * as accounts from './accounts.js';
 import * as oauth from './oauth.js';
 import * as roles from './roles.js';
 import * as create from './create.js';
+import * as studio from './studio.js';
 import { startAnnouncer } from './announcer.js';
 
 settings.onChange(clearCache);
@@ -112,6 +113,7 @@ app.get('/api/planets/:slug/discord', discordFeed);
 // ---- citizen accounts (sign-in with Twitch, Discord or email) ---------------------
 app.use('/api', accounts.router);
 app.use('/api/studio', create.router); // check-slug + make a planet (before the /:slug routes)
+app.use('/api/studio', studio.router); // drafts, preview, publish, visibility
 app.use('/api/studio', roles.router);
 app.use(oauth.router);
 
@@ -237,9 +239,9 @@ app.get(['/build', '/build/', '/build/index.html'], page('build/index.html'));
 app.get(['/admin', '/admin/', '/admin/index.html'], page('admin/index.html'));
 app.get(['/account', '/account/', '/account/index.html'], page('account/index.html'));
 app.get(['/create', '/create/', '/create/index.html'], page('create/index.html'));
-// Planet Studio. Brynn.World's studio is its admin page; other planets' studios come with the planet creator.
+// Planet Studio. Brynn.World's studio is its admin page; other planets use the studio page.
 app.get(['/studio', '/studio/'], (req, res) => res.redirect(302, '/account#planets'));
-app.get(['/studio/:slug', '/studio/:slug/'], (req, res, next) => (req.params.slug.toLowerCase() === planets.FLAGSHIP ? page('admin/index.html')(req, res, next) : res.redirect(302, '/account#planets')));
+app.get(['/studio/:slug', '/studio/:slug/'], (req, res, next) => (req.params.slug.toLowerCase() === planets.FLAGSHIP ? page('admin/index.html') : page('studio/index.html'))(req, res, next));
 // /p/<planet> is the same page as the homepage; the page reads the planet name from the address.
 app.get(['/p/:slug', '/p/:slug/'], (req, res, next) => (planets.SLUG_RE.test(req.params.slug.toLowerCase()) ? page('index.html')(req, res, next) : next()));
 app.use(express.static(path.join(ROOT, 'public'), {

@@ -13,7 +13,9 @@ import { currentUser, wrap } from './accounts.js';
 import { sameOrigin } from './roles.js';
 import { FLAGSHIP, SLUG_RE } from './planets.js';
 import { THINGS, normalizeWorld, buildingsFromWorld } from '../src/world/catalog.js';
+import { hasBlocked, line, twitchChannel, discordInvite } from './validate.js';
 
+export { hasBlocked };
 export const MAX_PLANETS_PER_CITIZEN = 1; // for now; raise later
 
 // Addresses that belong to the site itself, or would confuse visitors.
@@ -24,18 +26,6 @@ const RESERVED = new Set([
   'check-slug', 'settings', 'login', 'logout', 'signin', 'signup', 'register', 'new', 'null', 'undefined', 'root',
   'system', 'brynn-world', 'brynnworld', 'twitch', 'discord', 'test', 'planet', 'planets', 'home', 'index', 'dist', 'css',
 ]);
-// Words that aren't allowed in a planet's address, name or tagline. The first list is blocked anywhere;
-// the second only as a whole word or the start of one (so "Essex", "skills" and "cocktail" are fine).
-const BLOCKED_ANYWHERE = ['fuck', 'shit', 'cunt', 'nazi', 'hitler', 'porn', 'nsfw', 'slut', 'whore', 'pussy'];
-const BLOCKED_WORD_START = ['sex', 'rape', 'nude', 'kill'];
-const BLOCKED_WORD = ['dick', 'cock', 'bitch', 'bitches'];
-function hasBlocked(text) {
-  const lower = String(text).toLowerCase();
-  if (BLOCKED_ANYWHERE.some((w) => lower.replace(/[^a-z]/g, '').includes(w))) return true;
-  return lower.split(/[^a-z]+/).filter(Boolean)
-    .some((word) => BLOCKED_WORD.includes(word) || BLOCKED_WORD_START.some((w) => word.startsWith(w)));
-}
-
 export const planetsOpen = () => settings.get().accounts?.planetsOpen !== false;
 
 /** Why this address can't be used, or null if it's fine (doesn't check whether it's taken). */
@@ -52,16 +42,6 @@ async function slugTaken(q, slug) {
   const { rows } = await q.query('select 1 from planets where lower(slug) = $1', [slug]);
   return rows.length > 0;
 }
-
-// Public Twitch channel / Discord invite only. Same rules as the admin page.
-const twitchChannel = (v) => String(v ?? '').trim().slice(0, 100).replace(/^.*twitch\.tv\//i, '').replace(/[^a-zA-Z0-9_]/g, '').toLowerCase().slice(0, 25);
-function discordInvite(v) {
-  let s = String(v ?? '').trim().slice(0, 200);
-  if (!s) return '';
-  if (!/^https?:\/\//.test(s)) s = `https://${s}`;
-  return /^https:\/\/(discord\.gg|(www\.)?discord\.com\/invite)\/[A-Za-z0-9-]{2,40}\/?$/.test(s) ? s : null;
-}
-const clip = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, max);
 
 // A small limit on address checks per visitor (they're typed live).
 const checks = new Map();
@@ -91,10 +71,10 @@ router.post('/', wrap(async (req, res) => {
   const slug = String(b.slug || '').toLowerCase();
   const slugIssue = slugProblem(slug);
   if (slugIssue) return res.status(400).json({ error: slugIssue, field: 'slug' });
-  const name = clip(b.name, 24);
+  const name = line(b.name, 24);
   if (name.length < 2) return res.status(400).json({ error: 'Give your planet a name (at least 2 letters).', field: 'name' });
   if (hasBlocked(name)) return res.status(400).json({ error: 'Please pick a different name.', field: 'name' });
-  const tagline = clip(b.tagline, 80);
+  const tagline = line(b.tagline, 80);
   if (hasBlocked(tagline)) return res.status(400).json({ error: 'Please change the tagline.', field: 'tagline' });
   const twitch = twitchChannel(b.twitch);
   const discord = discordInvite(b.discord);

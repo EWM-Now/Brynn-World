@@ -207,7 +207,8 @@ async function start() {
     const own = mine.find((p) => p.role === 'owner' && p.kind === 'personal');
     if (own) {
       $('#haveText').textContent = `${own.name}.World is yours. Everyone gets one planet for now.`;
-      $('#haveLink').href = `/p/${own.slug}`;
+      $('#haveLink').href = `/studio/${own.slug}`;
+      $('#haveLink').textContent = '🛠️ Edit my planet';
       return showStep('have');
     }
   }

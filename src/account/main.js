@@ -156,10 +156,8 @@ async function showPlanets() {
   $('#planetList').replaceChildren(...list.map((p) => el('li', { class: 'way planet-row' },
     el('span', { class: 'way-name', text: p.role === 'owner' ? '👑' : '✏️' }),
     el('a', { class: 'planet-name', href: p.slug === 'brynn' ? '/' : `/p/${p.slug}`, text: `${p.name}.World` }),
-    // Brynn.World has its studio; other planets' studios arrive with the next update.
-    p.slug === 'brynn'
-      ? el('a', { class: 'btn btn-twitch small', href: `/studio/${p.slug}`, text: 'Open studio' })
-      : el('a', { class: 'btn btn-ghost small', href: `/p/${p.slug}`, text: 'Visit' }))),
+    p.visibility === 'private' && el('span', { class: 'hidden-tag', text: '🔒 hidden' }),
+    el('a', { class: 'btn btn-twitch small', href: `/studio/${p.slug}`, text: 'Open studio' }))),
   ownsPersonal ? null : el('li', { class: 'way planet-row create-row' },
     el('span', { class: 'way-name', text: '🚀' }),
     el('span', { class: 'planet-name', text: 'Make your own planet' }),
