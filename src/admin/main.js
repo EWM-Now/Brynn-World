@@ -295,6 +295,7 @@ async function showApp() {
 // Editors don't see the owner-only tabs (keys, sign-in settings, team, backups); the server enforces it too.
 function applyRole() {
   $$('[data-owner-only]').forEach((a) => { a.hidden = !isOwner(); });
+  $('#missionTop').hidden = !isOwner(); // staff page; the server checks again
   const who = $('#who');
   if (access.user) {
     who.textContent = `${avatarEmoji(access.user.avatar)} @${access.user.username} · ${access.role}`;

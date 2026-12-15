@@ -41,6 +41,11 @@ async function start() {
   const site = await loadSite();
   if (site?.missing || site?.unreachable) return showMissing(site.unreachable);
   if (previewing && site?.preview) showPreviewBanner();
+  else if (planetSlug && planetSlug !== 'brynn') {
+    const btn = $('#reportBtn');
+    btn.hidden = false;
+    btn.addEventListener('click', () => import('./report.js').then((m) => m.openReport(planetSlug, site.displayName)));
+  }
   let world = null;
   if (webglAvailable()) {
     try {

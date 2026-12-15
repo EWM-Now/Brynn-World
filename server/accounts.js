@@ -4,6 +4,7 @@
 // - Passwords are stored only as scrypt hashes. Sessions are random tokens in an HttpOnly cookie;
 //   the database keeps only a SHA-256 of each token, so a leaked database can't be used to sign in.
 // - Everyone confirms they are 13 or older when their account is made (no birth date is stored).
+import { reservedByStaff } from './reserved.js';
 import crypto from 'node:crypto';
 import { promisify } from 'node:util';
 import express from 'express';
@@ -103,14 +104,14 @@ function passwordProblem(pw) {
 // ---- usernames -------------------------------------------------------------------------
 export function usernameProblem(name) {
   if (!USERNAME_RE.test(name || '')) return 'Usernames are 3–24 letters, numbers or _ (no spaces).';
-  if (RESERVED.has(name.toLowerCase())) return 'That username is reserved. Try another one.';
+  if (RESERVED.has(name.toLowerCase()) || reservedByStaff(name)) return 'That username is reserved. Try another one.';
   return null;
 }
 /** Turn a Twitch/Discord name into a username suggestion that fits the rules. */
 export function suggestUsername(raw) {
   let s = String(raw || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 24);
   if (s.length < 3) s = `citizen_${crypto.randomInt(1000, 9999)}`;
-  if (RESERVED.has(s.toLowerCase())) s = `${s.slice(0, 19)}_${crypto.randomInt(100, 999)}`;
+  if (RESERVED.has(s.toLowerCase()) || reservedByStaff(s)) s = `${s.slice(0, 19)}_${crypto.randomInt(100, 999)}`;
   return s;
 }
 async function usernameTaken(q, name, exceptUserId = null) {
@@ -227,6 +228,7 @@ async function me(u) {
     hasPassword: u.has_password,
     identities: rows.map((r) => ({ provider: r.provider, username: r.provider_username || '' })),
     since: u.created_at,
+    staff: Boolean(u.is_platform_admin), // can open Mission Control
   };
 }
 

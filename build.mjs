@@ -7,7 +7,7 @@ import { rmSync, writeFileSync } from 'node:fs';
 const BUILD_TIME = new Date().toISOString().slice(0, 16).replace('T', ' ');
 
 const options = {
-  entryPoints: { site: 'src/site/main.js', build: 'src/build/main.js', admin: 'src/admin/main.js', account: 'src/account/main.js', create: 'src/create/main.js', studio: 'src/studio/main.js' },
+  entryPoints: { site: 'src/site/main.js', build: 'src/build/main.js', admin: 'src/admin/main.js', account: 'src/account/main.js', create: 'src/create/main.js', studio: 'src/studio/main.js', mission: 'src/mission/main.js' },
   outdir: 'public/dist',
   bundle: true,
   splitting: true, // the homepage and the Planet Builder share one copy of the 3D engine

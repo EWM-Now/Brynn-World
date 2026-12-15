@@ -13,6 +13,7 @@ import { currentUser, wrap } from './accounts.js';
 import { sameOrigin } from './roles.js';
 import { FLAGSHIP, SLUG_RE } from './planets.js';
 import { THINGS, normalizeWorld, buildingsFromWorld } from '../src/world/catalog.js';
+import { reservedByStaff } from './reserved.js';
 import { hasBlocked, line, twitchChannel, discordInvite } from './validate.js';
 
 export { hasBlocked };
@@ -33,7 +34,7 @@ export function slugProblem(slug) {
   if (!slug || slug.length < 2) return 'Addresses need at least 2 letters or numbers.';
   if (slug.length > 32) return 'That address is too long (32 at most).';
   if (!SLUG_RE.test(slug)) return 'Use only lowercase letters, numbers and single dashes (not at the start or end).';
-  if (RESERVED.has(slug)) return 'That address is reserved. Try another one.';
+  if (RESERVED.has(slug) || reservedByStaff(slug)) return 'That address is reserved. Try another one.';
   if (hasBlocked(slug)) return 'Please pick a different address.';
   return null;
 }

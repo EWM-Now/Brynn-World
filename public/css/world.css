@@ -117,3 +117,24 @@ body.no-planet .status { display: flex; gap: 12px; justify-content: center; flex
   background: rgba(255, 179, 138, .95); color: #2a1408; font: 800 .9rem var(--font-body); box-shadow: 0 10px 30px rgba(0,0,0,.4);
 }
 .preview-banner a { color: #2a1408; text-decoration: underline; white-space: nowrap; }
+
+/* 🚩 Report (other people's planets) */
+.report-btn {
+  position: fixed; z-index: 3; left: 14px; bottom: max(14px, env(safe-area-inset-bottom)); padding: 6px 12px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.14); background: rgba(20, 24, 60, .55); color: rgba(243, 238, 254, .75); font: 700 .8rem var(--font-body); cursor: pointer;
+}
+.report-btn:hover, .report-btn:focus-visible { color: #fff; border-color: rgba(255,255,255,.35); }
+body.no-webgl .report-btn { bottom: auto; top: 64px; }
+.report-dialog { border: 1px solid rgba(255,255,255,.14); border-radius: 24px; padding: 24px; width: min(440px, calc(100vw - 24px)); background: #1d1848; color: var(--text); }
+.report-dialog::backdrop { background: rgba(5, 6, 20, .6); }
+.report-form { display: grid; gap: 12px; }
+.report-form h2 { margin: 0; font-size: 1.3rem; }
+.report-sub { margin: 0; color: var(--muted); }
+.report-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+.report-form legend { font-weight: 800; margin-bottom: 6px; }
+.report-reason { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.05); cursor: pointer; }
+.report-reason:has(input:checked) { background: rgba(255, 111, 184, .15); }
+.report-reason input { accent-color: var(--pink); }
+.report-form textarea { font: 600 .95rem var(--font-body); color: #fff; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 10px; resize: vertical; }
+.report-msg { margin: 0; color: var(--err); font-weight: 700; min-height: 1.2em; }
+.report-btns { display: flex; gap: 8px; justify-content: flex-end; }

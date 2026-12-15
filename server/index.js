@@ -18,6 +18,8 @@ import * as oauth from './oauth.js';
 import * as roles from './roles.js';
 import * as create from './create.js';
 import * as studio from './studio.js';
+import * as mission from './mission.js';
+import { loadReserved } from './reserved.js';
 import { startAnnouncer } from './announcer.js';
 
 settings.onChange(clearCache);
@@ -115,6 +117,8 @@ app.use('/api', accounts.router);
 app.use('/api/studio', create.router); // check-slug + make a planet (before the /:slug routes)
 app.use('/api/studio', studio.router); // drafts, preview, publish, visibility
 app.use('/api/studio', roles.router);
+app.use(mission.publicRouter);              // POST /api/reports
+app.use('/api/mission', mission.router);     // Mission Control (staff only)
 app.use(oauth.router);
 
 // ---- admin API ------------------------------------------------------------
@@ -239,6 +243,7 @@ app.get(['/build', '/build/', '/build/index.html'], page('build/index.html'));
 app.get(['/admin', '/admin/', '/admin/index.html'], page('admin/index.html'));
 app.get(['/account', '/account/', '/account/index.html'], page('account/index.html'));
 app.get(['/create', '/create/', '/create/index.html'], page('create/index.html'));
+app.get(['/mission-control', '/mission-control/'], page('mission/index.html'));
 // Planet Studio. Brynn.World's studio is its admin page; other planets use the studio page.
 app.get(['/studio', '/studio/'], (req, res) => res.redirect(302, '/account#planets'));
 app.get(['/studio/:slug', '/studio/:slug/'], (req, res, next) => (req.params.slug.toLowerCase() === planets.FLAGSHIP ? page('admin/index.html') : page('studio/index.html'))(req, res, next));
@@ -270,7 +275,7 @@ app.listen(PORT, () => {
     // Create/upgrade the database tables, then copy Brynn.World in. Runs after the site is already
     // up, and a problem here never stops the site: it keeps running from settings.json.
     migrateUp()
-      .then(() => { planets.markReady(); planets.scheduleSync(settings); })
+      .then(() => { planets.markReady(); planets.scheduleSync(settings); return loadReserved(); })
       .catch((e) => console.warn('[db] setup failed, the site keeps using settings.json:', e.message));
   }
 });

@@ -117,6 +117,7 @@ $('#finishCancel').addEventListener('click', async () => {
 // ---- signed in ------------------------------------------------------------------------------
 function showMe(user, providers) {
   showOnly('viewMe');
+  $('#missionLink').hidden = !user.staff;
   $('#meAvatar').textContent = avatarEmoji(user.avatar);
   $('#meName').textContent = user.displayName;
   $('#meUser').textContent = `@${user.username}`;
@@ -156,8 +157,11 @@ async function showPlanets() {
   $('#planetList').replaceChildren(...list.map((p) => el('li', { class: 'way planet-row' },
     el('span', { class: 'way-name', text: p.role === 'owner' ? '👑' : '✏️' }),
     el('a', { class: 'planet-name', href: p.slug === 'brynn' ? '/' : `/p/${p.slug}`, text: `${p.name}.World` }),
-    p.visibility === 'private' && el('span', { class: 'hidden-tag', text: '🔒 hidden' }),
-    el('a', { class: 'btn btn-twitch small', href: `/studio/${p.slug}`, text: 'Open studio' }))),
+    p.status === 'suspended' ? el('span', { class: 'hidden-tag', text: '⛔ taken down' })
+      : p.visibility === 'private' && el('span', { class: 'hidden-tag', text: '🔒 hidden' }),
+    p.status === 'suspended'
+      ? el('span', { class: 'hidden-tag', text: 'Contact the team' })
+      : el('a', { class: 'btn btn-twitch small', href: `/studio/${p.slug}`, text: 'Open studio' }))),
   ownsPersonal ? null : el('li', { class: 'way planet-row create-row' },
     el('span', { class: 'way-name', text: '🚀' }),
     el('span', { class: 'planet-name', text: 'Make your own planet' }),

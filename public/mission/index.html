@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Mission Control · Brynn.World</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛰️</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+  <link rel="stylesheet" href="/css/mission.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">🛰️ Mission <small>control</small></a>
+    <span class="who" id="who" hidden></span>
+    <a class="top-link" href="/" target="_blank" rel="noopener">View site ↗</a>
+    <button class="top-link" id="logout" type="button" hidden>Sign out</button>
+  </header>
+
+  <!-- SIGN IN -->
+  <main class="login" id="loginPanel" hidden>
+    <form class="card" id="loginForm">
+      <h1>Mission Control 🛰️</h1>
+      <p class="sub">For staff: reports, taking planets down, reserved names and the activity log.</p>
+      <a class="btn btn-twitch account-signin" href="/account?next=/mission-control">👤 Sign in with your account</a>
+      <p class="result" id="notStaff" role="status" hidden>You're signed in, but your account isn't staff.</p>
+      <p class="or"><span>or use the admin password</span></p>
+      <label>Admin password <input type="password" name="password" autocomplete="current-password" required /></label>
+      <button class="btn btn-ghost" type="submit">Sign in with password</button>
+      <p class="result" id="loginMsg" role="alert"></p>
+    </form>
+  </main>
+
+  <div class="app" id="app" hidden>
+    <nav class="tabs-nav" aria-label="Mission Control sections">
+      <a href="#reports" data-tab="reports">🚩 <span>Reports</span> <b class="count" id="reportCount" hidden></b></a>
+      <a href="#planets" data-tab="planets">🪐 <span>Planets</span></a>
+      <a href="#citizens" data-tab="citizens">👤 <span>Citizens</span></a>
+      <a href="#reserved" data-tab="reserved">🔒 <span>Reserved names</span></a>
+      <a href="#activity" data-tab="activity">📜 <span>Activity</span></a>
+    </nav>
+
+    <div class="pages">
+      <section class="page" data-page="reports">
+        <h1>🚩 Reports</h1>
+        <p class="sub">What visitors have reported. Taking a planet down hides it straight away (its owner can't edit it either) and closes its reports. You can put it back any time.</p>
+        <div class="filter-row" role="radiogroup" aria-label="Which reports">
+          <button type="button" class="pill" data-rstatus="open" aria-pressed="true">Open</button>
+          <button type="button" class="pill" data-rstatus="actioned" aria-pressed="false">Done</button>
+          <button type="button" class="pill" data-rstatus="dismissed" aria-pressed="false">Dismissed</button>
+        </div>
+        <ul class="mc-list" id="reportList"></ul>
+      </section>
+
+      <section class="page" data-page="planets">
+        <h1>🪐 Planets</h1>
+        <p class="sub">Every planet in the universe. Brynn.World can't be taken down from here.</p>
+        <form class="search-row" id="planetSearch"><input type="search" placeholder="Search by address, name or owner" maxlength="40" /><button class="btn btn-ghost small">Search</button></form>
+        <ul class="mc-list" id="planetList"></ul>
+      </section>
+
+      <section class="page" data-page="citizens">
+        <h1>👤 Citizens</h1>
+        <p class="sub">Pausing someone signs them out everywhere and stops them signing in. Emails are never shown here.</p>
+        <form class="search-row" id="userSearch"><input type="search" placeholder="Search by username or name" maxlength="40" /><button class="btn btn-ghost small">Search</button></form>
+        <ul class="mc-list" id="userList"></ul>
+      </section>
+
+      <section class="page" data-page="reserved">
+        <h1>🔒 Reserved names</h1>
+        <p class="sub">Nobody can take these as a planet address or a username (the site's own words, like <b>admin</b> or <b>brynn</b>, are always reserved). Reserving a name that's already in use doesn't take it away.</p>
+        <form class="search-row" id="reserveForm">
+          <input name="name" placeholder="name (e.g. official-brynn)" maxlength="32" autocomplete="off" spellcheck="false" autocapitalize="none" />
+          <input name="note" placeholder="why (optional)" maxlength="200" autocomplete="off" />
+          <button class="btn btn-shop small">Reserve</button>
+        </form>
+        <p class="result" id="reserveMsg" role="status"></p>
+        <ul class="mc-list" id="reservedList"></ul>
+      </section>
+
+      <section class="page" data-page="activity">
+        <h1>📜 Activity</h1>
+        <p class="sub">Everything staff, owners and editors have changed, newest first.</p>
+        <form class="search-row" id="auditFilter">
+          <input name="planet" placeholder="planet address" maxlength="32" autocomplete="off" spellcheck="false" autocapitalize="none" />
+          <select name="action" aria-label="Kind of change">
+            <option value="">Everything</option>
+            <option value="mission.">Staff actions</option>
+            <option value="planet.">Planets</option>
+            <option value="team.">Teams</option>
+          </select>
+          <button class="btn btn-ghost small">Show</button>
+        </form>
+        <ul class="mc-list audit" id="auditList"></ul>
+        <button type="button" class="btn btn-ghost small" id="auditMore" hidden>Show older</button>
+      </section>
+    </div>
+  </div>
+
+  <dialog class="mc-dialog" id="confirmDialog">
+    <form method="dialog" id="confirmForm">
+      <h2 id="confirmTitle">Are you sure?</h2>
+      <p class="sub" id="confirmText"></p>
+      <label id="reasonLabel">Reason (staff only see this) <input name="reason" maxlength="300" autocomplete="off" /></label>
+      <label class="check" id="alsoPlanetsLabel" hidden><input type="checkbox" name="planets" /> Also take down their planets</label>
+      <div class="row-btns">
+        <button class="btn btn-ghost" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn btn-danger" value="ok" id="confirmOk">Do it</button>
+      </div>
+    </form>
+  </dialog>
+
+  <noscript><p>Mission Control needs JavaScript.</p></noscript>
+  <script type="module" src="/dist/mission.js"></script>
+</body>
+</html>

@@ -62,7 +62,7 @@ form input:focus { outline: none; border-color: var(--lavender); }
 .msg { min-height: 1.4em; margin: 8px 0 0; font-weight: 700; font-size: .9rem; }
 .msg.ok { color: var(--ok); }
 .msg.err { color: var(--err); }
-.row-end { display: flex; justify-content: flex-end; margin-top: 26px; }
+.row-end { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
 
 .planet-row { grid-template-columns: 32px 1fr auto auto; }
 .hidden-tag { font: 800 .72rem var(--font-body); color: var(--muted); white-space: nowrap; }

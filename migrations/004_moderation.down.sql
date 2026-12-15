@@ -1,0 +1,11 @@
+drop index if exists audit_log_created_idx;
+drop table if exists reserved_names;
+alter table users drop column if exists suspended_reason;
+alter table users drop column if exists suspended_at;
+alter table planets drop column if exists suspended_reason;
+alter table planets drop column if exists suspended_at;
+drop index if exists reports_planet_idx;
+alter table reports drop column if exists resolution_note;
+alter table reports drop column if exists resolved_by;
+alter table reports drop column if exists reporter_ip_hash;
+alter table reports drop column if exists planet_id;
