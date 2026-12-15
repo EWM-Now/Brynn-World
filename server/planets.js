@@ -10,7 +10,10 @@ import { THINGS, normalizeWorld } from '../src/world/catalog.js';
 
 export const FLAGSHIP = 'brynn'; // Brynn.World's planet slug
 const FLAGSHIP_DOMAINS = ['brynn.online', 'www.brynn.online'];
-export const SOURCE = process.env.PLANET_SOURCE === 'db' ? 'db' : 'file';
+// Where Brynn.World's homepage data comes from. 'db' (the default since step 3) reads the database
+// copy whenever it's known to be up to date; PLANET_SOURCE=file is the emergency switch back.
+export const SOURCE = process.env.PLANET_SOURCE === 'file' ? 'file' : 'db';
+export const SLUG_RE = /^[a-z0-9](?:-?[a-z0-9]){1,31}$/;
 
 // ---- the public homepage data, in the shape the site already uses ----------------------
 /** From settings.json (today's behaviour). */
@@ -35,6 +38,46 @@ export async function publicSiteFromDb(slug = FLAGSHIP) {
     merch: { storeUrl: shop?.config_published?.storeUrl ?? '', items: shop?.config_published?.items ?? [] },
     world: normalizeWorld(p.appearance_published),
   };
+}
+
+/**
+ * The public data for any planet, by slug. Brynn.World comes from the database copy when that copy
+ * is known to be current, and otherwise straight from settings.json, so it can never be missing.
+ * Other planets only exist in the database. Null = no such public planet.
+ */
+export async function getPublicPlanet(slug, settings) {
+  slug = String(slug || '').toLowerCase();
+  if (slug === FLAGSHIP) {
+    if (SOURCE === 'db' && dbConfigured() && copyIsCurrent()) {
+      const p = await publicSiteFromDb(FLAGSHIP).catch((e) => { console.warn('[planets] read failed, using settings file:', e.message); return null; });
+      if (p) return { slug, ...p };
+    }
+    return { slug, ...publicSiteFromSettings(settings.get()) };
+  }
+  if (!SLUG_RE.test(slug) || !dbConfigured() || !state.ready) return null;
+  const p = await publicSiteFromDb(slug);
+  return p && { slug, ...p };
+}
+
+// ---- which planet an address belongs to --------------------------------------------------------
+// brynn.online is written into the code, so Brynn's domain keeps working even if the database is
+// empty, down or wrong. Other custom domains come from the planet_domains table.
+const hostCache = new Map(); // host -> { slug, t }
+export async function planetForHost(host) {
+  host = String(host || '').toLowerCase().replace(/:\d+$/, '');
+  if (FLAGSHIP_DOMAINS.includes(host)) return FLAGSHIP;
+  const hit = hostCache.get(host);
+  if (hit && Date.now() - hit.t < 60_000) return hit.slug;
+  let slug = FLAGSHIP; // no universe homepage yet: every other address shows Brynn.World
+  if (dbConfigured() && state.ready) {
+    try {
+      const { rows: [r] } = await getPool().query(
+        `select p.slug from planet_domains d join planets p on p.id = d.planet_id where d.host = $1 and d.verified_at is not null`, [host]);
+      if (r) slug = r.slug;
+    } catch (e) { console.warn('[planets] domain lookup failed:', e.message); }
+  }
+  hostCache.set(host, { slug, t: Date.now() });
+  return slug;
 }
 
 // ---- copying Brynn's planet from settings.json into the database ---------------------------
@@ -137,12 +180,15 @@ export async function compareFlagship(settings) {
 }
 
 // ---- background keeping-in-sync, with a status for the admin page -------------------------------
-const state = { ready: false, lastCopiedAt: null, error: null };
+const state = { ready: false, lastCopiedAt: null, error: null, pending: 0 };
 let queued = null;
+/** The database copy has been made, the last copy worked, and no newer save is waiting to be copied. */
+const copyIsCurrent = () => state.ready && state.lastCopiedAt && !state.error && state.pending === 0;
 
 /** Copy now (or right after the copy that's running). Never throws; problems go to the status. */
 export function scheduleSync(settings) {
   if (!dbConfigured() || !state.ready) return;
+  state.pending++;
   queued = (queued || Promise.resolve()).then(async () => {
     try {
       const r = await syncFlagship(settings.get());
@@ -152,6 +198,8 @@ export function scheduleSync(settings) {
     } catch (e) {
       state.error = e.message;
       console.warn('[planets] copy failed:', e.message);
+    } finally {
+      state.pending--;
     }
   });
 }

@@ -1,6 +1,6 @@
 // Entry point for the public site (Brynn.World).
 import '../shared/polyfills.js';
-import { setupPanels, loadSite, loadFeeds, showPlaces } from './panels.js';
+import { setupPanels, loadSite, loadFeeds, showPlaces, planetSlug } from './panels.js';
 import { createWorld, webglAvailable } from '../world/engine.js';
 import { $ } from '../shared/dom.js';
 
@@ -9,6 +9,7 @@ start();
 
 async function start() {
   const site = await loadSite();
+  if (site?.missing || site?.unreachable) return showMissing(site.unreachable);
   let world = null;
   if (webglAvailable()) {
     try {
@@ -37,4 +38,19 @@ async function start() {
     $('#loading')?.classList.add('done');
   }
   loadFeeds(); // after the planet exists, so it hears the 'live' signal
+}
+
+/** /p/<name> where no planet (or no public planet) exists. */
+function showMissing(unreachable = false) {
+  document.title = unreachable ? 'Planet out of reach · Brynn.World' : 'No planet here (yet) · Brynn.World';
+  document.body.classList.add('no-planet');
+  $('#loading')?.classList.add('done');
+  $('.world-title').textContent = unreachable ? 'Out of reach' : 'No planet here… yet';
+  $('.hint').textContent = unreachable
+    ? 'This planet is behind a cosmic cloud right now. Try again in a minute.'
+    : `Nobody has claimed "${planetSlug}" in this part of space.`;
+  $('#heroStatus').replaceChildren(
+    Object.assign(document.createElement('a'), { href: '/', className: 'missing-link', textContent: '🪐 Visit Brynn.World' }),
+    Object.assign(document.createElement('a'), { href: '/build/', className: 'missing-link', textContent: '🌍 Build your own planet' }),
+  );
 }

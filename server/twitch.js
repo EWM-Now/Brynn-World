@@ -8,6 +8,8 @@ settings.onChange(() => { token = null; });
 
 const cfg = () => settings.get().twitch;
 export const configured = () => Boolean(cfg().channel && cfg().clientId && cfg().clientSecret);
+/** The app keys are set, so any planet's public Twitch channel can be read. */
+export const appConfigured = () => Boolean(cfg().clientId && cfg().clientSecret);
 
 async function getToken() {
   const { clientId, clientSecret } = cfg();
@@ -38,8 +40,7 @@ async function helix(pathAndQuery, { allow404 = false } = {}) {
 const thumb = (u, w, h) => (u || '').replace(/%?\{width\}/, w).replace(/%?\{height\}/, h);
 
 /** Everything the site shows: profile, live status, followers, VODs, clips and schedule. */
-export async function getChannel() {
-  const login = cfg().channel;
+export async function getChannel(login = cfg().channel) {
   const user = (await helix(`users?login=${encodeURIComponent(login)}`)).data[0];
   if (!user) throw new Error(`There's no Twitch channel called "${login}". Check the spelling of the channel name.`);
   const id = user.id;

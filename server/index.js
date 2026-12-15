@@ -55,29 +55,55 @@ const friendly = (e) => {
 app.get('/healthz', (req, res) => res.send('ok'));
 
 // ---- public API -----------------------------------------------------------
-app.get('/api/public/site', async (req, res) => {
-  let data = null;
-  if (planets.SOURCE === 'db' && db.configured()) { // PLANET_SOURCE=db: read the database copy, the file is the fallback
-    data = await planets.publicSiteFromDb().catch((e) => { console.warn('[planets] read failed, using settings file:', e.message); return null; });
-  }
+// A planet's public data: name, text, links, merch and its design.
+async function sendPlanet(res, slug) {
+  const p = await planets.getPublicPlanet(slug, settings);
+  if (!p) return res.status(404).json({ error: 'There\'s no planet here (yet).' });
   res.set('Cache-Control', 'public, max-age=30');
-  res.json(data || planets.publicSiteFromSettings(settings.get()));
-});
+  res.json(p);
+}
+const planetDown = (res) => (e) => {
+  console.warn('[planets]', e.message);
+  res.status(503).json({ error: 'Couldn\'t reach this planet right now. Try again in a minute.' });
+};
+app.get('/api/planets/:slug', (req, res) => sendPlanet(res, req.params.slug).catch(planetDown(res)));
+// The original address: whichever planet this domain belongs to (brynn.online → Brynn.World).
+app.get('/api/public/site', async (req, res) => sendPlanet(res, await planets.planetForHost(req.hostname)).catch(planetDown(res)));
 
-function publicFeed(name, isConfigured, fetcher, fallback) {
+// Twitch and Discord for a planet. Brynn.World uses its full settings (bot token, server ID);
+// other planets use their public channel name / invite link with the site's Twitch app keys.
+async function feedConfig(slug) {
+  if (slug === planets.FLAGSHIP) {
+    const s = settings.get();
+    return { twitch: twitch.configured() && s.twitch.channel, discord: discord.configured() && s.discord };
+  }
+  const p = await planets.getPublicPlanet(slug, settings);
+  if (!p) return null;
+  return { twitch: twitch.appConfigured() && p.twitchChannel, discord: p.discordInvite && { inviteUrl: p.discordInvite } };
+}
+function feed(name, run) {
   return async (req, res) => {
-    if (!isConfigured()) return res.json({ configured: false });
+    const slug = req.params.slug ? String(req.params.slug).toLowerCase() : await planets.planetForHost(req.hostname);
+    const cfg = await feedConfig(slug).catch(() => null);
+    if (!cfg) return res.status(404).json({ error: 'There\'s no planet here (yet).' });
+    const target = cfg[name.toLowerCase()];
+    if (!target) return res.json({ configured: false });
     try {
       res.set('Cache-Control', 'public, max-age=30');
-      res.json(await cached(name, fetcher));
+      res.json(await cached(`${name}:${slug}`, () => run(target)));
     } catch (e) {
-      console.warn(`[${name}]`, e.message);
-      res.status(502).json({ configured: true, error: `${name} is unavailable right now`, ...fallback() });
+      console.warn(`[${name}:${slug}]`, e.message);
+      res.status(502).json({ configured: true, error: `${name} is unavailable right now`,
+        ...(name === 'Twitch' ? { channel: target } : { invite: target.inviteUrl }) });
     }
   };
 }
-app.get('/api/public/twitch', publicFeed('Twitch', twitch.configured, twitch.getChannel, () => ({ channel: settings.get().twitch.channel })));
-app.get('/api/public/discord', publicFeed('Discord', discord.configured, discord.getServer, () => ({ invite: settings.get().discord.inviteUrl })));
+const twitchFeed = feed('Twitch', (channel) => twitch.getChannel(channel));
+const discordFeed = feed('Discord', (cfg) => discord.getServer(cfg));
+app.get('/api/public/twitch', twitchFeed);
+app.get('/api/public/discord', discordFeed);
+app.get('/api/planets/:slug/twitch', twitchFeed);
+app.get('/api/planets/:slug/discord', discordFeed);
 
 // ---- admin API ------------------------------------------------------------
 app.post('/api/admin/login', login);
@@ -150,6 +176,12 @@ app.post('/api/admin/test/:which', requireAdmin, async (req, res) => {
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 // ---- static site ----------------------------------------------------------
+// /p/<planet> is the same page as the homepage; the page reads the planet name from the address.
+app.get(['/p/:slug', '/p/:slug/'], (req, res, next) => {
+  if (!planets.SLUG_RE.test(req.params.slug.toLowerCase())) return next();
+  res.set('Cache-Control', 'public, max-age=0');
+  res.sendFile(path.join(ROOT, 'public/index.html'));
+});
 app.use(express.static(path.join(ROOT, 'public'), { extensions: ['html'] }));
 
 // errors (e.g. a malformed JSON body) come back as JSON, never a stack trace

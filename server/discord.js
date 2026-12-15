@@ -20,8 +20,7 @@ async function call(url, withBot = false) {
   return res.json();
 }
 
-export async function getServer() {
-  const { guildId, botToken, inviteUrl } = cfg();
+export async function getServer({ guildId, botToken, inviteUrl } = cfg()) {
   const out = { configured: true, name: '', icon: '', members: null, online: null, invite: inviteUrl, onlineSample: [], events: [] };
 
   if (guildId && botToken) {

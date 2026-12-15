@@ -88,3 +88,13 @@ body {
   .place-label { text-shadow: 0 0 2px rgba(0,0,0,.95), 0 1px 4px rgba(0,0,0,.8); }
   .world-title { filter: none; }
 }
+
+/* /p/<name> with no planet: just the message and two ways onward. */
+body.no-planet .places, body.no-planet .stardust { display: none; }
+body.no-planet .hud-top { top: 30vh; pointer-events: auto; }
+body.no-planet .status { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+.missing-link {
+  color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 999px; font: 600 1rem var(--font-display);
+  background: rgba(20, 24, 60, .8); border: 1px solid rgba(255, 111, 184, .5);
+}
+.missing-link:hover { border-color: #fff; }

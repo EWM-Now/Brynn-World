@@ -10,6 +10,9 @@ const SOCIALS = { youtube: '▶️ YouTube', tiktok: '🎵 TikTok', instagram: '
 const dateTime = (iso, opts) => new Date(iso).toLocaleString(undefined, opts);
 
 const dialog = $('#placeDialog');
+// Which planet this page shows: /p/<name> in the address, or (on the homepage) the one this domain belongs to.
+export const planetSlug = location.pathname.match(/^\/p\/([a-z0-9-]+)\/?$/i)?.[1]?.toLowerCase() || null;
+const api = (what) => (planetSlug ? `/api/planets/${planetSlug}${what ? `/${what}` : ''}` : `/api/public/${what || 'site'}`);
 let channel = '';
 
 // ---- opening & closing panels ------------------------------------------------
@@ -62,8 +65,14 @@ const extLink = (href, text) => el('a', { href, target: '_blank', rel: 'noopener
 
 /** Fill in the site text, links and merch. Returns the site settings (or null). */
 export async function loadSite() {
-  const s = await getJSON('/api/public/site');
-  if (!s) return null;
+  let s = null;
+  try {
+    const res = await fetch(api(''));
+    if (res.status === 404) return { missing: true };
+    if (res.status === 503) return { unreachable: true };
+    s = await res.json();
+  } catch { return null; }
+  if (!s || s.error) return null;
   $$('[data-bind]').forEach((n) => { if (s[n.dataset.bind]) n.textContent = s[n.dataset.bind]; });
   document.title = `${s.displayName}.World`;
   channel = s.twitchChannel || '';
@@ -97,7 +106,7 @@ export function showPlaces(has) {
 }
 
 async function loadTwitch() {
-  const t = await getJSON('/api/public/twitch');
+  const t = await getJSON(api('twitch'));
   if (!t?.configured || t.error) return;
   const status = $('#heroStatus');
 
@@ -127,7 +136,7 @@ async function loadTwitch() {
 }
 
 async function loadDiscord() {
-  const d = await getJSON('/api/public/discord');
+  const d = await getJSON(api('discord'));
   if (!d?.configured) return;
   if (safeUrl(d.invite)) Object.assign($('#dJoin'), { href: d.invite, hidden: false });
   if (d.error) return;
