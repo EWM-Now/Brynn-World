@@ -12,9 +12,10 @@ import * as settings from './settings.js';
 import * as twitch from './twitch.js';
 import * as discord from './discord.js';
 import { cached, clearCache } from './cache.js';
-import { requireAdmin, login, logout } from './auth.js';
+import { login, logout } from './auth.js';
 import * as accounts from './accounts.js';
 import * as oauth from './oauth.js';
+import * as roles from './roles.js';
 import { startAnnouncer } from './announcer.js';
 
 settings.onChange(clearCache);
@@ -109,15 +110,35 @@ app.get('/api/planets/:slug/discord', discordFeed);
 
 // ---- citizen accounts (sign-in with Twitch, Discord or email) ---------------------
 app.use('/api', accounts.router);
+app.use('/api/studio', roles.router);
 app.use(oauth.router);
 
 // ---- admin API ------------------------------------------------------------
+// Brynn.World's admin page also opens at /studio/brynn for her signed-in account (owner) and any
+// editors she adds. Editors can change the look, text, links and merch; only the owner (or the admin
+// password) can change keys, sign-in settings and backups.
+const owner = roles.requireFlagship('owner');
+const editor = roles.requireFlagship('editor');
+app.use('/api/admin', roles.sameOrigin);
 app.post('/api/admin/login', login);
 app.post('/api/admin/logout', logout);
-app.get('/api/admin/settings', requireAdmin, (req, res) => res.json(settings.masked()));
-app.put('/api/admin/settings', requireAdmin, (req, res) => {
-  const error = settings.update(req.body);
+app.get('/api/admin/whoami', editor, (req, res) => {
+  const a = req.access;
+  res.set('Cache-Control', 'no-store');
+  res.json({ role: a.role, via: a.via, user: a.user ? { username: a.user.username, displayName: a.user.display_name || a.user.username, avatar: a.user.avatar } : null });
+});
+app.get('/api/admin/settings', editor, (req, res) => res.json(settings.masked()));
+app.put('/api/admin/settings', editor, (req, res) => {
+  const b = req.body || {};
+  const body = req.access.role === 'owner' ? b : { site: b.site, merch: b.merch, world: b.world }; // editors: no keys or sign-in settings
+  const error = settings.update(body);
   if (error) return res.status(400).json({ error });
+  if (req.access.user && db.configured()) {
+    db.getPool().query(
+      `insert into audit_log (actor_user_id, planet_id, action, meta)
+       select $1, id, 'planet.settings_saved', $2 from planets where lower(slug) = $3`,
+      [req.access.user.id, { sections: Object.keys(body).filter((k) => body[k] !== undefined) }, planets.FLAGSHIP]).catch(() => {});
+  }
   res.json(settings.masked());
 });
 
@@ -131,7 +152,7 @@ function storageStatus() {
   return { persistent, dataDir: DATA_DIR, volumePath: VOLUME_PATH, savedAt };
 }
 
-app.get('/api/admin/system', requireAdmin, async (req, res) => {
+app.get('/api/admin/system', owner, async (req, res) => {
   const database = await db.status();
   let copy = null;
   if (database.ok) {
@@ -141,20 +162,20 @@ app.get('/api/admin/system', requireAdmin, async (req, res) => {
   }
   res.json({ environment: ENVIRONMENT, storage: storageStatus(), database, copy });
 });
-app.get('/api/admin/backup', requireAdmin, (req, res) => {
+app.get('/api/admin/backup', owner, (req, res) => {
   const day = new Date().toISOString().slice(0, 10);
   res.set('Content-Disposition', `attachment; filename="brynn-world-backup-${day}.json"`);
   res.set('Cache-Control', 'no-store');
   res.json(settings.backup());
 });
-app.post('/api/admin/restore', requireAdmin, (req, res) => {
+app.post('/api/admin/restore', owner, (req, res) => {
   const error = settings.restore(req.body);
   if (error) return res.status(400).json({ error });
   res.json(settings.masked());
 });
 
 // Accounts tab: how many citizens, and the sign-in return addresses to paste into Twitch/Discord.
-app.get('/api/admin/accounts', requireAdmin, async (req, res) => {
+app.get('/api/admin/accounts', owner, async (req, res) => {
   res.json({
     stats: await accounts.stats(),
     providers: accounts.providersReady(),
@@ -180,7 +201,7 @@ const tests = {
     return 'Test message posted. Check the Discord channel!';
   },
 };
-app.post('/api/admin/test/:which', requireAdmin, async (req, res) => {
+app.post('/api/admin/test/:which', owner, async (req, res) => {
   const test = tests[req.params.which];
   if (!test) return res.status(404).json({ error: 'Unknown test' });
   clearCache();
@@ -213,6 +234,9 @@ app.get(['/', '/index.html'], page('index.html'));
 app.get(['/build', '/build/', '/build/index.html'], page('build/index.html'));
 app.get(['/admin', '/admin/', '/admin/index.html'], page('admin/index.html'));
 app.get(['/account', '/account/', '/account/index.html'], page('account/index.html'));
+// Planet Studio. Brynn.World's studio is its admin page; other planets' studios come with the planet creator.
+app.get(['/studio', '/studio/'], (req, res) => res.redirect(302, '/account#planets'));
+app.get(['/studio/:slug', '/studio/:slug/'], (req, res, next) => (req.params.slug.toLowerCase() === planets.FLAGSHIP ? page('admin/index.html')(req, res, next) : res.redirect(302, '/account#planets')));
 // /p/<planet> is the same page as the homepage; the page reads the planet name from the address.
 app.get(['/p/:slug', '/p/:slug/'], (req, res, next) => (planets.SLUG_RE.test(req.params.slug.toLowerCase()) ? page('index.html')(req, res, next) : next()));
 app.use(express.static(path.join(ROOT, 'public'), {

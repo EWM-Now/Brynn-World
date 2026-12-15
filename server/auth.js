@@ -25,6 +25,9 @@ function validSession(tok) {
 
 const readCookie = (req) => (req.headers.cookie || '').split(';').map((c) => c.trim().split('=')).find(([k]) => k === COOKIE)?.[1];
 
+/** Is this browser signed in with the admin password? */
+export const adminSession = (req) => validSession(readCookie(req));
+
 export function requireAdmin(req, res, next) {
   if (validSession(readCookie(req))) return next();
   res.status(401).json({ error: 'Please sign in again.' });

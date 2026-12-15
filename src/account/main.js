@@ -147,6 +147,18 @@ function showMe(user, providers) {
   $('#passwordSummary').textContent = user.hasPassword ? 'Change email or password' : 'Add an email and password';
 }
 
+// Planets you own or help run, each with a way into its studio.
+async function showPlanets() {
+  let list = [];
+  try { list = (await api('GET', '/api/studio')).planets; } catch { /* none, or no database */ }
+  $('#planetsBox').hidden = list.length === 0;
+  $('#planetList').replaceChildren(...list.map((p) => el('li', { class: 'way planet-row' },
+    el('span', { class: 'way-name', text: p.role === 'owner' ? '👑' : '✏️' }),
+    el('a', { class: 'planet-name', href: p.slug === 'brynn' ? '/' : `/p/${p.slug}`, text: `${p.name}.World` }),
+    el('a', { class: 'btn btn-twitch small', href: `/studio/${p.slug}`, text: 'Open studio' }))));
+  if (list.length && location.hash === '#planets') $('#planets').scrollIntoView();
+}
+
 async function disconnect(provider) {
   if (!confirm(`Disconnect ${PROVIDER_NAMES[provider]}? You won't be able to sign in with it until you connect it again.`)) return;
   problem('');
@@ -199,7 +211,7 @@ async function start() {
     $('#loadingText').textContent = 'Couldn\'t load your account. Check your connection and refresh.';
     return;
   }
-  if (me.signedIn) return showMe(me.user, me.providers);
+  if (me.signedIn) { showMe(me.user, me.providers); return showPlanets(); }
   if (me.pending) return showFinish(me.pending);
   if (params.get('mode') === 'signup' && me.signupsOpen) { $('#emailBox').open = true; setEmailMode('signup'); }
   showSignin(me);

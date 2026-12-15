@@ -1,10 +1,13 @@
 // The admin page: sign in, tabs, the overview, saving, connection tests and merch products.
 import { $, $$, el } from '../shared/dom.js';
 import { STYLES, TERRAIN, THINGS, DEFAULT_WORLD } from '../world/catalog.js';
+import { avatarEmoji } from '../shared/avatars.js';
 
 const form = $('#settingsForm');
 let dirty = false;
 let current = null; // last settings from the server (secrets masked)
+let access = null;  // who's signed in here: { role: 'owner' | 'editor', via: 'password' | 'account', user }
+const isOwner = () => access?.role === 'owner';
 
 // ---- helpers -------------------------------------------------------------------
 function show(node, text, kind = '') { node.textContent = text; node.className = `result ${kind}`; }
@@ -12,7 +15,7 @@ function show(node, text, kind = '') { node.textContent = text; node.className =
 async function api(method, url, body) {
   const res = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body && JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && url !== '/api/admin/login') { showLogin(); throw new Error('Please sign in again.'); }
+  if (res.status === 401 && url !== '/api/admin/login' && url !== '/api/admin/whoami') { showLogin(); throw new Error('Please sign in again.'); }
   if (!res.ok) throw new Error(data.error || `Something went wrong (${res.status})`);
   return data;
 }
@@ -31,7 +34,7 @@ function setDirty(v) {
 
 // ---- tabs (remembered in the address, e.g. /admin/#twitch) -----------------------
 function openTab(name) {
-  if (!$(`.page[data-page="${name}"]`)) name = 'overview';
+  if (!$(`.page[data-page="${name}"]`) || (!isOwner() && $(`[data-tab="${name}"][data-owner-only]`))) name = 'overview';
   $$('.page').forEach((p) => p.classList.toggle('active', p.dataset.page === name));
   $$('.tabs-nav a').forEach((a) => a.classList.toggle('active', a.dataset.tab === name));
   window.scrollTo({ top: 0 });
@@ -72,7 +75,7 @@ function statusOf(s) {
 
 function renderStatus(s) {
   const items = statusOf(s);
-  $('#statusGrid').replaceChildren(...items.map((it) => el('button', { type: 'button', class: 'status-card', onclick: () => { location.hash = it.tab; } },
+  $('#statusGrid').replaceChildren(...items.filter((it) => isOwner() || !$(`[data-tab="${it.tab}"][data-owner-only]`)).map((it) => el('button', { type: 'button', class: 'status-card', onclick: () => { location.hash = it.tab; } },
     el('span', { class: 'title', text: it.title }),
     el('span', { class: `state ${it.on ? 'on' : 'off'}`, text: `${it.on ? '✓' : '○'} ${it.state}` }),
     el('span', { class: 'detail', text: it.detail }))));
@@ -156,7 +159,7 @@ async function save() {
   try {
     fill(await api('PUT', '/api/admin/settings', collect()));
     show($('#saveMsg'), 'Saved ✓ It\'s live on the site now.', 'ok');
-    renderAccounts();
+    if (isOwner()) renderAccounts();
     return true;
   } catch (err) {
     show($('#saveMsg'), err.message, 'err');
@@ -185,10 +188,22 @@ $$('[data-test]').forEach((btn) => btn.addEventListener('click', async () => {
 }));
 
 // ---- sign in / out ---------------------------------------------------------------
-function showLogin() {
+async function showLogin() {
   $('#loginPanel').hidden = false;
   form.hidden = true;
   $('#logout').hidden = true;
+  $('#who').hidden = true;
+  $('#accountSignin').href = `/account?next=${encodeURIComponent(location.pathname)}`;
+  // Signed in with an account that isn't on this planet's team: say so, instead of a bare password box.
+  try {
+    const me = await (await fetch('/api/me')).json();
+    const note = $('#notOnTeam');
+    if (me.signedIn) {
+      note.textContent = `You're signed in as @${me.user.username}, but that account isn't on this planet's team. Ask the owner to add you on the Team tab.`;
+      note.hidden = false;
+      $('#accountSignin').hidden = true;
+    } else if (!me.available) $('#accountSignin').hidden = true;
+  } catch { $('#accountSignin').hidden = true; }
 }
 
 $('#resetPlanet').addEventListener('click', async () => {
@@ -267,14 +282,64 @@ $$('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
 }));
 
 async function showApp() {
+  access = await api('GET', '/api/admin/whoami');
+  applyRole();
   fill(await api('GET', '/api/admin/settings'));
   $('#loginPanel').hidden = true;
   form.hidden = false;
   $('#logout').hidden = false;
   openTab(location.hash.slice(1));
-  renderSystem();
-  renderAccounts();
+  if (isOwner()) { renderSystem(); renderAccounts(); renderTeam(); }
 }
+
+// Editors don't see the owner-only tabs (keys, sign-in settings, team, backups); the server enforces it too.
+function applyRole() {
+  $$('[data-owner-only]').forEach((a) => { a.hidden = !isOwner(); });
+  const who = $('#who');
+  if (access.user) {
+    who.textContent = `${avatarEmoji(access.user.avatar)} @${access.user.username} · ${access.role}`;
+    who.hidden = false;
+  } else who.hidden = true;
+}
+
+// ---- team (owner only) -------------------------------------------------------------------
+async function renderTeam() {
+  try {
+    const data = await api('GET', '/api/studio/brynn');
+    $('#teamNoDb').hidden = true;
+    $('.team-add').hidden = false;
+    drawTeam(data.team);
+  } catch {
+    $('#teamList').replaceChildren();
+    $('#teamNoDb').hidden = false;
+    $('.team-add').hidden = true;
+  }
+}
+function drawTeam(team) {
+  $('#teamList').replaceChildren(...team.map((m) => el('li', { class: 'team-member' },
+    el('span', { class: 'team-pic', text: avatarEmoji(m.avatar) }),
+    el('span', { class: 'team-name' }, el('b', { text: m.displayName }), el('span', { text: `@${m.username}` })),
+    el('span', { class: `role-chip ${m.role}`, text: m.role === 'owner' ? '👑 Owner' : '✏️ Editor' }),
+    m.role === 'owner' ? el('span') : el('button', { type: 'button', class: 'btn btn-ghost small', text: 'Remove', onclick: () => removeMember(m.username) }))));
+}
+async function removeMember(username) {
+  if (!confirm(`Remove @${username} from the team? They won't be able to change the site any more.`)) return;
+  try {
+    drawTeam((await api('DELETE', `/api/studio/brynn/members/${encodeURIComponent(username)}`)).team);
+    show($('#teamMsg'), `Removed @${username}.`, 'ok');
+  } catch (err) { show($('#teamMsg'), `❌ ${err.message}`, 'err'); }
+}
+$('#teamAdd').addEventListener('click', async () => {
+  const input = $('#teamUsername');
+  const username = input.value.trim().replace(/^@/, '');
+  if (!username) return;
+  try {
+    drawTeam((await api('POST', '/api/studio/brynn/members', { username, role: 'editor' })).team);
+    input.value = '';
+    show($('#teamMsg'), `✅ @${username} is now an editor.`, 'ok');
+  } catch (err) { show($('#teamMsg'), `❌ ${err.message}`, 'err'); }
+});
+$('#teamUsername').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#teamAdd').click(); } });
 
 $('#loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -288,6 +353,8 @@ $('#loginForm').addEventListener('submit', async (e) => {
 $('#logout').addEventListener('click', async () => {
   if (dirty && !confirm('You have unsaved changes. Sign out anyway?')) return;
   await api('POST', '/api/admin/logout');
+  if (access?.via === 'account') await fetch('/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
+  access = null;
   setDirty(false);
   showLogin();
 });

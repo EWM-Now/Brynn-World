@@ -15,6 +15,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="/">🪐 <span data-bind="displayName">Brynn</span>.World <small>admin</small></a>
+    <span class="who" id="who" hidden></span>
     <a class="top-link" href="/" target="_blank" rel="noopener">View site ↗</a>
     <button class="top-link" id="logout" type="button" hidden>Sign out</button>
   </header>
@@ -24,8 +25,11 @@
     <form class="card" id="loginForm">
       <h1>Welcome back 👋</h1>
       <p class="sub">Sign in to manage the site.</p>
-      <label>Admin password <input type="password" name="password" autocomplete="current-password" required autofocus /></label>
-      <button class="btn btn-twitch" type="submit">Sign in</button>
+      <a class="btn btn-twitch account-signin" id="accountSignin" href="/account?next=/studio/brynn">👤 Sign in with your account</a>
+      <p class="result" id="notOnTeam" role="status" hidden></p>
+      <p class="or"><span>or use the admin password</span></p>
+      <label>Admin password <input type="password" name="password" autocomplete="current-password" required /></label>
+      <button class="btn btn-ghost" type="submit">Sign in with password</button>
       <p class="result" id="loginMsg" role="alert"></p>
     </form>
   </main>
@@ -35,12 +39,13 @@
     <nav class="tabs-nav" aria-label="Settings sections">
       <a href="#overview" data-tab="overview">🏠 <span>Overview</span></a>
       <a href="#site" data-tab="site">🌙 <span>Site</span></a>
-      <a href="#twitch" data-tab="twitch">🟣 <span>Twitch</span> <i class="dot" data-dot="twitch"></i></a>
-      <a href="#discord" data-tab="discord">💬 <span>Discord</span> <i class="dot" data-dot="discord"></i></a>
-      <a href="#accounts" data-tab="accounts">👤 <span>Accounts</span> <i class="dot" data-dot="accounts"></i></a>
+      <a href="#twitch" data-tab="twitch" data-owner-only>🟣 <span>Twitch</span> <i class="dot" data-dot="twitch"></i></a>
+      <a href="#discord" data-tab="discord" data-owner-only>💬 <span>Discord</span> <i class="dot" data-dot="discord"></i></a>
+      <a href="#accounts" data-tab="accounts" data-owner-only>👤 <span>Accounts</span> <i class="dot" data-dot="accounts"></i></a>
+      <a href="#team" data-tab="team" data-owner-only>👥 <span>Team</span></a>
       <a href="#merch" data-tab="merch">🛍️ <span>Merch</span></a>
       <a href="#planet" data-tab="planet">🪐 <span>Planet</span></a>
-      <a href="#backup" data-tab="backup">🛟 <span>Backup</span> <i class="dot" data-dot="backup"></i></a>
+      <a href="#backup" data-tab="backup" data-owner-only>🛟 <span>Backup</span> <i class="dot" data-dot="backup"></i></a>
     </nav>
 
     <div class="pages">
@@ -232,6 +237,22 @@
           <label>Client Secret <input name="discord.clientSecret" type="password" autocomplete="new-password" spellcheck="false" /></label>
         </div>
         <p class="sub"><a href="/account" target="_blank" rel="noopener">Open the sign-in page ↗</a> to try it.</p>
+      </section>
+
+      <!-- TEAM -->
+      <section class="page" data-page="team">
+        <h1>👥 Team</h1>
+        <p class="sub">People who can help run <span data-bind="displayName">Brynn</span>.World. <b>Editors</b> can change the site text, links, merch and planet.
+          Only the <b>owner</b> can change keys, sign-in settings and backups, or change the team.</p>
+        <ul class="team-list" id="teamList"><li class="result">Loading…</li></ul>
+        <h2>Add an editor</h2>
+        <p class="sub">They need a Brynn.World account first (they make one at <a href="/account" target="_blank" rel="noopener">/account</a>). Then type their username here.</p>
+        <div class="team-add">
+          <input id="teamUsername" placeholder="their username" autocomplete="off" spellcheck="false" maxlength="25" aria-label="Username" />
+          <button type="button" class="btn btn-twitch" id="teamAdd">Add editor</button>
+        </div>
+        <p class="result" id="teamMsg" role="status"></p>
+        <p class="sub team-note" id="teamNoDb" hidden>The team needs the database (see the Backup tab).</p>
       </section>
 
       <section class="page" data-page="backup">
