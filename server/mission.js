@@ -13,6 +13,11 @@
 //     POST users/:username/restore
 //     GET/POST/DELETE reserved[/:name]   names nobody can take
 //     GET  audit?planet=&action=&before= the activity log
+//     POST planets/:slug/feature         { featured: true | false }  (shown in "Featured")
+//     POST planets/:slug/galaxy          { galaxy: 'short-name' | '' }  (staff may use official galaxies)
+//     GET  galaxies                      every galaxy, with planet counts
+//     POST galaxies                      add one { slug, name, emoji, description, theme, official, sort }
+//     POST galaxies/:slug                change one (same fields, not the short name)
 //
 // Staff = a signed-in citizen with users.is_platform_admin (Brynn's account), or the admin password
 // (the site operator). Brynn.World itself and staff accounts can't be taken down from here.
@@ -27,6 +32,7 @@ import { adminSession } from './auth.js';
 import { FLAGSHIP, SLUG_RE } from './planets.js';
 import { loadReserved } from './reserved.js';
 import { clip, line } from './validate.js';
+import { listGalaxies, cleanGalaxy, GALAXY_SLUG_RE } from './galaxies.js';
 
 export const REPORT_REASONS = {
   spam: 'Spam or scam',
@@ -148,8 +154,9 @@ router.get('/planets', wrap(async (req, res) => {
   const q = line(req.query.q, 40).toLowerCase();
   const { rows } = await db.getPool().query(
     `select p.slug, p.name, p.kind, p.visibility, p.status, p.created_at, p.published_at, p.suspended_at, p.suspended_reason,
+            p.featured_at, g.slug as galaxy,
             o.username as owner, (select count(*) from reports r where r.planet_id = p.id and r.status = 'open')::int as open_reports
-       from planets p left join profiles o on o.user_id = p.owner_user_id
+       from planets p left join profiles o on o.user_id = p.owner_user_id left join galaxies g on g.id = p.galaxy_id
       where $1 = '' or lower(p.slug) like '%' || $1 || '%' or lower(p.name) like '%' || $1 || '%' or lower(o.username) like '%' || $1 || '%'
       order by p.status = 'suspended' desc, open_reports desc, p.created_at desc limit 100`, [q]);
   res.json({ planets: rows });
@@ -189,6 +196,64 @@ router.post('/planets/:slug/restore', wrap(async (req, res) => {
   await pool.query(`update planets set status = $2, suspended_at = null, suspended_reason = '', updated_at = now() where id = $1`, [p.id, status]);
   await audit(pool, req, 'mission.planet_restore', { planetId: p.id, target: p.slug });
   res.json({ ok: true, status });
+}));
+
+router.post('/planets/:slug/feature', wrap(async (req, res) => {
+  const p = await planetBySlug(req.params.slug);
+  if (!p) return res.status(404).json({ error: 'No such planet.' });
+  const featured = req.body?.featured === true;
+  const pool = db.getPool();
+  const { rows: [r] } = await pool.query(
+    `update planets set featured_at = case when $2 then coalesce(featured_at, now()) else null end where id = $1 returning featured_at`,
+    [p.id, featured]);
+  await audit(pool, req, featured ? 'mission.planet_feature' : 'mission.planet_unfeature', { planetId: p.id, target: p.slug });
+  res.json({ ok: true, featuredAt: r.featured_at });
+}));
+
+router.post('/planets/:slug/galaxy', wrap(async (req, res) => {
+  const p = await planetBySlug(req.params.slug);
+  if (!p) return res.status(404).json({ error: 'No such planet.' });
+  const slug = String(req.body?.galaxy ?? '').toLowerCase();
+  const pool = db.getPool();
+  let galaxyId = null;
+  if (slug) {
+    const { rows: [g] } = await pool.query('select id from galaxies where slug = $1', [GALAXY_SLUG_RE.test(slug) ? slug : '']);
+    if (!g) return res.status(400).json({ error: 'No such galaxy.' });
+    galaxyId = g.id;
+  }
+  await pool.query('update planets set galaxy_id = $2 where id = $1', [p.id, galaxyId]);
+  await audit(pool, req, 'mission.planet_galaxy', { planetId: p.id, target: p.slug, meta: { galaxy: slug } });
+  res.json({ ok: true, galaxy: slug });
+}));
+
+// Galaxies. Never deleted from here (planets point at them); rename or move them instead.
+router.get('/galaxies', wrap(async (req, res) => {
+  res.json({ galaxies: await listGalaxies(db.getPool()) });
+}));
+
+router.post('/galaxies', wrap(async (req, res) => {
+  let g;
+  try { g = cleanGalaxy(req.body); } catch (e) { return res.status(400).json({ error: e.message }); }
+  const pool = db.getPool();
+  const { rowCount } = await pool.query(
+    `insert into galaxies (slug, name, emoji, description, theme, is_official, sort) values ($1, $2, $3, $4, $5, $6, $7)
+     on conflict (slug) do nothing`, [g.slug, g.name, g.emoji, g.description, g.theme, g.official, g.sort]);
+  if (!rowCount) return res.status(400).json({ error: 'There\'s already a galaxy with that short name.' });
+  await audit(pool, req, 'mission.galaxy_add', { target: g.slug, meta: { name: g.name, official: g.official } });
+  res.json({ ok: true });
+}));
+
+router.post('/galaxies/:slug', wrap(async (req, res) => {
+  const slug = String(req.params.slug).toLowerCase();
+  let g;
+  try { g = cleanGalaxy(req.body, { slugFixed: true }); } catch (e) { return res.status(400).json({ error: e.message }); }
+  const pool = db.getPool();
+  const { rowCount } = await pool.query(
+    `update galaxies set name = $2, emoji = $3, description = $4, theme = $5, is_official = $6, sort = $7 where slug = $1`,
+    [GALAXY_SLUG_RE.test(slug) ? slug : '', g.name, g.emoji, g.description, g.theme, g.official, g.sort]);
+  if (!rowCount) return res.status(404).json({ error: 'No such galaxy.' });
+  await audit(pool, req, 'mission.galaxy_edit', { target: slug, meta: { name: g.name, official: g.official } });
+  res.json({ ok: true });
 }));
 
 // Citizens. Emails are never shown here: staff see usernames only.

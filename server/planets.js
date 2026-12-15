@@ -37,8 +37,10 @@ export async function publicSiteFromDb(slug = FLAGSHIP) {
  */
 export async function planetState(planetId, q = getPool()) {
   const { rows: [p] } = await q.query(
-    `select p.id, p.name, p.appearance_published, s.tagline, s.about, s.socials
-       from planets p left join planet_settings s on s.planet_id = p.id where p.id = $1`, [planetId]);
+    `select p.id, p.name, p.appearance_published, p.interests, s.tagline, s.about, s.socials,
+            g.slug as galaxy_slug, g.name as galaxy_name, g.emoji as galaxy_emoji
+       from planets p left join planet_settings s on s.planet_id = p.id left join galaxies g on g.id = p.galaxy_id
+      where p.id = $1`, [planetId]);
   if (!p) return null;
   const { rows: ints } = await q.query('select provider, public_config from integrations where planet_id = $1', [p.id]);
   const { rows: [shop] } = await q.query(
@@ -54,6 +56,8 @@ export async function planetState(planetId, q = getPool()) {
     merch: { storeUrl: shop?.config_published?.storeUrl ?? '', items: shop?.config_published?.items ?? [] },
     world: normalizeWorld(p.appearance_published),
     buildings: normalizeBuildings(blds.map((b) => ({ id: b.slot || b.id, type: b.type_id, name: b.name, lat: b.lat, lon: b.lon, rotation: b.rotation }))),
+    galaxy: p.galaxy_slug ? { slug: p.galaxy_slug, name: p.galaxy_name, emoji: p.galaxy_emoji } : null,
+    interests: p.interests ?? [],
   };
 }
 

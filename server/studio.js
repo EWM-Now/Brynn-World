@@ -17,6 +17,8 @@ import { wrap } from './accounts.js';
 import { onPlanet, sameOrigin } from './roles.js';
 import { FLAGSHIP, planetState } from './planets.js';
 import { hasBlocked, clip, line, twitchChannel, discordInvite, httpsOrEmpty } from './validate.js';
+import { cleanInterests, INTERESTS, MAX_INTERESTS } from '../src/shared/interests.js';
+import { listGalaxies, galaxyForTeam, GALAXY_SLUG_RE } from './galaxies.js';
 import { TYPES, THINGS, PLOTS, plotAt, floats, needsBigPlot, normalizeWorld } from '../src/world/catalog.js';
 
 export const MAX_STUDIO_BUILDINGS = 24;
@@ -28,7 +30,9 @@ class Problem extends Error {
 
 /**
  * Check a whole draft from the browser. Returns the clean draft, or throws a Problem saying what to fix.
- * Shape: { name, world, buildings, tagline, about, socials, twitch, discord, merch }
+ * Shape: { name, world, buildings, tagline, about, socials, twitch, discord, merch, interests, galaxy }
+ * (galaxy is a galaxy's short name or ''; drafts saved before galaxies existed have neither, and
+ * keep the live planet's.)
  */
 export function cleanDraft(input) {
   const d = input && typeof input === 'object' ? input : {};
@@ -95,7 +99,25 @@ export function cleanDraft(input) {
   const has = new Set(buildings.map((b) => b.type));
   const world = normalizeWorld({ ...d.world, name, things: Object.fromEntries(THINGS.map((t) => [t.id, has.has(t.id)])) });
 
-  return { name, world, buildings, tagline, about, socials, twitch, discord, merch };
+  const out = { name, world, buildings, tagline, about, socials, twitch, discord, merch };
+  if (d.interests !== undefined) out.interests = cleanInterests(d.interests);
+  if (d.galaxy !== undefined) {
+    out.galaxy = String(d.galaxy ?? '').toLowerCase();
+    if (out.galaxy && !GALAXY_SLUG_RE.test(out.galaxy)) throw new Problem('Pick a galaxy from the list.', 'galaxy');
+  }
+  return out;
+}
+
+/** Fill in interests / galaxy from the live planet where a draft doesn't have them. */
+async function withDiscovery(draft, planetId, q) {
+  if (draft.interests !== undefined && draft.galaxy !== undefined) return draft;
+  const s = await planetState(planetId, q);
+  return { ...draft, interests: draft.interests ?? s.interests, galaxy: draft.galaxy ?? (s.galaxy?.slug || '') };
+}
+
+/** May this planet's team choose that galaxy? Throws a Problem if not; returns the galaxy id or null. */
+async function checkGalaxy(q, planetId, slug) {
+  try { return await galaxyForTeam(q, planetId, slug); } catch (e) { throw new Problem(e.message, 'galaxy'); }
 }
 
 /** The live (published) planet, in the draft's shape. */
@@ -105,6 +127,7 @@ async function publishedDraft(planetId, q) {
     name: s.displayName, world: s.world, buildings: s.buildings, tagline: s.tagline, about: s.about,
     socials: Object.fromEntries(SOCIALS.map((k) => [k, s.socials?.[k] || ''])),
     twitch: s.twitchChannel, discord: s.discordInvite, merch: s.merch,
+    interests: s.interests, galaxy: s.galaxy?.slug || '',
   };
 }
 
@@ -134,20 +157,26 @@ router.get('/:slug/draft', onPlanet('editor'), notFlagship, wrap(async (req, res
   const { rows: [p] } = await pool.query(
     `select p.draft, p.draft_updated_at, p.published_at, pr.username as draft_by
        from planets p left join profiles pr on pr.user_id = p.draft_updated_by where p.id = $1`, [req.planet.id]);
-  const draft = storedDraft(p.draft);
+  const stored = storedDraft(p.draft);
+  const draft = stored && !stored.invalid ? await withDiscovery(stored, req.planet.id, pool) : stored;
   res.json({
     planet: { slug: req.planet.slug, name: req.planet.name, visibility: req.planet.visibility, status: req.planet.status, publishedAt: p.published_at },
     role: req.access.role,
     draft: draft || await publishedDraft(req.planet.id, pool),
     hasChanges: Boolean(draft),
     draftUpdatedAt: p.draft_updated_at, draftBy: p.draft_by,
-    plots: PLOTS, limits: { buildings: MAX_STUDIO_BUILDINGS },
+    plots: PLOTS, limits: { buildings: MAX_STUDIO_BUILDINGS, interests: MAX_INTERESTS },
+    interests: INTERESTS,
+    galaxies: (await listGalaxies(pool)).map(({ slug, name, emoji, description, official }) => ({ slug, name, emoji, description, official })),
   });
 }));
 
 router.put('/:slug/draft', onPlanet('editor'), notFlagship, jsonOnly, wrap(async (req, res) => {
   let draft;
-  try { draft = cleanDraft(req.body?.draft); } catch (e) {
+  try {
+    draft = await withDiscovery(cleanDraft(req.body?.draft), req.planet.id, db.getPool());
+    await checkGalaxy(db.getPool(), req.planet.id, draft.galaxy);
+  } catch (e) {
     if (e instanceof Problem) return res.status(400).json({ error: e.message, field: e.field });
     throw e;
   }
@@ -169,12 +198,13 @@ router.get('/:slug/preview', onPlanet('editor'), wrap(async (req, res) => {
   if (req.planet.slug === FLAGSHIP) return res.status(400).json({ error: 'Brynn.World is edited on its admin page.' });
   const { rows: [p] } = await pool.query('select draft from planets where id = $1', [req.planet.id]);
   const d = storedDraft(p.draft);
-  const draft = d && !d.invalid ? d : await publishedDraft(req.planet.id, pool);
+  const draft = d && !d.invalid ? await withDiscovery(d, req.planet.id, pool) : await publishedDraft(req.planet.id, pool);
+  const { rows: [g] } = await pool.query('select slug, name, emoji from galaxies where slug = $1', [draft.galaxy || '']);
   res.json({
     slug: req.planet.slug, preview: true,
     displayName: draft.name, tagline: draft.tagline, about: draft.about, socials: draft.socials,
     twitchChannel: draft.twitch, discordInvite: draft.discord, merch: draft.merch,
-    world: draft.world, buildings: draft.buildings,
+    world: draft.world, buildings: draft.buildings, interests: draft.interests, galaxy: g || null,
   });
 }));
 
@@ -184,8 +214,11 @@ router.post('/:slug/publish', onPlanet('editor'), notFlagship, wrap(async (req, 
     await client.query('begin');
     const { rows: [p] } = await client.query('select draft from planets where id = $1 for update', [req.planet.id]);
     if (!p.draft) { await client.query('rollback'); return res.status(400).json({ error: 'There are no changes to publish.' }); }
-    let d;
-    try { d = cleanDraft(p.draft); } catch (e) {
+    let d, galaxyId;
+    try {
+      d = await withDiscovery(cleanDraft(p.draft), req.planet.id, client);
+      galaxyId = await checkGalaxy(client, req.planet.id, d.galaxy);
+    } catch (e) {
       await client.query('rollback');
       if (e instanceof Problem) return res.status(400).json({ error: e.message, field: e.field });
       throw e;
@@ -194,7 +227,8 @@ router.post('/:slug/publish', onPlanet('editor'), notFlagship, wrap(async (req, 
 
     await client.query(
       `update planets set name = $2, appearance_published = $3, appearance_draft = $3, draft = null, draft_updated_at = null,
-              draft_updated_by = null, published_at = now(), updated_at = now() where id = $1`, [req.planet.id, d.name, d.world]);
+              draft_updated_by = null, published_at = now(), updated_at = now(), interests = $4, galaxy_id = $5
+        where id = $1`, [req.planet.id, d.name, d.world, d.interests, galaxyId]);
     await client.query(
       `insert into planet_settings (planet_id, tagline, about, socials) values ($1, $2, $3, $4)
        on conflict (planet_id) do update set tagline = excluded.tagline, about = excluded.about, socials = excluded.socials, updated_at = now()`,
@@ -224,7 +258,7 @@ router.post('/:slug/publish', onPlanet('editor'), notFlagship, wrap(async (req, 
     await client.query(
       `update buildings set active = false, updated_at = now() where planet_id = $1 and active and not (slot = any($2::text[]))`,
       [req.planet.id, d.buildings.map((b) => b.id)]);
-    await audit(client, req, 'planet.publish', { name: d.name, buildings: d.buildings.length, style: d.world.style });
+    await audit(client, req, 'planet.publish', { name: d.name, buildings: d.buildings.length, style: d.world.style, galaxy: d.galaxy, interests: d.interests });
     await client.query('commit');
     res.json({ ok: true, hasChanges: false, draft: await publishedDraft(req.planet.id, db.getPool()), url: `/p/${req.planet.slug}` });
   } catch (e) {

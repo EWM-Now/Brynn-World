@@ -14,7 +14,7 @@ const randomSeed = () => Math.floor(Math.random() * 999_999);
 const SOCIALS = ['youtube', 'tiktok', 'instagram', 'x'];
 
 let info = null;   // { planet, role, plots, limits, … } from the server
-let draft = null;  // what's being edited: { name, world, buildings, tagline, about, socials, twitch, discord, merch }
+let draft = null;  // what's being edited: { name, world, buildings, tagline, about, socials, twitch, discord, merch, interests, galaxy }
 let hasChanges = false;
 let world = null;
 
@@ -193,6 +193,29 @@ bindText('#twitchInput', 'twitch');
 bindText('#discordInput', 'discord');
 $$('[data-social]').forEach((i) => i.addEventListener('input', () => { draft.socials = { ...draft.socials, [i.dataset.social]: i.value }; changed({ rebuild: false }); }));
 
+// ---- Galaxy & interests (help people find this planet) --------------------------------------------------
+function drawFindMe() {
+  const gals = info.galaxies || [];
+  const mine = gals.find((g) => g.slug === draft.galaxy);
+  // Official galaxies are the team's to give: they only show here when this planet is already in one.
+  const choices = gals.filter((g) => !g.official || g.slug === draft.galaxy);
+  $('#galaxySelect').replaceChildren(el('option', { value: '' }, '— None yet —'),
+    ...choices.map((g) => el('option', { value: g.slug, selected: g.slug === draft.galaxy }, `${g.emoji} ${g.name}${g.official ? ' (given by the Brynn.World team)' : ''}`)));
+  $('#galaxySelect').value = mine ? mine.slug : '';
+  $('#galaxyNote').textContent = mine?.description || 'Pick the galaxy that fits your planet best.';
+  const max = info.limits?.interests || 5;
+  const picked = new Set(draft.interests || []);
+  $('#interestCount').textContent = `(${picked.size} of ${max})`;
+  $('#interestChips').replaceChildren(...(info.interests || []).map((it) => el('button', {
+    type: 'button', 'aria-pressed': String(picked.has(it.id)), disabled: !picked.has(it.id) && picked.size >= max,
+    onclick: () => {
+      draft.interests = picked.has(it.id) ? draft.interests.filter((x) => x !== it.id) : [...draft.interests, it.id];
+      drawFindMe(); changed({ rebuild: false });
+    },
+  }, `${it.emoji} ${it.name}`)));
+}
+$('#galaxySelect').addEventListener('change', (e) => { draft.galaxy = e.target.value; drawFindMe(); changed({ rebuild: false }); });
+
 // ---- Shop ---------------------------------------------------------------------------------------------
 $('#storeInput').addEventListener('input', (e) => { draft.merch = { ...draft.merch, storeUrl: e.target.value }; changed({ rebuild: false }); });
 function drawShop() {
@@ -298,6 +321,8 @@ function load(d, changes) {
   draft = structuredClone(d);
   draft.socials = { ...Object.fromEntries(SOCIALS.map((k) => [k, ''])), ...draft.socials };
   draft.merch = { storeUrl: draft.merch?.storeUrl || '', items: Array.isArray(draft.merch?.items) ? draft.merch.items : [] };
+  draft.interests = Array.isArray(draft.interests) ? draft.interests : [];
+  draft.galaxy = draft.galaxy || '';
   hasChanges = changes;
   $('#nameInput').value = draft.name;
   $('#taglineInput').value = draft.tagline;
@@ -308,6 +333,7 @@ function load(d, changes) {
   syncControls($('#studio'), draft.world);
   drawBuildings();
   drawShop();
+  drawFindMe();
   refreshTitle();
   problem('');
   chip(hasChanges ? 'draft' : 'live');

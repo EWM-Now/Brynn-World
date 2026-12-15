@@ -37,3 +37,20 @@
 .mc-dialog .row-btns { display: flex; gap: 8px; justify-content: flex-end; }
 
 @media (max-width: 640px) { .mc-item { flex-wrap: wrap; } .mc-actions { width: 100%; justify-content: flex-start; } }
+
+/* Galaxies */
+.mc-h2 { font-size: 1.05rem; margin: 22px 0 8px; }
+.galaxy-form { display: grid; grid-template-columns: 70px 1fr 1fr; gap: 8px; align-items: center; width: 100%; }
+.galaxy-form input, .galaxy-form select { min-width: 0; }
+.galaxy-form select, .mc-pick { font: 600 .9rem var(--font-body); color: var(--text); background: rgba(0,0,0,.25); border: 1px solid var(--card-border); border-radius: 10px; padding: 7px 8px; }
+.galaxy-form select option, .mc-pick option { background: #1a1440; }
+.galaxy-form label.chk input[type=checkbox] { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 0; flex: none; accent-color: #f6c24b; }
+.galaxy-form label.chk { white-space: nowrap; color: var(--muted); font-weight: 700; }
+.galaxy-form .wide { grid-column: 1 / -1; }
+.galaxy-form .gf-row { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.galaxy-form .gf-row input[type=number] { width: 80px; }
+.galaxy-form label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: .9rem; }
+.mc-item .galaxy-form { margin-top: 4px; }
+.mc-pick { max-width: 190px; }
+.tag.star { background: rgba(246,207,124,.2); color: #f6d77b; }
+@media (max-width: 560px) { .galaxy-form { grid-template-columns: 60px 1fr; } .galaxy-form .gf-slug { grid-column: 1 / -1; } }

@@ -73,3 +73,12 @@
   .studio { width: auto; height: 62vh; max-height: 62vh; }
 }
 .studio #footMsg:empty { min-height: 0; margin-bottom: max(8px, env(safe-area-inset-bottom)); }
+
+/* Interests: tap to pick (up to 5) */
+.interest-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.interest-chips button {
+  border: 1.5px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08); color: inherit;
+  border-radius: 999px; padding: 6px 11px; font: inherit; font-size: 0.9rem; cursor: pointer; min-height: 36px;
+}
+.interest-chips button[aria-pressed="true"] { background: #ec6fb7; border-color: #ec6fb7; color: #fff; font-weight: 700; }
+.interest-chips button:disabled { opacity: 0.4; cursor: default; }

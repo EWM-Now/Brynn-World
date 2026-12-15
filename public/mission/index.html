@@ -25,7 +25,7 @@
   <main class="login" id="loginPanel" hidden>
     <form class="card" id="loginForm">
       <h1>Mission Control 🛰️</h1>
-      <p class="sub">For staff: reports, taking planets down, reserved names and the activity log.</p>
+      <p class="sub">For staff: reports, taking planets down, galaxies, reserved names and the activity log.</p>
       <a class="btn btn-twitch account-signin" href="/account?next=/mission-control">👤 Sign in with your account</a>
       <p class="result" id="notStaff" role="status" hidden>You're signed in, but your account isn't staff.</p>
       <p class="or"><span>or use the admin password</span></p>
@@ -40,6 +40,7 @@
       <a href="#reports" data-tab="reports">🚩 <span>Reports</span> <b class="count" id="reportCount" hidden></b></a>
       <a href="#planets" data-tab="planets">🪐 <span>Planets</span></a>
       <a href="#citizens" data-tab="citizens">👤 <span>Citizens</span></a>
+      <a href="#galaxies" data-tab="galaxies">🌌 <span>Galaxies</span></a>
       <a href="#reserved" data-tab="reserved">🔒 <span>Reserved names</span></a>
       <a href="#activity" data-tab="activity">📜 <span>Activity</span></a>
     </nav>
@@ -70,6 +71,15 @@
         <ul class="mc-list" id="userList"></ul>
       </section>
 
+      <section class="page" data-page="galaxies">
+        <h1>🌌 Galaxies</h1>
+        <p class="sub">The neighbourhoods of the universe. Planet owners pick an open galaxy in their Studio. <b>Official</b> galaxies are only given out by staff (on the Planets tab). Galaxies aren't deleted: rename or move them down instead.</p>
+        <ul class="mc-list" id="galaxyList"></ul>
+        <h2 class="mc-h2">Add a galaxy</h2>
+        <form class="galaxy-form" id="galaxyAdd"></form>
+        <p class="result" id="galaxyMsg" role="status"></p>
+      </section>
+
       <section class="page" data-page="reserved">
         <h1>🔒 Reserved names</h1>
         <p class="sub">Nobody can take these as a planet address or a username (the site's own words, like <b>admin</b> or <b>brynn</b>, are always reserved). Reserving a name that's already in use doesn't take it away.</p>
@@ -92,6 +102,7 @@
             <option value="mission.">Staff actions</option>
             <option value="planet.">Planets</option>
             <option value="team.">Teams</option>
+            <option value="mission.galaxy">Galaxies</option>
           </select>
           <button class="btn btn-ghost small">Show</button>
         </form>

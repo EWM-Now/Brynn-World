@@ -1,6 +1,6 @@
 # Brynn.World → The Universe: Review after Phase 1, and the Phase 2 plan
 
-*Written 15 December 2026, after Phase 1 (steps 0–11) shipped. The first assessment and the Phase 1 plan are in [UNIVERSE_PLAN.md](UNIVERSE_PLAN.md). Nothing in this document has been built yet: it's the plan to agree on first.*
+*Written 15 December 2026, after Phase 1 (steps 0–11) shipped. The first assessment and the Phase 1 plan are in [UNIVERSE_PLAN.md](UNIVERSE_PLAN.md). Status: step 0 checked and step 1 built (interests + galaxies). The rest is still a plan.*
 
 **Key:** ✅ **Exists**: built and reusable as-is · 🔧 **Modify**: exists but needs generalizing · 🆕 **New**: build from scratch
 
@@ -155,7 +155,7 @@ Each step ships on its own; Brynn.World stays live and unchanged after every ste
 | # | Step | Type | Done when |
 |---|---|---|---|
 | 0 | **Housekeeping from Phase 1**: contact email on the legal pages, legal review, decide on Twitch sign-in keys, apex `brynn.online` forwarding, confirm the Railway staging environment | 🔧 | The pages show a contact address; staging deploys from the `staging` branch |
-| 1 | **Planet details for discovery**: interests list, galaxies table (staff-curated), Studio pickers, Mission Control "feature" + "galaxy" controls | 🆕/🔧 | Owners pick interests/galaxy; staff can feature a planet |
+| 1 | ✅ **Planet details for discovery**: interests list, galaxies table (staff-curated), Studio pickers, Mission Control "feature" + "galaxy" controls. *Built: interests are a fixed list in code (`src/shared/interests.js`, up to 5, stored as `planets.interests`) instead of a table, so there's nothing to keep in sync; migration `005_discovery`.* | 🆕/🔧 | Owners pick interests/galaxy; staff can feature a planet |
 | 2 | **Planet portraits**: a 2D drawing of any planet from its look | 🆕 | Every planet has a recognizable portrait drawn in ~1 ms |
 | 3 | **Discovery API + search**: featured, new, trending (7-day visits), random, by interest, by galaxy, name search; anonymous visit counting | 🆕 | Lists are fast (< 50 ms server time) and only show public planets |
 | 4 | **The universe map** at `/universe` (+ list view), "Explore the universe" link on planets, warp transition | 🆕 | Anyone can wander from galaxy to planet and back, on phone and desktop, with reduced motion respected |

@@ -1,10 +1,12 @@
-// /mission-control: the staff page. Reports, planets, citizens, reserved names, activity log.
+// /mission-control: the staff page. Reports, planets, citizens, galaxies, reserved names, activity log.
 // Every action is checked again on the server (server/mission.js) and logged.
 import '../shared/polyfills.js';
 import { avatarEmoji } from '../shared/avatars.js';
 import { $, $$, el, timeAgo } from '../shared/dom.js';
 
 let reasons = {};
+let galaxies = [];   // for the planets' galaxy picker
+const STYLES = ['dreamy', 'earth', 'candy', 'frost', 'lava', 'alien', 'woodland', 'tropical', 'gothic', 'celestial', 'cyberpunk'];
 
 async function api(method, url, body) {
   const res = await fetch(url, { method, credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body && JSON.stringify(body) });
@@ -96,17 +98,34 @@ async function restorePlanet(slug, name) {
   try { await api('POST', `/api/mission/planets/${slug}/restore`); } catch (e) { alert(e.message); }
   loaders.planets();
 }
+function galaxyPicker(p) {
+  const pick = el('select', { class: 'mc-pick', 'aria-label': `Galaxy for ${p.name}` },
+    el('option', { value: '' }, '🌌 No galaxy'),
+    ...galaxies.map((g) => el('option', { value: g.slug, selected: g.slug === p.galaxy }, `${g.emoji} ${g.name}${g.official ? ' ★' : ''}`)));
+  pick.value = p.galaxy || '';
+  pick.addEventListener('change', async () => {
+    try { await api('POST', `/api/mission/planets/${p.slug}/galaxy`, { galaxy: pick.value }); p.galaxy = pick.value; } catch (e) { alert(e.message); pick.value = p.galaxy || ''; }
+  });
+  return pick;
+}
+async function setFeatured(p, featured) {
+  try { await api('POST', `/api/mission/planets/${p.slug}/feature`, { featured }); } catch (e) { alert(e.message); }
+  loaders.planets();
+}
 loaders.planets = async () => {
   const q = $('#planetSearch input').value.trim();
-  const { planets } = await api('GET', `/api/mission/planets?q=${encodeURIComponent(q)}`);
+  const [{ planets }, g] = await Promise.all([api('GET', `/api/mission/planets?q=${encodeURIComponent(q)}`), api('GET', '/api/mission/galaxies')]);
+  galaxies = g.galaxies;
   $('#planetList').replaceChildren(...(planets.length ? planets.map((p) => el('li', { class: `mc-item${p.status === 'suspended' ? ' is-down' : ''}` },
     el('div', { class: 'mc-main' },
       el('div', { class: 'mc-title' }, planetLink(p.slug, p.name), ' ', el('code', { text: `/p/${p.slug}` }),
         p.status === 'suspended' ? tag('taken down', 'down') : p.visibility === 'private' ? tag('hidden by owner') : tag('public', 'ok'),
-        p.kind === 'official' && tag('official'), p.open_reports > 0 && tag(`${p.open_reports} open reports`, 'warn')),
+        p.kind === 'official' && tag('official'), p.featured_at && tag('★ featured', 'star'), p.open_reports > 0 && tag(`${p.open_reports} open reports`, 'warn')),
       el('p', { class: 'mc-meta' }, p.owner ? `@${p.owner} · ` : '', 'made ', when(p.created_at),
         p.status === 'suspended' ? ` · taken down ${timeAgo(p.suspended_at)}${p.suspended_reason ? `: ${p.suspended_reason}` : ''}` : '')),
     el('div', { class: 'mc-actions' },
+      galaxyPicker(p),
+      el('button', { type: 'button', class: 'btn btn-ghost small', onclick: () => setFeatured(p, !p.featured_at) }, p.featured_at ? '☆ Unfeature' : '★ Feature'),
       p.slug === 'brynn' ? null : p.status === 'suspended'
         ? el('button', { type: 'button', class: 'btn btn-ghost small', onclick: () => restorePlanet(p.slug, p.name) }, '↩ Put back')
         : el('button', { type: 'button', class: 'btn btn-danger small', onclick: () => takeDown(p.slug, p.name) }, '⛔ Take down')))) : [empty('No planets match.')]));
@@ -144,6 +163,44 @@ async function restoreUser(username) {
 }
 $('#userSearch').addEventListener('submit', (e) => { e.preventDefault(); loaders.citizens(); });
 
+// ---- galaxies ------------------------------------------------------------------------------------------------------
+function galaxyForm(form, g, onSave) {
+  const input = (name, attrs) => el('input', { name, autocomplete: 'off', ...attrs });
+  form.replaceChildren(
+    input('emoji', { value: g?.emoji || '🌌', maxlength: 16, 'aria-label': 'Emoji' }),
+    input('name', { value: g?.name || '', maxlength: 40, placeholder: 'Name', 'aria-label': 'Name', required: true }),
+    g ? el('code', { class: 'gf-slug', text: g.slug })
+      : input('slug', { class: 'gf-slug', maxlength: 32, placeholder: 'short-name (for links)', 'aria-label': 'Short name', spellcheck: 'false', autocapitalize: 'none', required: true }),
+    input('description', { class: 'wide', value: g?.description || '', maxlength: 200, placeholder: 'One line about it', 'aria-label': 'Description' }),
+    el('div', { class: 'gf-row' },
+      el('label', { class: 'chk' }, 'Colours ', el('select', { name: 'theme' }, ...STYLES.map((s) => el('option', { value: s, selected: s === (g?.theme || 'dreamy') }, s)))),
+      el('label', { class: 'chk' }, 'Order ', input('sort', { type: 'number', value: g?.sort ?? galaxies.length, min: -1000, max: 1000 })),
+      el('label', { class: 'chk' }, el('input', { type: 'checkbox', name: 'official', checked: Boolean(g?.official) }), '★ Official (staff only)'),
+      el('button', { class: 'btn btn-shop small' }, g ? 'Save' : 'Add galaxy')));
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const f = form.elements;
+    const body = { emoji: f.emoji.value, name: f.name.value, description: f.description.value, theme: f.theme.value, sort: Number(f.sort.value), official: f.official.checked };
+    if (!g) body.slug = f.slug.value;
+    try { await api('POST', g ? `/api/mission/galaxies/${g.slug}` : '/api/mission/galaxies', body); onSave(null, body); } catch (err) { onSave(err); }
+  };
+}
+loaders.galaxies = async () => {
+  ({ galaxies } = await api('GET', '/api/mission/galaxies'));
+  const done = (err, body) => {
+    result($('#galaxyMsg'), err ? `❌ ${err.message}` : `✅ Saved ${body.emoji} ${body.name}.`, err ? 'err' : 'ok');
+    if (!err) loaders.galaxies();
+  };
+  $('#galaxyList').replaceChildren(...galaxies.map((g) => {
+    const form = el('form', { class: 'galaxy-form' });
+    galaxyForm(form, g, done);
+    return el('li', { class: 'mc-item' }, el('div', { class: 'mc-main' },
+      el('div', { class: 'mc-title' }, el('b', { text: `${g.emoji} ${g.name}` }), ' ', g.official && tag('★ official', 'star'), tag(`${g.planets} public planet${g.planets === 1 ? '' : 's'}`)),
+      form));
+  }));
+  galaxyForm($('#galaxyAdd'), null, done);
+};
+
 // ---- reserved names ----------------------------------------------------------------------------------------------
 loaders.reserved = async () => {
   const { reserved } = await api('GET', '/api/mission/reserved');
@@ -178,6 +235,8 @@ const ACTIONS = {
   'mission.user_suspend': '⏸ paused a citizen', 'mission.user_restore': '↩ unpaused a citizen',
   'mission.report_actioned': 'closed a report (done)', 'mission.report_dismissed': 'dismissed a report',
   'mission.reserve_add': 'reserved a name', 'mission.reserve_remove': 'un-reserved a name',
+  'mission.planet_feature': '★ featured a planet', 'mission.planet_unfeature': 'un-featured a planet',
+  'mission.planet_galaxy': 'moved a planet to a galaxy', 'mission.galaxy_add': 'added a galaxy', 'mission.galaxy_edit': 'changed a galaxy',
 };
 function metaText(a) {
   const m = a.meta || {};
@@ -185,6 +244,8 @@ function metaText(a) {
   if (a.target) bits.push(a.target);
   if (m.username) bits.push(`@${m.username}`);
   if (m.visibility) bits.push(m.visibility);
+  if (m.galaxy !== undefined && a.action === 'mission.planet_galaxy') bits.push(m.galaxy ? `→ ${m.galaxy}` : '→ no galaxy');
+  if (m.name && a.action.startsWith('mission.galaxy')) bits.push(m.name);
   if (m.reason) bits.push(`"${m.reason}"`);
   if (Array.isArray(m.planets) && m.planets.length) bits.push(`and planets ${m.planets.join(', ')}`);
   return bits.join(' · ');
