@@ -176,13 +176,35 @@ app.post('/api/admin/test/:which', requireAdmin, async (req, res) => {
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 // ---- static site ----------------------------------------------------------
+// Pages are sent with every script and style link stamped with this build's id (site.js?v=abc123),
+// and browsers are told to check for a new page every time. So after an update every visitor gets
+// the new files: an old cached copy of the code can never be mixed with a new page.
+let BUILD_ID = String(Date.now());
+try { BUILD_ID = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/dist/build.json'), 'utf8')).id; } catch { /* dev without a build */ }
+const pages = new Map();
+function page(file) {
+  return (req, res, next) => {
+    let html = pages.get(file);
+    if (!html) {
+      try { html = fs.readFileSync(path.join(ROOT, 'public', file), 'utf8'); } catch (e) { return next(e); }
+      html = html.replace(/((?:src|href)="\/(?:dist|css)\/[^"?]+\.(?:js|css))"/g, `$1?v=${BUILD_ID}"`);
+      pages.set(file, html);
+    }
+    res.set('Cache-Control', 'no-cache');
+    res.type('html').send(html);
+  };
+}
+app.get(['/', '/index.html'], page('index.html'));
+app.get(['/build', '/build/', '/build/index.html'], page('build/index.html'));
+app.get(['/admin', '/admin/', '/admin/index.html'], page('admin/index.html'));
 // /p/<planet> is the same page as the homepage; the page reads the planet name from the address.
-app.get(['/p/:slug', '/p/:slug/'], (req, res, next) => {
-  if (!planets.SLUG_RE.test(req.params.slug.toLowerCase())) return next();
-  res.set('Cache-Control', 'public, max-age=0');
-  res.sendFile(path.join(ROOT, 'public/index.html'));
-});
-app.use(express.static(path.join(ROOT, 'public'), { extensions: ['html'] }));
+app.get(['/p/:slug', '/p/:slug/'], (req, res, next) => (planets.SLUG_RE.test(req.params.slug.toLowerCase()) ? page('index.html')(req, res, next) : next()));
+app.use(express.static(path.join(ROOT, 'public'), {
+  extensions: ['html'],
+  setHeaders(res, file) { // shared code chunks have their content in their name, so they never change
+    if (file.includes(`${path.sep}dist${path.sep}chunks${path.sep}`)) res.set('Cache-Control', 'public, max-age=31536000, immutable');
+  },
+}));
 
 // errors (e.g. a malformed JSON body) come back as JSON, never a stack trace
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
