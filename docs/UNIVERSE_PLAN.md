@@ -1,6 +1,6 @@
 # Brynn.World → The Universe: Assessment and Phase 1 Plan
 
-*Status: proposal. No architectural changes have been made yet.*
+*Status: step 0 ✅ (volume, backups, Postgres connected) · step 1 ✅ (`migrations/001_foundation`) · step 2 ✅ (Brynn.World copied to the database and kept in sync; site still reads `settings.json` unless `PLANET_SOURCE=db`).*
 
 Legend used throughout:
 **✅ Exists**: already built and reusable as-is · **🔧 Modify**: exists, needs generalizing · **🆕 New**: build from scratch

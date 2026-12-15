@@ -111,6 +111,6 @@ This runs on any Node host (Render, Railway, Fly.io, a VPS). Set `ADMIN_PASSWORD
 
 **Backups and storage:** the admin page's 🛟 Backup tab shows whether settings are on a volume (Railway sets `RAILWAY_VOLUME_MOUNT_PATH`), whether the database connects, and has *Download backup* / *Restore* buttons. Backups leave out keys, tokens and webhooks.
 
-**Database (being added for the multi-planet universe, see `docs/UNIVERSE_PLAN.md`):** set `DATABASE_URL` to a PostgreSQL connection string. Nothing depends on it yet; it is only checked and reported.
+**Database (for the multi-planet universe, see `docs/UNIVERSE_PLAN.md`):** set `DATABASE_URL` to a PostgreSQL connection string. On start the server applies new migrations from `migrations/` (numbered `.up.sql` files with matching `.down.sql` undo files; `npm run migrate`, `migrate:down`, `migrate:status`), then copies Brynn.World from `settings.json` into the database as the planet `brynn`, and again after every admin save. Keys, tokens and webhooks are not copied. The site still runs from `settings.json`; set `PLANET_SOURCE=db` to read the homepage from the database instead (it falls back to the file if the database fails). If the database is missing or down, the site carries on from `settings.json`.
 
 **Staging:** the `staging` branch is meant for a separate Railway environment, so changes can be tried at a test address before they reach `main` and brynn.online.

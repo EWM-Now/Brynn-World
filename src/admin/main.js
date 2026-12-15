@@ -217,6 +217,12 @@ async function renderSystem() {
       sysCard(d.ok, d.ok ? '✅' : d.configured ? '❌' : '⏳', 'Database',
         d.ok ? `Connected · ${d.version}` : d.configured ? `Can't connect: ${d.error}` : 'Not added yet (needed for the next phase)'),
     );
+    const c = s.copy;
+    if (c) {
+      $('#systemGrid').append(sysCard(c.matches, c.matches ? '✅' : c.error ? '❌' : '⏳', 'Brynn.World in the database',
+        c.matches ? `Copied and matches the live site${c.lastCopiedAt ? ` · updated ${ago(c.lastCopiedAt)}` : ''}${c.source === 'db' ? ' · the site reads from here' : ''}`
+          : c.error ? `Copy failed: ${c.error}` : c.reason || 'Copying…'));
+    }
     const dot = $('[data-dot="backup"]');
     if (dot) dot.className = `dot ${st.persistent ? 'on' : 'warn'}`;
   } catch (err) { $('#systemGrid').replaceChildren(el('p', { class: 'result err', text: err.message })); }

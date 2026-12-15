@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { PORT, ROOT, ADMIN_PASSWORD, SESSION_SECRET_SET, SETTINGS_FILE, DATA_DIR, ENVIRONMENT, VOLUME_PATH } from './config.js';
 import * as db from './db.js';
+import { migrateUp } from './migrate.js';
+import * as planets from './planets.js';
 import * as settings from './settings.js';
 import * as twitch from './twitch.js';
 import * as discord from './discord.js';
@@ -14,6 +16,7 @@ import { requireAdmin, login, logout } from './auth.js';
 import { startAnnouncer } from './announcer.js';
 
 settings.onChange(clearCache);
+settings.onChange(() => planets.scheduleSync(settings)); // keep the database copy of Brynn.World up to date
 
 const app = express();
 app.disable('x-powered-by');
@@ -52,10 +55,13 @@ const friendly = (e) => {
 app.get('/healthz', (req, res) => res.send('ok'));
 
 // ---- public API -----------------------------------------------------------
-app.get('/api/public/site', (req, res) => {
-  const { site, twitch: t, discord: d, merch, world } = settings.get();
+app.get('/api/public/site', async (req, res) => {
+  let data = null;
+  if (planets.SOURCE === 'db' && db.configured()) { // PLANET_SOURCE=db: read the database copy, the file is the fallback
+    data = await planets.publicSiteFromDb().catch((e) => { console.warn('[planets] read failed, using settings file:', e.message); return null; });
+  }
   res.set('Cache-Control', 'public, max-age=30');
-  res.json({ ...site, twitchChannel: t.channel, discordInvite: d.inviteUrl, merch, world });
+  res.json(data || planets.publicSiteFromSettings(settings.get()));
 });
 
 function publicFeed(name, isConfigured, fetcher, fallback) {
@@ -94,7 +100,14 @@ function storageStatus() {
 }
 
 app.get('/api/admin/system', requireAdmin, async (req, res) => {
-  res.json({ environment: ENVIRONMENT, storage: storageStatus(), database: await db.status() });
+  const database = await db.status();
+  let copy = null;
+  if (database.ok) {
+    const st = planets.syncState();
+    const cmp = st.ready ? await planets.compareFlagship(settings.get()).catch((e) => ({ matches: false, reason: e.message })) : { matches: false, reason: 'Setting up the database…' };
+    copy = { ...st, ...cmp, source: planets.SOURCE };
+  }
+  res.json({ environment: ENVIRONMENT, storage: storageStatus(), database, copy });
 });
 app.get('/api/admin/backup', requireAdmin, (req, res) => {
   const day = new Date().toISOString().slice(0, 10);
@@ -154,4 +167,11 @@ app.listen(PORT, () => {
   if (!SESSION_SECRET_SET) console.warn('⚠  SESSION_SECRET is not set: admin sign-ins reset whenever the server restarts.');
   if (!fs.existsSync(path.join(ROOT, 'public/dist/site.js'))) console.warn('⚠  public/dist is missing: run `npm run build`.');
   startAnnouncer();
+  if (db.configured()) {
+    // Create/upgrade the database tables, then copy Brynn.World in. Runs after the site is already
+    // up, and a problem here never stops the site: it keeps running from settings.json.
+    migrateUp()
+      .then(() => { planets.markReady(); planets.scheduleSync(settings); })
+      .catch((e) => console.warn('[db] setup failed, the site keeps using settings.json:', e.message));
+  }
 });
