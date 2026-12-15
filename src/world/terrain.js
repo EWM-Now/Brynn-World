@@ -35,8 +35,9 @@ export function makeShape(cfg, sites) {
     return h;
   }
 
-  // Town buildings share one ground height so the square and its buildings line up.
-  const plaza = THINGS.find((t) => t.id === 'plaza'), pd = surfaceDir(plaza.lat, plaza.lon);
+  // Town buildings share one ground height so the square and its buildings line up
+  // (the town square's spot on this planet, or its usual spot if there's no square).
+  const plaza = sites.find((s) => s.type === 'plaza') || THINGS.find((t) => t.id === 'plaza'), pd = surfaceDir(plaza.lat, plaza.lon);
   const townH = clamp(raw(pd.x, pd.y, pd.z), 0.02, 0.045);
   const S = sites.map((s) => {
     const d = surfaceDir(s.lat, s.lon);

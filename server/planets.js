@@ -6,7 +6,7 @@
 // (and fall back to the file if the database has a problem). Nothing here deletes anything.
 import crypto from 'node:crypto';
 import { getPool, configured as dbConfigured } from './db.js';
-import { THINGS, normalizeWorld } from '../src/world/catalog.js';
+import { THINGS, normalizeWorld, buildingsFromWorld, normalizeBuildings } from '../src/world/catalog.js';
 
 export const FLAGSHIP = 'brynn'; // Brynn.World's planet slug
 const FLAGSHIP_DOMAINS = ['brynn.online', 'www.brynn.online'];
@@ -18,7 +18,10 @@ export const SLUG_RE = /^[a-z0-9](?:-?[a-z0-9]){1,31}$/;
 // ---- the public homepage data, in the shape the site already uses ----------------------
 /** From settings.json (today's behaviour). */
 export function publicSiteFromSettings(s) {
-  return { ...s.site, twitchChannel: s.twitch.channel, discordInvite: s.discord.inviteUrl, merch: s.merch, world: s.world };
+  return {
+    ...s.site, twitchChannel: s.twitch.channel, discordInvite: s.discord.inviteUrl, merch: s.merch, world: s.world,
+    buildings: normalizeBuildings(buildingsFromWorld(s.world)),
+  };
 }
 
 /** The same data, read from the database. Null if the planet isn't there or isn't public. */
@@ -31,12 +34,16 @@ export async function publicSiteFromDb(slug = FLAGSHIP) {
   if (!p) return null;
   const { rows: ints } = await db.query('select provider, public_config from integrations where planet_id = $1', [p.id]);
   const { rows: [shop] } = await db.query(`select config_published from buildings where planet_id = $1 and slot = 'merch'`, [p.id]);
+  const { rows: blds } = await db.query(
+    `select id, slot, type_id, name, lat, lon, rotation from buildings
+      where planet_id = $1 and active and visibility = 'public' order by sort, created_at`, [p.id]);
   const int = Object.fromEntries(ints.map((r) => [r.provider, r.public_config]));
   return {
     displayName: p.name, tagline: p.tagline ?? '', about: p.about ?? '', socials: p.socials ?? {},
     twitchChannel: int.twitch?.channel ?? '', discordInvite: int.discord?.inviteUrl ?? '',
     merch: { storeUrl: shop?.config_published?.storeUrl ?? '', items: shop?.config_published?.items ?? [] },
     world: normalizeWorld(p.appearance_published),
+    buildings: normalizeBuildings(blds.map((b) => ({ id: b.slot || b.id, type: b.type_id, name: b.name, lat: b.lat, lon: b.lon, rotation: b.rotation }))),
   };
 }
 

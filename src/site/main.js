@@ -21,7 +21,7 @@ async function start() {
         onStardust: (n) => { $('#stardustCount').textContent = n; $('#stardust').hidden = false; },
         onReady: () => $('#loading')?.classList.add('done'),
       });
-      world.build(site?.world);
+      world.build(site?.world, site?.buildings); // the planet's own list of buildings
       document.body.classList.add('webgl');
       showPlaces(world.has);
       window.addEventListener('world:goto', (e) => world.goto(e.detail));

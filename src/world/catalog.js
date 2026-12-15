@@ -80,3 +80,47 @@ export function decodeWorld(code) {
     return normalizeWorld({ style, seed: parseInt(seed, 36), terrain: unbits(TERRAIN, t), things: unbits(THINGS, th), name: decodeURIComponent(name.join('.')) });
   } catch { return null; }
 }
+
+// ---- buildings on a planet ---------------------------------------------------------------
+// THINGS above are the TYPES of building (what each looks like, how much ground it needs).
+// A planet has a LIST of buildings, each one a type placed somewhere:
+//   { id, type, name, lat, lon, rotation }
+//   id: unique on the planet (Brynn.World uses the type id, e.g. 'theatre', which its panels open by)
+//   lat/lon: where it stands (null for things that float: balloon, mushrooms, stardust)
+//   rotation: extra turn in degrees
+// New building types are added to THINGS (and given a 3D model); planets then just list them.
+
+export const TYPES = Object.fromEntries(THINGS.map((t) => [t.id, t]));
+export const MAX_BUILDINGS = 64;
+
+/** The building list a world's checkboxes describe, each type at its usual spot (builder, share links). */
+export function buildingsFromWorld(world) {
+  const w = normalizeWorld(world);
+  return THINGS.filter((t) => w.things[t.id]).map((t) => ({
+    id: t.id, type: t.id, name: t.name, lat: t.lat ?? null, lon: t.lon ?? null, rotation: 0,
+  }));
+}
+
+const num = (v, lo, hi) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null);
+
+/** Turn any list (from the database, a request, a file) into a valid building list. Unknown types are dropped. */
+export function normalizeBuildings(list) {
+  const seen = new Set();
+  const out = [];
+  for (const b of Array.isArray(list) ? list : []) {
+    const type = TYPES[b?.type];
+    if (!type) continue;
+    const id = String(b.id ?? type.id).replace(/[^a-z0-9-]/gi, '').slice(0, 40) || type.id;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const lat = num(b.lat, -85, 85), lon = num(b.lon, -180, 180);
+    out.push({
+      id, type: type.id,
+      name: String(b.name ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40) || type.name,
+      lat: lat === null || lon === null ? null : lat, lon: lat === null || lon === null ? null : lon,
+      rotation: num(b.rotation, -360, 360) ?? 0,
+    });
+    if (out.length >= MAX_BUILDINGS) break;
+  }
+  return out;
+}

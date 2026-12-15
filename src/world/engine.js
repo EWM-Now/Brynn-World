@@ -13,7 +13,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { R, D2R, ease, easeInOut, rand, dotTexture, surfaceDir, southOf, bake, disposeTree, group } from './helpers.js';
-import { THINGS, normalizeWorld } from './catalog.js';
+import { TYPES, normalizeWorld, buildingsFromWorld, normalizeBuildings } from './catalog.js';
 import { palette } from './palettes.js';
 import { makeShape, buildGround, buildWater, buildPlants, findLand } from './terrain.js';
 import { buildAtmosphere, buildClouds, buildRings, buildMoon } from './planet.js';
@@ -226,6 +226,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     t, lat, lon, lift = 0, turn = 0, label, labelY, color = '#fff', size = '', scale = 0.6, keep = [],
     hover = 1.12, onClick, free, shadow = true,
   }) {
+    turn += (t?.rotation || 0) * D2R; // the planet owner's own turn for this building
     if (keep) bake(model, keep);
     model.scale.setScalar(scale);
     setShadows(model, shadow);
@@ -289,9 +290,14 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     }, () => { tree.busy = false; }, gen);
   }
 
-  /** Build (or rebuild) the whole planet from a world config. */
-  function build(config) {
+  /**
+   * Build (or rebuild) the whole planet: config is its look (style, seed, terrain), buildings its list
+   * of buildings ({ id, type, name, lat, lon, rotation }). Without a list, the config's checkboxes
+   * decide which buildings stand at their usual spots (the Planet Builder and share links work that way).
+   */
+  function build(config, buildings) {
     cfg = normalizeWorld(config);
+    const list = buildings ? normalizeBuildings(buildings) : buildingsFromWorld(cfg);
     const myGen = ++gen;
     for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].owner) tweens.splice(i, 1); // old planet's animations
     if (root) { scene.remove(root); disposeTree(root); }
@@ -303,7 +309,8 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     const pal = palette(cfg.style), T = cfg.terrain;
     sky.setColors(pal.sky);
     rimLight.color.copy(pal.rim);
-    const sites = THINGS.filter((t) => cfg.things[t.id] && t.r);
+    const sites = list.filter((b) => TYPES[b.type].r && b.lat !== null)
+      .map((b) => ({ lat: b.lat, lon: b.lon, r: TYPES[b.type].r, town: TYPES[b.type].town, type: b.type }));
     shape = makeShape(cfg, sites);
 
     root.add(buildGround(shape, pal, small));
@@ -346,11 +353,13 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
       planetHooks.push((t) => { m.orbit.rotation.y = start + t * 0.035; });
     }
 
-    for (const t of THINGS) {
-      if (!cfg.things[t.id]) continue;
-      const make = BUILDINGS[t.id] || EXTRAS[t.id];
+    for (const b of list) {
+      const type = TYPES[b.type];
+      // t: the type's details with this building's own id, name, spot and turn on top
+      const t = { ...type, id: b.id, name: b.name, rotation: b.rotation, ...(b.lat !== null ? { lat: b.lat, lon: b.lon } : {}) };
+      const make = BUILDINGS[type.id] || EXTRAS[type.id];
       try { make?.(ctx, t, pal); }
-      catch (e) { console.error(`Couldn't build ${t.id}`, e); }
+      catch (e) { console.error(`Couldn't build ${b.id}`, e); }
     }
 
     if (!built) { built = true; intro(); }
