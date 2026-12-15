@@ -29,7 +29,7 @@ export function makeShape(cfg, sites) {
     }
     if (!T.oceans && h < 0) h *= 0.35; // no sea: low areas become gentle valleys
     if (T.snow && T.oceans) { // polar ice sits just above the sea
-      const ice = smooth(0.88, 0.95, Math.abs(y));
+      const ice = smooth(0.93, 0.975, Math.abs(y));
       if (ice > 0) h = Math.max(h, ice * 0.015);
     }
     return h;
@@ -54,7 +54,7 @@ export function makeShape(cfg, sites) {
   const moisture = (x, y, z) => fbm(nW, x * 1.7 + 3, y * 1.7, z * 1.7, 3);
   const grain = (x, y, z) => nD(x * 16, y * 16, z * 16);
   const desertAt = (y, m) => (T.deserts ? smooth(0.08, -0.12, m) * smooth(0.6, 0.3, Math.abs(y)) : 0);
-  const snowAt = (y, h, d) => (T.snow ? Math.max(smooth(0.105, 0.13, h + d * 0.01), smooth(0.76, 0.84, Math.abs(y) + d * 0.04)) : 0);
+  const snowAt = (y, h, d) => (T.snow ? Math.max(smooth(0.105, 0.13, h + d * 0.01), smooth(0.87, 0.93, Math.abs(y) + d * 0.04)) : 0);
   /** Is any building within this many of its own radiuses? */
   const nearSite = (x, y, z, pad = 1) => S.some((s) => x * s.x + y * s.y + z * s.z > 1 - (1 - s.c1) * pad * pad);
 

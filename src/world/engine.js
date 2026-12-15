@@ -34,11 +34,24 @@ export function webglAvailable() {
  */
 export function createWorld(container, { mode = 'visit', names = {}, onOpen, onStardust, onReady } = {}) {
   const small = Math.min(innerWidth, innerHeight) < 700; // phones get a lighter planet
+  const touch = /iPad|iPhone|iPod|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
   const highQuality = /[?&]hq\b/.test(location.search); // skips the automatic quality drop (for testing)
+  // Glow needs extra full-screen images in graphics memory. Phones and tablets run out of it (the browser
+  // then wipes the picture), so they skip the glow; computers get it at a size that stays affordable.
+  const glow = !touch && !small && !/[?&]noglow\b/.test(location.search);
+  let fitW = innerWidth, fitH = innerHeight; // the size everything was last set up for
+
+  /** Sharpness: as crisp as the screen allows, within a pixel budget that keeps memory use safe. */
+  function pickPixelRatio() {
+    const budget = glow ? 2.4e6 : touch ? 1.6e6 : 3.5e6; // drawn pixels
+    const fit = Math.sqrt(budget / (innerWidth * innerHeight));
+    return Math.max(1, Math.min(devicePixelRatio, glow ? 1.5 : 2, fit));
+  }
 
   // ---- renderer, scene, camera ---------------------------------------------
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  let pixelRatio = Math.min(devicePixelRatio, small ? 2 : 1.75);
+  // With glow on, the glow stage smooths edges itself, so the screen buffer doesn't need to (saves memory).
+  const renderer = new THREE.WebGLRenderer({ antialias: !glow, powerPreference: glow ? 'high-performance' : 'default' });
+  let pixelRatio = pickPixelRatio();
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -47,8 +60,11 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const canvas = renderer.domElement;
   container.appendChild(canvas);
-  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
-  canvas.addEventListener('webglcontextrestored', () => location.reload());
+  // If the browser takes the graphics away (low memory, tab in the background), wait for it to come back
+  // and carry on: three.js re-uploads everything itself. (Reloading the page here caused a reload loop.)
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); contextLost = true; });
+  canvas.addEventListener('webglcontextrestored', () => { contextLost = false; });
+  let contextLost = false;
 
   const labelRenderer = new CSS2DRenderer();
   labelRenderer.setSize(innerWidth, innerHeight);
@@ -74,7 +90,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   const sun = new THREE.DirectionalLight('#fff4e6', 2.0);
   sun.position.set(5, 4, 3);
   sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(small ? 1024 : 2048);
+  sun.shadow.mapSize.setScalar(touch || small ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -3.4, right: 3.4, top: 3.4, bottom: -3.4, near: 1, far: 40 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.025;
@@ -87,17 +103,20 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   Object.assign(controls, {
     enableDamping: true, dampingFactor: 0.07, enablePan: false, rotateSpeed: 0.55,
     minDistance: 4.4, maxDistance: 24, autoRotate: !reduceMotion, autoRotateSpeed: 0.4,
+    minPolarAngle: 0.3, maxPolarAngle: Math.PI - 0.3, // never straight over a pole (the view flips there)
   });
 
-  // Glow (bloom) for lights, windows, lava and crystals. Dropped automatically on slow devices.
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
-  composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.42, 0.45, 1.0);
-  composer.addPass(bloom);
-  composer.addPass(new OutputPass());
-  composer.setPixelRatio(pixelRatio);
-  composer.setSize(innerWidth, innerHeight);
-  let useBloom = true;
+  // Glow (bloom) for lights, windows, lava and crystals. Computers only; switched off on slow ones.
+  let composer = null, bloom = null;
+  if (glow) {
+    composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+    composer.addPass(new RenderPass(scene, camera));
+    bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.42, 0.45, 1.0);
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
+    composer.setPixelRatio(pixelRatio);
+    composer.setSize(innerWidth, innerHeight);
+  }
 
   // ---- animation helpers -----------------------------------------------------
   let gen = 0; // bumps on every rebuild, so old planets' timers and tweens stop
@@ -389,33 +408,42 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     else camera.setViewOffset(innerWidth, innerHeight, shift.x, shift.y, innerWidth, innerHeight);
   }
 
+  // Resizing re-creates the big drawing buffers, so it happens at most once per frame, only when the
+  // size really changed. (Phone browsers fire lots of resize events as their address bar slides.)
+  let resizeQueued = false;
   function resize() {
+    resizeQueued = false;
+    if (innerWidth === fitW && innerHeight === fitH) return;
+    fitW = innerWidth; fitH = innerHeight;
+    pixelRatio = pickPixelRatio();
     camera.aspect = innerWidth / innerHeight;
     applyShift();
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(innerWidth, innerHeight);
-    composer.setPixelRatio(pixelRatio);
-    composer.setSize(innerWidth, innerHeight);
+    if (composer) {
+      composer.setPixelRatio(pixelRatio);
+      composer.setSize(innerWidth, innerHeight);
+    }
     labelRenderer.setSize(innerWidth, innerHeight);
     sky.setPixelRatio(pixelRatio);
   }
-  addEventListener('resize', resize);
+  addEventListener('resize', () => { resizeQueued = true; });
 
-  // ---- automatic quality: if frames are slow, drop glow, then resolution, then shadows ----
+  // ---- automatic quality: if frames stay slow, drop the glow, then shadows ----
+  // Each step is a cheap switch (nothing is re-created), so there's no flicker when it happens.
   let quality = 0, slowTime = 0, slowFrames = 0;
   const startedAt = performance.now();
   function checkSpeed(dt) {
-    if (highQuality || quality >= 3 || performance.now() - startedAt < 3000 || dt > 0.25) return;
+    if (highQuality || quality >= 2 || performance.now() - startedAt < 4000 || dt > 0.25) return;
     slowTime += dt; slowFrames++;
-    if (slowTime < 1.5) return;
+    if (slowTime < 3) return;
     const avg = slowTime / slowFrames;
     slowTime = 0; slowFrames = 0;
-    if (avg < 1 / 40) return;
+    if (avg < 1 / 30) return;
     quality++;
-    if (quality === 1) useBloom = false;
-    if (quality === 2) { if (pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.5); resize(); } else quality = 3; }
-    if (quality === 3) sun.castShadow = false;
+    if (quality === 1 && bloom?.enabled) bloom.enabled = false;
+    else { quality = 2; sun.castShadow = false; }
   }
 
   // ---- frame loop -------------------------------------------------------------
@@ -431,7 +459,8 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     timer.update(stamp);
     const dt = timer.getDelta();
     // While a panel covers the planet and nothing is moving, skip drawing entirely (saves battery).
-    if (!root || (panelOpen && !tweens.length)) return;
+    if (!root || contextLost || (panelOpen && !tweens.length)) return;
+    if (resizeQueued) resize();
 
     const now = performance.now(), t = timer.getElapsed();
     for (let i = tweens.length - 1; i >= 0; i--) {
@@ -466,7 +495,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     if (water) water.uTime.value = t;
     sky.update(t, reduceMotion);
 
-    if (useBloom) composer.render(); else renderer.render(scene, camera);
+    if (composer) composer.render(); else renderer.render(scene, camera);
     labelRenderer.render(scene, camera);
     checkSpeed(dt);
     if (!readySent) { readySent = true; container.classList.add('ready'); onReady?.(); }
