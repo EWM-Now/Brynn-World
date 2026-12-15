@@ -166,6 +166,7 @@ export async function currentUser(req) {
 
 // ---- making an account -----------------------------------------------------------------
 export const signupsOpen = () => settings.get().accounts?.signupsOpen !== false;
+const planetsOpen = () => settings.get().accounts?.planetsOpen !== false;
 
 /**
  * Create a citizen: user + profile (+ the Twitch/Discord identity they signed in with).
@@ -262,10 +263,10 @@ export function providersReady() {
 
 router.get('/me', async (req, res) => {
   const u = await currentUser(req);
-  if (u) return res.json({ available: true, signedIn: true, user: await me(u), providers: providersReady() });
+  if (u) return res.json({ available: true, signedIn: true, user: await me(u), providers: providersReady(), planetsOpen: planetsOpen() });
   const pending = readPending(req);
   res.json({
-    available: true, signedIn: false, signupsOpen: signupsOpen(), providers: providersReady(), avatars: AVATARS,
+    available: true, signedIn: false, signupsOpen: signupsOpen(), planetsOpen: planetsOpen(), providers: providersReady(), avatars: AVATARS,
     pending: pending ? { provider: pending.provider, username: suggestUsername(pending.username), displayName: clip(pending.displayName, 40) } : null,
   });
 });

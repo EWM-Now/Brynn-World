@@ -3,7 +3,8 @@
 // storage, so nothing is saved on the server unless the admin chooses "Use on Brynn.World".
 import '../shared/polyfills.js';
 import { createWorld, webglAvailable } from '../world/engine.js';
-import { STYLES, TERRAIN, THINGS, DEFAULT_WORLD, normalizeWorld, encodeWorld, decodeWorld } from '../world/catalog.js';
+import { DEFAULT_WORLD, normalizeWorld, encodeWorld, decodeWorld } from '../world/catalog.js';
+import { renderControls, syncControls } from './controls.js';
 import { $, $$, el } from '../shared/dom.js';
 
 const STORE = 'brynnworld:planet';
@@ -21,27 +22,13 @@ let cfg = shared || loadSaved() || normalizeWorld({ ...DEFAULT_WORLD, seed: rand
 let world = null;
 
 // ---- the panel --------------------------------------------------------------
-function check(group, item) {
-  const input = el('input', { type: 'checkbox', 'data-group': group, 'data-id': item.id });
-  return el('label', { class: 'check' }, input, el('span', { text: `${item.emoji} ${item.name}` }));
-}
-
 function renderPanel() {
-  $('#styles').replaceChildren(...STYLES.map((s) => el('button', {
-    class: 'style-btn', role: 'radio', 'data-style': s.id, title: s.name,
-    onclick: () => update({ style: s.id }),
-  }, Object.assign(el('i'), { style: `background: radial-gradient(circle at 35% 30%, ${s.swatch[2]}, ${s.swatch[0]} 55%, ${s.swatch[1]})` }), el('span', { text: s.name }))));
-  $('#terrainChecks').replaceChildren(...TERRAIN.map((t) => check('terrain', t)));
-  $('#buildingChecks').replaceChildren(...THINGS.filter((t) => t.kind === 'building').map((t) => check('things', t)));
-  $('#extraChecks').replaceChildren(...THINGS.filter((t) => t.kind === 'extra').map((t) => check('things', t)));
-  $$('.check input').forEach((input) => input.addEventListener('change', () => {
-    update({ [input.dataset.group]: { ...cfg[input.dataset.group], [input.dataset.id]: input.checked } });
-  }));
+  renderControls({ styles: $('#styles'), terrain: $('#terrainChecks'), buildings: $('#buildingChecks'), extras: $('#extraChecks') },
+    () => cfg, (patch) => update(patch));
 }
 
 function syncPanel() {
-  $$('.style-btn').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.style === cfg.style)));
-  $$('.check input').forEach((i) => { i.checked = Boolean(cfg[i.dataset.group][i.dataset.id]); });
+  syncControls($('#builder'), cfg);
   if (document.activeElement !== $('#nameInput')) $('#nameInput').value = cfg.name;
   const title = cfg.name || 'My Planet';
   $('#planetTitle').textContent = title;

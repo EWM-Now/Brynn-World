@@ -20,7 +20,7 @@ const DEFAULTS = {
     liveAnnounce: false,
     liveMessage: '✨ {name} is LIVE: **{title}** — come hang out! {url}',
   },
-  accounts: { signupsOpen: true }, // can new citizens make accounts?
+  accounts: { signupsOpen: true, planetsOpen: true }, // can new citizens make accounts / planets?
   merch: { storeUrl: '', items: [] }, // items: [{ name, price, image, url }]
   world: DEFAULT_WORLD, // the planet: style, terrain and which buildings are on it (see src/world/catalog.js)
   state: { lastAnnouncedStreamId: '' }, // internal, never shown
@@ -86,6 +86,7 @@ function clean(s) {
   s.discord.clientId = str(s.discord.clientId, 30).replace(/\D/g, '');
   s.discord.liveAnnounce = Boolean(s.discord.liveAnnounce);
   s.accounts.signupsOpen = s.accounts.signupsOpen !== false && s.accounts.signupsOpen !== 'false';
+  s.accounts.planetsOpen = s.accounts.planetsOpen !== false && s.accounts.planetsOpen !== 'false';
   s.discord.liveMessage = str(s.discord.liveMessage, 500) || DEFAULTS.discord.liveMessage;
 
   s.merch = {

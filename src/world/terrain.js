@@ -171,7 +171,7 @@ export function buildPlants(shape, pal, cfg, small) {
     const chance = T.forests ? smooth(-0.05, 0.25, m) * 0.95 + 0.03 : 0.08;
     if (rnd() > chance) continue;
     const snowy = shape.snowAt(dir.y, h, 0) > 0.4;
-    spots.push({ dir: dir.clone(), pine: snowy || h > 0.055 || cfg.style === 'frost' || rnd() < 0.3, s: 0.32 + rnd() * 0.26, yaw: rnd() * 6.3, snowy });
+    spots.push({ dir: dir.clone(), pine: snowy || h > 0.055 || cfg.style === 'frost' || (cfg.style === 'woodland' && rnd() < 0.5) || rnd() < 0.3, s: 0.32 + rnd() * 0.26, yaw: rnd() * 6.3, snowy });
   }
   if (spots.length) {
     const trunkGeo = new THREE.CylinderGeometry(0.011, 0.016, 0.08, 5).translate(0, 0.04, 0);

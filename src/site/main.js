@@ -6,6 +6,8 @@ import { $ } from '../shared/dom.js';
 import { avatarEmoji } from '../shared/avatars.js';
 
 setupPanels();
+// The ⚙️ studio link is for Brynn.World; other planets' studios come with the next update.
+if (planetSlug && planetSlug !== 'brynn') $('.admin-link').hidden = true;
 start();
 showAccount();
 

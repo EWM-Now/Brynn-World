@@ -11,6 +11,11 @@ export const STYLES = [
   { id: 'frost', name: 'Frost', swatch: ['#5fb3e8', '#e8f6ff', '#9fc4e0'] },
   { id: 'lava', name: 'Lava', swatch: ['#ff5a1f', '#3b2a2a', '#ffb347'] },
   { id: 'alien', name: 'Alien', swatch: ['#5affc8', '#7b4fd6', '#c9f26b'] },
+  { id: 'woodland', name: 'Woodland', swatch: ['#3f7a3a', '#a8743f', '#d9c27a'] },
+  { id: 'tropical', name: 'Tropical', swatch: ['#18c4c9', '#3fbf5a', '#ffe08a'] },
+  { id: 'gothic', name: 'Gothic', swatch: ['#3a1f4a', '#8a1a3a', '#b8a8c8'] },
+  { id: 'celestial', name: 'Celestial', swatch: ['#1a2a6a', '#f2c94c', '#c8d8ff'] },
+  { id: 'cyberpunk', name: 'Cyberpunk', swatch: ['#ff2bd6', '#1a1036', '#2bf0ff'] },
 ];
 
 export const TERRAIN = [

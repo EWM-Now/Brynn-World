@@ -57,6 +57,56 @@ const RAW = {
     atmo: '#7dff9a', rim: '#b0ffc8', cloud: '#e8ffe8', ring: ['#5affc8', '#7b4fd6', '#c9f26b'],
     moon: ['#cfc0ff', '#8a78c8'], sky: ['#1a5a4a', '#3a1a7a', '#1a3a6a'],
   },
+  // Deep forest, mossy meadows, autumn leaves
+  woodland: {
+    deep: '#1f4a5a', shallow: '#6fa8a0', water: '#3f7f86', waterOpacity: 0.84,
+    sand: '#c9b27a', grass: '#5f8f3f', grass2: '#86a64a', forest: '#2f5a2a', desert: '#b8935a',
+    rock: '#7a6a5a', rock2: '#5a4c40', snow: '#f4f1e8',
+    leaves: ['#2f6a2f', '#3f7a35', '#c9772f', '#d9a23f', '#a8452f'], trunk: '#5a3a24',
+    flowers: ['#ffd84d', '#ffffff', '#d96a4a', '#b38bff'],
+    atmo: '#b8d98a', rim: '#d9e8b0', cloud: '#fbf7ee', ring: ['#c9b27a', '#8a6a4a', '#d9c99a'],
+    moon: ['#e8e0d0', '#b0a690'], sky: ['#2a3a5a', '#1f4a4a', '#4a3a2a'],
+  },
+  // Turquoise lagoons, white beaches, bright jungle
+  tropical: {
+    deep: '#0a6a9a', shallow: '#6ff2e8', water: '#1fc9d0', waterOpacity: 0.74,
+    sand: '#fff0c2', grass: '#3fbf5a', grass2: '#7fdc5a', forest: '#1f9a4a', desert: '#ffd98a',
+    rock: '#a88a6a', rock2: '#7f6a52', snow: '#ffffff',
+    leaves: ['#1faa4a', '#3fcf5a', '#0f8a3f', '#7fe05a'], trunk: '#8a5a34',
+    flowers: ['#ff4f7a', '#ffb02f', '#ff7ad0', '#ffffff', '#ffe14d'],
+    atmo: '#5fe8ff', rim: '#9ff4ff', cloud: '#ffffff', ring: ['#ffe9b8', '#9ff0e8', '#ffb3c8'],
+    moon: ['#fff6e0', '#d8c8a0'], sky: ['#1a5a8a', '#0f6a7a', '#6a3a7a'],
+  },
+  // Moonlit purple stone, dark red roses, a misty sky
+  gothic: {
+    deep: '#120a1f', shallow: '#4a3a6a', water: '#2a1f3f', waterOpacity: 0.9, waterGlow: '#5a2a7a', waterGlowK: 0.12,
+    sand: '#5a4a5f', grass: '#3a2f4a', grass2: '#4a3a5a', forest: '#1f1a2a', desert: '#6a5a6a',
+    rock: '#4a4258', rock2: '#2e2838', snow: '#d8d0e0',
+    leaves: ['#2a1f3a', '#3f2a4f', '#5a1f3a', '#1f1a2a'], trunk: '#1a1218',
+    flowers: ['#a81f3a', '#d8d0e0', '#5a1f6a', '#ff3a5a'],
+    atmo: '#8a5aaa', rim: '#b08ad0', cloud: '#c8c0d0', ring: ['#5a4a6a', '#8a1a3a', '#b8a8c8'],
+    moon: ['#e8e4f0', '#a8a0b8'], sky: ['#2a1a3a', '#1a1028', '#3a1a2a'],
+  },
+  // Night-blue ground, golden sands and starlight
+  celestial: {
+    deep: '#0a1240', shallow: '#4a6ad8', water: '#2a3aa8', waterOpacity: 0.86, waterGlow: '#4a6aff', waterGlowK: 0.22,
+    sand: '#f2d98a', grass: '#2a3a8a', grass2: '#3a4aa0', forest: '#1a2470', desert: '#e8c45a',
+    rock: '#c8d0ff', rock2: '#8a98e0', snow: '#ffffff',
+    leaves: ['#f2c94c', '#c8d8ff', '#ffe9a8', '#8aa0ff'], trunk: '#3a3a6a',
+    flowers: ['#f2c94c', '#ffffff', '#c8d8ff', '#ffe9a8'],
+    atmo: '#8aa8ff', rim: '#ffe9a8', cloud: '#e8eeff', ring: ['#f2c94c', '#c8d8ff', '#ffffff', '#8aa0ff'],
+    moon: ['#fff4d0', '#d8c08a'], sky: ['#1a1a5a', '#0a1a4a', '#3a2a6a'],
+  },
+  // Neon lights on dark ground
+  cyberpunk: {
+    deep: '#0a0418', shallow: '#2bf0ff', water: '#0f3a5a', waterOpacity: 0.95, waterGlow: '#2bf0ff', waterGlowK: 0.35,
+    sand: '#3a2a5a', grass: '#1a1036', grass2: '#2a1a4a', forest: '#120a26', desert: '#4a2a6a',
+    rock: '#2a2a3a', rock2: '#1a1a26', snow: '#c8f8ff',
+    leaves: ['#ff2bd6', '#2bf0ff', '#b02bff', '#f7ff2b'], trunk: '#1a1a26',
+    flowers: ['#ff2bd6', '#2bf0ff', '#f7ff2b'],
+    atmo: '#ff2bd6', rim: '#2bf0ff', cloud: '#6a5a8a', ring: ['#ff2bd6', '#2bf0ff', '#b02bff'],
+    moon: ['#c8c0e8', '#6a5a9a'], sky: ['#3a0a4a', '#0a1a4a', '#4a0a3a'],
+  },
 };
 
 const cache = {};

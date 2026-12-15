@@ -73,7 +73,7 @@ router.get('/', wrap(async (req, res) => {
   const u = await currentUser(req);
   if (!u) return res.status(401).json({ error: 'Please sign in first.' });
   const { rows } = await db.getPool().query(
-    `select p.slug, p.name, p.visibility, p.status, m.role
+    `select p.slug, p.name, p.kind, p.visibility, p.status, m.role
        from planet_members m join planets p on p.id = m.planet_id
       where m.user_id = $1 and m.role in ('owner', 'editor') order by m.role = 'owner' desc, p.name`, [u.id]);
   res.json({ planets: rows });

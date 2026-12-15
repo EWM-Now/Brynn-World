@@ -70,6 +70,7 @@ body {
   border-color: rgba(145, 70, 255, .55); background: rgba(145, 70, 255, .3); transition: transform .2s, background .2s;
 }
 .account-link:hover, .account-link:focus-visible { transform: translateY(-1px); background: rgba(145, 70, 255, .5); }
+.admin-link[hidden] + .account-link { left: 14px; } /* other people's planets have no ⚙️ */
 .account-pic { font-size: 1.15rem; }
 .account-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pill-link {

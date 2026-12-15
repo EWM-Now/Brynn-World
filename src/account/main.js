@@ -151,11 +151,19 @@ function showMe(user, providers) {
 async function showPlanets() {
   let list = [];
   try { list = (await api('GET', '/api/studio')).planets; } catch { /* none, or no database */ }
-  $('#planetsBox').hidden = list.length === 0;
+  const ownsPersonal = list.some((p) => p.role === 'owner' && p.kind === 'personal');
+  $('#planetsBox').hidden = false;
   $('#planetList').replaceChildren(...list.map((p) => el('li', { class: 'way planet-row' },
     el('span', { class: 'way-name', text: p.role === 'owner' ? '👑' : '✏️' }),
     el('a', { class: 'planet-name', href: p.slug === 'brynn' ? '/' : `/p/${p.slug}`, text: `${p.name}.World` }),
-    el('a', { class: 'btn btn-twitch small', href: `/studio/${p.slug}`, text: 'Open studio' }))));
+    // Brynn.World has its studio; other planets' studios arrive with the next update.
+    p.slug === 'brynn'
+      ? el('a', { class: 'btn btn-twitch small', href: `/studio/${p.slug}`, text: 'Open studio' })
+      : el('a', { class: 'btn btn-ghost small', href: `/p/${p.slug}`, text: 'Visit' }))),
+  ownsPersonal ? null : el('li', { class: 'way planet-row create-row' },
+    el('span', { class: 'way-name', text: '🚀' }),
+    el('span', { class: 'planet-name', text: 'Make your own planet' }),
+    el('a', { class: 'btn btn-shop small', href: '/create', text: 'Create' })));
   if (list.length && location.hash === '#planets') $('#planets').scrollIntoView();
 }
 

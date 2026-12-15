@@ -54,7 +54,9 @@
 .check input:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
 .check:has(input:checked) { border-color: rgba(95,227,196,.45); background: rgba(95,227,196,.08); }
 
-.btn.wide { width: 100%; }
+.btn.wide { width: 100%; justify-content: center; }
+.claim-btn { margin-top: 20px; }
+.claim-note { color: var(--muted); font-size: .82rem; margin: 6px 2px 0; text-align: center; }
 .builder-foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
 .builder-foot .btn { flex: 1; justify-content: center; }
 .msg { min-height: 1.4em; margin: 8px 0 0; font-weight: 700; color: var(--mint); font-size: .9rem; }

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Create your planet · Brynn.World</title>
+  <meta name="description" content="Make your own little planet: pick a name, a style and buildings, connect your Twitch and Discord, and publish it." />
+  <meta name="theme-color" content="#070a1e" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/world.css" />
+  <link rel="stylesheet" href="/css/build.css" />
+  <link rel="stylesheet" href="/css/create.css" />
+  <link rel="modulepreload" href="/dist/create.js" />
+</head>
+<body class="building">
+  <div id="world" aria-hidden="true"></div>
+  <div class="loading" id="loading" aria-hidden="true"></div>
+
+  <header class="hud-top">
+    <h1 class="world-title"><span id="planetTitle">My Planet</span>.World</h1>
+    <p class="hint" id="hint">drag to spin your planet ✨</p>
+  </header>
+
+  <a class="corner-btn back-link" href="/">← <span>Brynn.World</span></a>
+
+  <aside class="builder wizard" id="wizard" aria-label="Create your planet">
+    <div class="builder-head">
+      <h2>🚀 Create your planet</h2>
+    </div>
+    <ol class="steps-bar" id="stepsBar" aria-label="Steps">
+      <li data-go="1">Name</li><li data-go="2">Style</li><li data-go="3">Land</li><li data-go="4">Publish</li>
+    </ol>
+    <p class="problem" id="problem" role="alert" hidden></p>
+    <p class="sub" id="wizLoading">Loading…</p>
+
+    <!-- Already has a planet -->
+    <section class="step" data-step="have" hidden>
+      <p class="big-emoji">🪐</p>
+      <h3 class="step-title">You already have a planet!</h3>
+      <p class="sub" id="haveText">Everyone gets one planet for now.</p>
+      <a class="btn btn-twitch wide" id="haveLink" href="/">Visit my planet</a>
+    </section>
+
+    <!-- Paused -->
+    <section class="step" data-step="closed" hidden>
+      <p class="big-emoji">🛠️</p>
+      <h3 class="step-title">New planets are paused</h3>
+      <p class="sub">The universe is getting ready for more planets. Check back soon! You can still play with the <a href="/build/">Planet Builder</a>.</p>
+    </section>
+
+    <!-- 1. name + address -->
+    <section class="step" data-step="1" hidden>
+      <label class="field">
+        <span>Name your planet</span>
+        <input id="nameInput" maxlength="24" placeholder="e.g. Cozy Cove" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span>Its address</span>
+        <span class="slug-box"><span class="slug-pre" id="slugPre">brynn.online/p/</span><input id="slugInput" maxlength="32" placeholder="cozy-cove" autocomplete="off" spellcheck="false" autocapitalize="none" /></span>
+        <small class="slug-msg" id="slugMsg" role="status"></small>
+      </label>
+      <div class="step-nav"><span></span><button type="button" class="btn btn-twitch" data-next>Next: style →</button></div>
+    </section>
+
+    <!-- 2. style -->
+    <section class="step" data-step="2" hidden>
+      <h3>Style</h3>
+      <div class="styles" id="styles" role="radiogroup" aria-label="Planet style"></div>
+      <button type="button" class="btn btn-ghost wide" id="rerollBtn">🎲 New land shapes</button>
+      <div class="step-nav"><button type="button" class="btn btn-ghost" data-back>← Back</button><button type="button" class="btn btn-twitch" data-next>Next: land →</button></div>
+    </section>
+
+    <!-- 3. terrain + buildings -->
+    <section class="step" data-step="3" hidden>
+      <h3>Terrain</h3>
+      <div class="checks" id="terrainChecks"></div>
+      <h3>Buildings</h3>
+      <p class="hint-small">Each building opens a panel: 🎭 your stream, 📚 past streams, 🏛️ your Discord, 🕰️ your schedule, 🏡 about you, 📮 your links, 🛍️ your shop.</p>
+      <div class="checks" id="buildingChecks"></div>
+      <h3>Extras</h3>
+      <div class="checks" id="extraChecks"></div>
+      <div class="step-nav"><button type="button" class="btn btn-ghost" data-back>← Back</button><button type="button" class="btn btn-twitch" data-next>Next: publish →</button></div>
+    </section>
+
+    <!-- 4. connect + publish -->
+    <section class="step" data-step="4" hidden>
+      <p class="sub">All optional, and you can change them later.</p>
+      <label class="field">
+        <span>A short tagline</span>
+        <input id="taglineInput" maxlength="80" placeholder="e.g. Cozy streams and good vibes" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span>💜 Your Twitch channel</span>
+        <input id="twitchInput" maxlength="100" placeholder="your channel name" autocomplete="off" spellcheck="false" autocapitalize="none" />
+      </label>
+      <label class="field">
+        <span>💬 Your Discord invite link</span>
+        <input id="discordInput" maxlength="200" placeholder="https://discord.gg/…" inputmode="url" autocomplete="off" spellcheck="false" autocapitalize="none" />
+      </label>
+      <div class="publish-box">
+        <p class="sub" id="publishWho"></p>
+        <button type="button" class="btn btn-shop wide" id="publishBtn">🚀 Publish my planet</button>
+        <a class="btn btn-twitch wide" id="signinBtn" href="/account?next=/create" hidden>👤 Sign in to publish</a>
+        <p class="hint-small" id="signinNote" hidden>Your planet is saved in this browser while you sign in.</p>
+      </div>
+      <div class="step-nav"><button type="button" class="btn btn-ghost" data-back>← Back</button><span></span></div>
+    </section>
+
+    <!-- done -->
+    <section class="step" data-step="done" hidden>
+      <p class="big-emoji">🎉</p>
+      <h3 class="step-title">Your planet is live!</h3>
+      <p class="sub">Share your address with everyone:</p>
+      <p class="done-url" id="doneUrl"></p>
+      <a class="btn btn-shop wide" id="doneLink" href="/">Visit my planet</a>
+    </section>
+  </aside>
+
+  <noscript><p class="noscript">Creating a planet needs JavaScript.</p></noscript>
+  <script type="module" src="/dist/create.js"></script>
+</body>
+</html>
