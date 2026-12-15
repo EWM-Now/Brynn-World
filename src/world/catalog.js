@@ -158,6 +158,22 @@ export const PLOTS = [
   { id: 'hidden-cove', name: 'Hidden Cove', lat: -20, lon: -165 },
   { id: 'frosty-rim', name: 'Frosty Rim', lat: -55, lon: 120 },
   { id: 'dawn-point', name: 'Dawn Point', lat: 60, lon: 150 },
+  // Added with drag-to-place (Personalization step P1): more room, spread evenly between the others.
+  { id: 'aurora-peak', name: 'Aurora Peak', lat: 58, lon: -152 },
+  { id: 'meadow-gate', name: 'Meadow Gate', lat: 22, lon: -49 },
+  { id: 'pebble-beach', name: 'Pebble Beach', lat: 19, lon: -114, big: true },
+  { id: 'sunflower-rise', name: 'Sunflower Rise', lat: 14, lon: 64 },
+  { id: 'comet-crest', name: 'Comet Crest', lat: 7, lon: 124, big: true },
+  { id: 'mossy-hollow', name: 'Mossy Hollow', lat: 1, lon: -91 },
+  { id: 'honey-dell', name: 'Honey Dell', lat: -4, lon: -51 },
+  { id: 'bubble-bay', name: 'Bubble Bay', lat: -5, lon: 2, big: true },
+  { id: 'lantern-lane', name: 'Lantern Lane', lat: -19, lon: 122 },
+  { id: 'sleepy-shoal', name: 'Sleepy Shoal', lat: -20, lon: 90 },
+  { id: 'clover-field', name: 'Clover Field', lat: -22, lon: -28, big: true },
+  { id: 'snowdrop-dale', name: 'Snowdrop Dale', lat: -40, lon: 60 },
+  { id: 'driftwood-isle', name: 'Driftwood Isle', lat: -44, lon: -142, big: true },
+  { id: 'polar-perch', name: 'Polar Perch', lat: -51, lon: 173 },
+  { id: 'misty-moor', name: 'Misty Moor', lat: -56, lon: -30 },
 ];
 
 /** The plot at this position, or null. */

@@ -32,7 +32,7 @@ export function webglAvailable() {
  * mode: 'brynn' (buildings open Brynn's panels through onOpen) or 'visit' (buildings just react).
  * names: label overrides, e.g. { cottage: "🏡 Brynn's Cottage" }.
  */
-export function createWorld(container, { mode = 'visit', names = {}, onOpen, onStardust, onReady } = {}) {
+export function createWorld(container, { mode = 'visit', names = {}, onOpen, onStardust, onReady, onSelect } = {}) {
   const small = Math.min(innerWidth, innerHeight) < 700; // phones get a lighter planet
   const touch = /iPad|iPhone|iPod|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
   const highQuality = /[?&]hq\b/.test(location.search); // skips the automatic quality drop (for testing)
@@ -362,6 +362,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
       catch (e) { console.error(`Couldn't build ${b.id}`, e); }
     }
 
+    drawSpots();
     if (!built) { built = true; intro(); }
     return cfg;
   }
@@ -380,6 +381,64 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
       camera.position.copy(startDir).applyQuaternion(qt).multiplyScalar(dist * (2.6 - 1.6 * e));
       camera.lookAt(0, 0, 0);
     }, () => { flying = false; controls.enabled = true; controls.update(); });
+  }
+
+  // ---- placing: glowing spots a building can be moved to (the Planet Studio) ----
+  // placing = { spots: [{ id, lat, lon, big, state: 'free' | 'here' | 'no' }], moving: building id, onPick(spotId) }
+  let placing = null, spotGroup = null, dragging = false, dragSpot = null;
+  const spotMats = {
+    // Drawn over clouds and hills (no depth test); spots on the far side are hidden each frame instead.
+    free: new THREE.MeshBasicMaterial({ color: '#ffcc33', transparent: true, opacity: 0.95, depthWrite: false, depthTest: false }),
+    here: new THREE.MeshBasicMaterial({ color: '#ff9ad1', transparent: true, opacity: 0.95, depthWrite: false, depthTest: false }),
+    no: new THREE.MeshBasicMaterial({ color: '#c3cbee', transparent: true, opacity: 0.3, depthWrite: false, depthTest: false }),
+    edge: new THREE.MeshBasicMaterial({ color: '#0b1230', transparent: true, opacity: 0.85, depthWrite: false, depthTest: false }),
+  };
+  function drawSpots() {
+    if (spotGroup) { spotGroup.parent?.remove(spotGroup); spotGroup.traverse((o) => o.geometry?.dispose()); spotGroup = null; }
+    if (!placing || !root) return;
+    spotGroup = new THREE.Group();
+    for (const sp of placing.spots) {
+      const r = sp.big ? 0.17 : 0.12;
+      const ring = new THREE.Mesh(new THREE.RingGeometry(r * 0.6, r, 32).rotateX(-Math.PI / 2), spotMats[sp.state] || spotMats.no);
+      // a dark outline so the spot reads on any colour of ground
+      ring.add(new THREE.Mesh(new THREE.RingGeometry(r, r * 1.14, 32).rotateX(-Math.PI / 2), spotMats.edge));
+      if (sp.state === 'free') ring.add(new THREE.Mesh(new THREE.CircleGeometry(r * 0.32, 20).rotateX(-Math.PI / 2), spotMats[sp.state]));
+      ring.traverse((m) => { m.renderOrder = 20; });
+      ring.children[0].renderOrder = 19;
+      plant(ring, sp.lat, sp.lon, { lift: 0.05 });
+      root.remove(ring); spotGroup.add(ring);
+      ring.userData.spot = sp;
+    }
+    root.add(spotGroup);
+    const eye = new THREE.Vector3();
+    planetHooks.push((t) => {
+      if (!spotGroup) return;
+      eye.copy(camera.position).normalize();
+      for (const m of spotGroup.children) {
+        m.visible = m.userData.normal.dot(eye) > 0.2;
+        if (m.userData.spot.state === 'free' && dragSpot !== m.userData.spot) m.scale.setScalar(1 + Math.sin(t * 4) * (reduceMotion ? 0 : 0.08));
+      }
+    });
+  }
+  /** The free spot nearest to where the pointer touches the planet, or null. */
+  function spotUnder(x, y) {
+    if (!placing) return null;
+    ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const hit = raycaster.intersectObject(occluder, false)[0];
+    if (!hit) return null;
+    const dir = hit.point.clone().normalize();
+    let best = null, bestDot = Math.cos(14 * D2R);
+    for (const sp of placing.spots) {
+      if (sp.state !== 'free' && sp.state !== 'here') continue;
+      const d = surfaceDir(sp.lat, sp.lon).dot(dir);
+      if (d > bestDot) { best = sp; bestDot = d; }
+    }
+    return best;
+  }
+  function markSpot(sp) {
+    dragSpot = sp;
+    spotGroup?.children.forEach((m) => m.scale.setScalar(m.userData.spot === sp ? 1.6 : 1));
   }
 
   // ---- pointer: hover + click (a drag is not a click) -------------------------
@@ -403,14 +462,32 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     return null; // the bare ground
   }
 
-  canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') mouse = { x: e.clientX, y: e.clientY }; });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') mouse = { x: e.clientX, y: e.clientY };
+    if (dragging) markSpot(spotUnder(e.clientX, e.clientY));
+  });
   canvas.addEventListener('pointerleave', () => { mouse = null; setHover(null); canvas.classList.remove('pointing'); });
-  canvas.addEventListener('pointerdown', (e) => { downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  canvas.addEventListener('pointerdown', (e) => {
+    downAt = { x: e.clientX, y: e.clientY, t: performance.now() };
+    // Placing: grabbing the building that's being moved drags it instead of spinning the planet.
+    if (placing && !flying && pick(e.clientX, e.clientY)?.thing?.userData.id === placing.moving) {
+      dragging = true; controls.enabled = false; canvas.setPointerCapture?.(e.pointerId); markSpot(null);
+    }
+  });
   canvas.addEventListener('pointerup', (e) => {
     const start = downAt; downAt = null;
+    if (dragging) {
+      dragging = false; controls.enabled = true;
+      const sp = spotUnder(e.clientX, e.clientY);
+      markSpot(null);
+      if (sp && placing) placing.onPick(sp.id);
+      return;
+    }
     if (!start || flying || panelOpen) return;
     if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 6 && performance.now() - start.t < 600) {
+      if (placing) { const sp = spotUnder(e.clientX, e.clientY); if (sp) { placing.onPick(sp.id); return; } }
       const p = pick(e.clientX, e.clientY);
+      if (p?.thing && onSelect && p.thing.userData.id) onSelect(p.thing.userData.id);
       if (p?.thing) activate(p.thing);
       else if (p?.tree) bounceTree(p.tree, p.point);
     }
@@ -560,5 +637,9 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     setLive(v) { live = Boolean(v); liveHooks.forEach((fn) => fn(live)); },
     /** Move the planet on screen by x/y pixels (positive x = planet moves left). */
     setShift(x, y = 0) { shift.tx = x; shift.ty = y; },
+    /** Show spots a building can move to (tap one, or drag the building onto one); null hides them. */
+    setPlacing(p) { placing = p || null; dragging = false; controls.enabled = !flying; drawSpots(); },
+    /** Turn the camera to look at a spot, without opening anything. */
+    look(lat, lon) { if (!flying) flyTo(surfaceDir(lat, lon), homeDistance() * 0.85, null, { tilt: 0 }); },
   };
 }

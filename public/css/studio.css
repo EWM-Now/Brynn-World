@@ -35,7 +35,7 @@
 .bmain input { font: 800 1rem var(--font-sign); }
 .floaty { color: var(--muted); font-size: .8rem; font-weight: 700; padding-left: 4px; }
 .bbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-.bbtns .danger { grid-column: span 2; justify-self: center; }
+.bbtns .danger:nth-child(odd) { grid-column: span 2; justify-self: center; }
 .icon-btn.danger:hover { background: var(--red); color: var(--ink); border-color: var(--ink); }
 .studio .icon-btn { width: 34px; height: 34px; }
 .studio .icon-btn .icon { width: 18px; height: 18px; }
@@ -83,3 +83,34 @@
 }
 .interest-chips button[aria-pressed="true"] { background: var(--yellow); border-color: var(--ink); color: var(--ink); }
 .interest-chips button:disabled { opacity: 0.4; cursor: default; }
+
+/* Personalization P1: undo / redo, moving buildings on the planet, history & layouts */
+.builder-head { gap: 8px; }
+.builder-head h2 { margin-right: auto; font-size: 1.3rem; white-space: nowrap; }
+.history-btns { display: inline-flex; gap: 4px; }
+.history-btns .icon-btn { width: 34px; height: 34px; }
+.history-btns .icon-btn:disabled, .icon-btn:disabled { opacity: .4; cursor: default; }
+.icon-btn.on { background: var(--yellow); color: var(--ink); border-color: var(--ink); }
+.brow.moving { outline: 3px solid var(--yellow); outline-offset: -3px; }
+.brow.picked { animation: picked 1.2s ease-out; }
+@keyframes picked { 0%, 40% { box-shadow: 0 0 0 3px var(--pink); } 100% { box-shadow: 0 0 0 3px transparent; } }
+.placing-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 10px 12px;
+  border-radius: 14px; background: var(--yellow); color: var(--ink); border: 2px solid var(--ink); font: 800 .9rem var(--font-sign); }
+.placing-bar span { flex: 1; }
+.placing-bar .btn { min-height: 34px; color: var(--ink); border-color: var(--ink); background: var(--cream); }
+.pane h3 .icon { color: var(--yellow); }
+.vhead { margin: 14px 0 6px; font: 800 .95rem var(--font-sign); color: var(--cream); }
+.vhead small { color: var(--muted); font-weight: 600; }
+.versions { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6px; }
+.vrow { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 14px; background: var(--space-3); }
+.vmain { flex: 1; min-width: 0; display: grid; }
+.vmain b { font: 800 .95rem var(--font-sign); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vmain small { color: var(--muted); font-size: .8rem; }
+.vrow .btn.small { min-height: 34px; padding: 4px 14px; }
+.vempty { color: var(--muted); font-size: .9rem; padding: 4px 2px; }
+html.calm .brow.picked { animation: none; }
+@media (max-width: 899px) {
+  .builder-head h2 { font-size: 1.12rem; }
+  .builder-head h2 .icon { display: none; }
+  .builder-head .chip { font-size: .72rem; padding: 4px 8px; }
+}

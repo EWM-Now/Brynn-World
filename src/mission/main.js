@@ -229,6 +229,7 @@ $('#reserveForm').addEventListener('submit', async (e) => {
 // ---- activity log --------------------------------------------------------------------------------------------------
 const ACTIONS = {
   'planet.create': 'made the planet', 'planet.publish': 'published changes', 'planet.draft_discarded': 'threw away a draft',
+  'planet.layout_saved': 'saved a layout', 'planet.layout_removed': 'removed a layout', 'planet.version_restored': 'loaded an old version into the draft',
   'planet.visibility': 'changed who can visit', 'planet.settings_saved': 'saved settings', 'planet.copied_from_settings': 'copied Brynn.World into the database',
   'team.add': 'added to the team', 'team.remove': 'removed from the team',
   'mission.planet_suspend': 'took a planet down', 'mission.planet_restore': '↩ put a planet back',

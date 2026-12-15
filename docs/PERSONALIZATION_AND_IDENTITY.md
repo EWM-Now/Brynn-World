@@ -104,10 +104,10 @@ The two briefs and the Phase 2 plan touch the same screens. The universe map and
 
 | # | Step | Brief |
 |---|---|---|
-| D1 | **Pick the art direction** (on the canvas) | Identity 12.1–12.6 |
-| D2 | **Design system foundations**: tokens (colour, type, spacing), self-hosted fonts, a drawn icon set to replace emoji, shared CSS for every page, sound/motion/performance controls | Identity 12.7, 9 |
-| D3 | **Re-skin the existing pages** in the new system (no features change): homepage HUD, building panels, Studio → "Planet Workshop", account → "Cosmic Passport", Mission Control | Identity 6 |
-| P1 | **Workshop basics**: undo/redo, finer rotation, drag-to-place on server-checked spots, version history + restore, named layouts | Personalization 1 |
+| D1 ✓ | **Pick the art direction** (on the canvas) | Identity 12.1–12.6 |
+| D2 ✓ | **Design system foundations**: tokens (colour, type, spacing), self-hosted fonts, a drawn icon set to replace emoji, shared CSS for every page, sound/motion/performance controls | Identity 12.7, 9 |
+| D3 ✓ | **Re-skin the existing pages** in the new system (no features change): homepage HUD, building panels, Studio → "Planet Workshop", account → "Cosmic Passport", Mission Control | Identity 6 |
+| P1 ✓ | **Workshop basics** (done): undo/redo, finer rotation, drag-to-place on server-checked spots, version history + restore, named layouts | Personalization 1 |
 | P2 | **Themes as real environments**: catalog registry + theme presets; the 11 styles become presets; add the first new ones (e.g. Cherry Blossom, Autumn Hollow, Desert Frontier, Oceanic) with their own vegetation and props, not just colours | Personalization 2 |
 | P3 | **Terrain, water and sky**: colours, ring styles, up to 3 moons, cloud amount, weather (snow, rain, petals), time of day, ambient sound | Personalization 3 |
 | P4 | **Building looks**: split function from appearance; 2–3 styles per building, colours, painted signs on the buildings | Personalization 4 |
@@ -122,4 +122,4 @@ Each step ships on its own and leaves Brynn.World working exactly as before.
 
 1. ~~Art direction~~: decided, D · Pocket Planets.
 2. **Order:** design first (D1–D3), then personalization (P1–P6), then back to Phase 2 discovery. Or keep Phase 2 discovery first.
-3. **Placement:** keep a fixed set of spots that planets can use (simple and fair, easy to check) but let people drag between them and add many more spots; or fully free placement (more freedom, harder to keep tidy and to check on the server). Recommended: more spots + drag.
+3. ~~Placement~~: decided with P1, more spots + drag (38 server-checked spots; tap or drag onto one). Was: keep a fixed set of spots that planets can use (simple and fair, easy to check) but let people drag between them and add many more spots; or fully free placement (more freedom, harder to keep tidy and to check on the server). Recommended: more spots + drag.

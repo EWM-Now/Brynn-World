@@ -3,10 +3,10 @@
 // The server checks everything again; this page only helps people get it right first time.
 import '../shared/polyfills.js';
 import { createWorld, webglAvailable } from '../world/engine.js';
-import { THINGS, TYPES, PLOTS, plotAt, floats, needsBigPlot, normalizeWorld } from '../world/catalog.js';
+import { THINGS, TYPES, PLOTS, STYLES, plotAt, floats, needsBigPlot, normalizeWorld } from '../world/catalog.js';
 import { renderControls, syncControls } from '../build/controls.js';
 import { avatarEmoji } from '../shared/avatars.js';
-import { $, $$, el } from '../shared/dom.js';
+import { $, $$, el, timeAgo } from '../shared/dom.js';
 import { icon, TYPE_ICON } from '../shared/icons.js';
 
 const slug = location.pathname.match(/^\/studio\/([a-z0-9-]+)\/?$/i)?.[1]?.toLowerCase() || '';
@@ -36,7 +36,7 @@ function flash(id, text, err = false) {
 // ---- the little status chip: saved / unpublished / saving ---------------------------
 function chip(state) {
   const c = $('#saveChip');
-  const text = { saving: 'Saving…', draft: '● Not published yet', live: '✓ Published', error: '⚠ Not saved' }[state];
+  const text = { saving: 'Saving…', draft: '● Unpublished', live: '✓ Published', error: '⚠ Not saved' }[state];
   c.textContent = text; c.className = `chip ${state}`;
   $('#publishBtn').disabled = state === 'live' || state === 'saving';
   $('#discardBtn').disabled = state === 'live';
@@ -44,7 +44,8 @@ function chip(state) {
 
 // ---- saving the draft --------------------------------------------------------------------
 let saveTimer = null, saving = null, dirty = false;
-function changed({ rebuild = true } = {}) {
+function changed({ rebuild = true, key = null } = {}) {
+  remember(key);
   dirty = true;
   chip('saving');
   clearTimeout(saveTimer);
@@ -74,6 +75,44 @@ addEventListener('pagehide', () => {
   fetch(`/api/studio/${slug}/draft`, { method: 'PUT', keepalive: true, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ draft }) });
 });
 
+// ---- undo / redo (kept in this browser; the server only sees each result, checked as usual) --------
+// Each change keeps a copy of the draft from before it. Typing in one box counts as one step.
+const MAX_HISTORY = 100;
+let past = [], future = [], current = null, lastKey = null, lastAt = 0;
+function historyButtons() {
+  $('#undoBtn').disabled = !past.length;
+  $('#redoBtn').disabled = !future.length;
+}
+function remember(key) {
+  const now = JSON.stringify(draft);
+  if (current === null || now === current) { current = now; return; }
+  const sameRun = key && key === lastKey && performance.now() - lastAt < 1500;
+  if (!sameRun) { past.push(current); if (past.length > MAX_HISTORY) past.shift(); }
+  future = []; current = now; lastKey = key; lastAt = performance.now();
+  historyButtons();
+}
+function resetHistory() { past = []; future = []; current = JSON.stringify(draft); lastKey = null; historyButtons(); }
+function applyState(json) {
+  stopPlacing();
+  draft = JSON.parse(json); current = json; lastKey = null;
+  fillForm();
+  dirty = true; chip('saving');
+  clearTimeout(saveTimer); saveTimer = setTimeout(save, 700);
+  rebuild3D(); historyButtons();
+}
+function undo() { if (!past.length) return; future.push(current); applyState(past.pop()); flash('#footMsg', 'Undone.'); }
+function redo() { if (!future.length) return; past.push(current); applyState(future.pop()); flash('#footMsg', 'Redone.'); }
+$('#undoBtn').addEventListener('click', undo);
+$('#redoBtn').addEventListener('click', redo);
+addEventListener('keydown', (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || $('#editor').hidden) return;
+  const k = e.key.toLowerCase();
+  if (k !== 'z' && k !== 'y') return;
+  if (e.target.closest?.('input, textarea, select')) return; // text boxes undo their own typing
+  e.preventDefault();
+  if (k === 'y' || e.shiftKey) redo(); else undo();
+});
+
 // ---- 3D preview -------------------------------------------------------------------------------
 function rebuild3D(focus) {
   if (!world) return;
@@ -91,6 +130,7 @@ function refreshTitle() {
 
 // ---- tabs ------------------------------------------------------------------------------------
 function showTab(name) {
+  if (name !== 'buildings') stopPlacing();
   $$('#tabs [data-tab]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
   $$('.pane').forEach((p) => { p.hidden = p.dataset.pane !== name; });
   if (name === 'shop') drawShop();
@@ -104,7 +144,7 @@ const hiddenBox = () => el('div');
 renderControls({ styles: $('#styles'), terrain: $('#terrainChecks'), buildings: hiddenBox(), extras: hiddenBox() },
   () => draft.world, (patch) => { draft.world = normalizeWorld({ ...draft.world, ...patch }); syncControls($('#studio'), draft.world); changed(); });
 $('#rerollBtn').addEventListener('click', () => { draft.world = { ...draft.world, seed: randomSeed() }; changed(); });
-$('#nameInput').addEventListener('input', (e) => { draft.name = e.target.value; draft.world = { ...draft.world, name: e.target.value.trim().slice(0, 24) }; changed({ rebuild: false }); });
+$('#nameInput').addEventListener('input', (e) => { draft.name = e.target.value; draft.world = { ...draft.world, name: e.target.value.trim().slice(0, 24) }; changed({ rebuild: false, key: 'name' }); });
 
 // ---- Buildings ------------------------------------------------------------------------------------
 const plotOf = (b) => (b.plot ? PLOTS.find((p) => p.id === b.plot) : plotAt(b.lat, b.lon));
@@ -123,7 +163,7 @@ function drawBuildings() {
   $('#blist').replaceChildren(...draft.buildings.map((b) => {
     const type = TYPES[b.type];
     const name = el('input', { value: b.name, maxlength: 40, 'aria-label': `${type.name} name` });
-    name.addEventListener('input', () => { b.name = name.value; changed({ rebuild: false }); });
+    name.addEventListener('input', () => { b.name = name.value; changed({ rebuild: false, key: `bname:${b.id}` }); });
     name.addEventListener('change', () => rebuild3D(b.id));
     let where;
     if (floats(b.type)) {
@@ -137,17 +177,71 @@ function drawBuildings() {
       where.addEventListener('change', () => { setPlot(b, PLOTS.find((p) => p.id === where.value)); drawBuildings(); changed({ rebuild: false }); rebuild3D(b.id); });
     }
     const turn = (deg) => () => { b.rotation = ((Number(b.rotation) || 0) + deg + 540) % 360 - 180; changed({ rebuild: false }); rebuild3D(b.id); };
-    return el('li', { class: 'brow' },
+    const moving = movingId === b.id;
+    return el('li', { class: `brow${moving ? ' moving' : ''}`, 'data-id': b.id },
       el('span', { class: 'bemoji', title: type.name }, icon(TYPE_ICON[type.id] || 'star')),
       el('div', { class: 'bmain' }, name, where),
       el('div', { class: 'bbtns' },
-        !floats(b.type) && el('button', { type: 'button', class: 'icon-btn', title: 'Turn left', 'aria-label': `Turn ${b.name} left`, onclick: turn(-45) }, '↺'),
-        !floats(b.type) && el('button', { type: 'button', class: 'icon-btn', title: 'Turn right', 'aria-label': `Turn ${b.name} right`, onclick: turn(45) }, '↻'),
+        !floats(b.type) && el('button', { type: 'button', class: 'icon-btn', title: `Turn left ${TURN_STEP}°`, 'aria-label': `Turn ${b.name} left`, onclick: turn(-TURN_STEP) }, icon('turnLeft')),
+        !floats(b.type) && el('button', { type: 'button', class: 'icon-btn', title: `Turn right ${TURN_STEP}°`, 'aria-label': `Turn ${b.name} right`, onclick: turn(TURN_STEP) }, icon('turnRight')),
+        !floats(b.type) && world && el('button', { type: 'button', class: `icon-btn${moving ? ' on' : ''}`, title: 'Move it on the planet', 'aria-label': `Move ${b.name} on the planet`, 'aria-pressed': String(moving),
+          onclick: () => (moving ? stopPlacing() : startPlacing(b)) }, icon('move')),
         el('button', { type: 'button', class: 'icon-btn danger', title: 'Take away', 'aria-label': `Take away ${b.name}`, onclick: () => {
+          if (movingId === b.id) stopPlacing();
           draft.buildings = draft.buildings.filter((x) => x !== b); drawBuildings(); changed();
         } }, icon('close'))));
   }));
   drawAddOptions();
+}
+
+// ---- moving a building on the planet: tap a glowing spot, or drag the building onto one --------------
+const TURN_STEP = 15;
+let movingId = null;
+function spotsFor(b) {
+  const used = takenPlots(b), here = plotOf(b);
+  return PLOTS.map((p) => ({
+    id: p.id, lat: p.lat, lon: p.lon, big: Boolean(p.big),
+    state: p.id === here?.id ? 'here' : used.has(p.id) || !fits(b.type, p) ? 'no' : 'free',
+  }));
+}
+function startPlacing(b) {
+  if (!world) return;
+  movingId = b.id;
+  world.setPlacing({
+    spots: spotsFor(b), moving: b.id,
+    onPick: (spotId) => {
+      const target = draft.buildings.find((x) => x.id === movingId), plot = PLOTS.find((p) => p.id === spotId);
+      stopPlacing();
+      if (!target || !plot || plotOf(target)?.id === plot.id) return;
+      setPlot(target, plot);
+      drawBuildings();
+      changed({ rebuild: false });
+      rebuild3D(target.id);
+      flash('#footMsg', `${target.name} moved to ${plot.name}.`);
+    },
+  });
+  if (b.lat !== null) world.look(b.lat, b.lon);
+  $('#placingText').textContent = `Moving ${b.name}: tap a yellow spot, or drag it onto one.`;
+  $('#placingBar').hidden = false;
+  drawBuildings();
+}
+function stopPlacing() {
+  if (!movingId) return;
+  movingId = null;
+  world?.setPlacing(null);
+  $('#placingBar').hidden = true;
+  drawBuildings();
+}
+$('#placingDone').addEventListener('click', stopPlacing);
+addEventListener('keydown', (e) => { if (e.key === 'Escape') stopPlacing(); });
+/** A building was tapped on the planet: show its row. */
+function selectBuilding(id) {
+  if (movingId || $('#editor').hidden) return;
+  const row = $$('#blist [data-id]').find((r) => r.dataset.id === id);
+  if (!row) return;
+  showTab('buildings');
+  row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  row.classList.remove('picked'); void row.offsetWidth; row.classList.add('picked');
 }
 
 function freePlotFor(type) {
@@ -187,12 +281,12 @@ $('#addBtn').addEventListener('click', () => {
 });
 
 // ---- About & links -------------------------------------------------------------------------------
-const bindText = (sel, key) => $(sel).addEventListener('input', (e) => { draft[key] = e.target.value; changed({ rebuild: false }); });
+const bindText = (sel, key) => $(sel).addEventListener('input', (e) => { draft[key] = e.target.value; changed({ rebuild: false, key }); });
 bindText('#taglineInput', 'tagline');
 bindText('#aboutInput', 'about');
 bindText('#twitchInput', 'twitch');
 bindText('#discordInput', 'discord');
-$$('[data-social]').forEach((i) => i.addEventListener('input', () => { draft.socials = { ...draft.socials, [i.dataset.social]: i.value }; changed({ rebuild: false }); }));
+$$('[data-social]').forEach((i) => i.addEventListener('input', () => { draft.socials = { ...draft.socials, [i.dataset.social]: i.value }; changed({ rebuild: false, key: `social:${i.dataset.social}` }); }));
 
 // ---- Galaxy & interests (help people find this planet) --------------------------------------------------
 function drawFindMe() {
@@ -218,7 +312,7 @@ function drawFindMe() {
 $('#galaxySelect').addEventListener('change', (e) => { draft.galaxy = e.target.value; drawFindMe(); changed({ rebuild: false }); });
 
 // ---- Shop ---------------------------------------------------------------------------------------------
-$('#storeInput').addEventListener('input', (e) => { draft.merch = { ...draft.merch, storeUrl: e.target.value }; changed({ rebuild: false }); });
+$('#storeInput').addEventListener('input', (e) => { draft.merch = { ...draft.merch, storeUrl: e.target.value }; changed({ rebuild: false, key: 'store' }); });
 function drawShop() {
   const hasShop = draft.buildings.some((b) => b.type === 'merch');
   $('#shopNote').textContent = hasShop ? 'These show in your Merch Shop building.'
@@ -227,7 +321,7 @@ function drawShop() {
   $('#ilist').replaceChildren(...draft.merch.items.map((it, i) => {
     const field = (key, label, attrs = {}) => {
       const input = el('input', { value: it[key] || '', placeholder: label, 'aria-label': label, autocomplete: 'off', ...attrs });
-      input.addEventListener('input', () => { it[key] = input.value; changed({ rebuild: false }); });
+      input.addEventListener('input', () => { it[key] = input.value; changed({ rebuild: false, key: `item:${i}:${key}` }); });
       return input;
     };
     return el('li', { class: 'irow' },
@@ -254,7 +348,54 @@ function drawSettings() {
   $('#visNote').textContent = isOwner() ? 'This changes straight away (no need to publish).' : 'Only the owner can change this.';
   $('#teamForm').hidden = !isOwner();
   loadTeam();
+  loadVersions();
 }
+
+// ---- history & layouts (Settings tab) ---------------------------------------------------------------------
+const when = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+async function loadVersions() {
+  try { drawVersions(await api('GET', `/api/studio/${slug}/versions`)); } catch (e) { flash('#versionMsg', e.message, true); }
+}
+function versionRow(v) {
+  const title = v.kind === 'named' ? v.name : when(v.createdAt);
+  const sub = [v.kind === 'named' ? timeAgo(v.createdAt) : '', `${v.buildings} building${v.buildings === 1 ? '' : 's'}`, STYLES.find((st) => st.id === v.style)?.name || '', v.by ? `by @${v.by}` : '']
+    .filter(Boolean).join(' · ');
+  return el('li', { class: 'vrow' },
+    el('div', { class: 'vmain' }, el('b', { text: title }), el('small', { text: sub })),
+    el('button', { type: 'button', class: 'btn btn-ghost small', 'aria-label': `Load ${title}`, onclick: () => restoreVersion(v, title) }, 'Load'),
+    v.kind === 'named' && el('button', { type: 'button', class: 'icon-btn danger', title: 'Remove', 'aria-label': `Remove ${title}`, onclick: () => removeLayout(v) }, icon('close')));
+}
+function drawVersions(r) {
+  $('#namedCount').textContent = `(${r.named.length} of ${r.maxNamed})`;
+  $('#namedList').replaceChildren(...(r.named.length ? r.named.map(versionRow) : [el('li', { class: 'vempty', text: 'None yet.' })]));
+  $('#publishedList').replaceChildren(...(r.published.length ? r.published.map(versionRow)
+    : [el('li', { class: 'vempty', text: 'Your next publish will be kept here.' })]));
+  $('#layoutForm button').disabled = r.named.length >= r.maxNamed;
+}
+async function restoreVersion(v, title) {
+  if (!confirm(`Load "${title}" into your draft?\n\nVisitors won't see it until you publish, and you can undo it.`)) return;
+  await save();
+  try {
+    const r = await api('POST', `/api/studio/${slug}/versions/${v.id}/restore`);
+    load(r.draft, true, { keepHistory: true });
+    flash('#versionMsg', r.note || 'Loaded into your draft. Publish when you\'re happy with it.');
+  } catch (e) { flash('#versionMsg', e.message, true); }
+}
+async function removeLayout(v) {
+  if (!confirm(`Remove the layout "${v.name}"?`)) return;
+  try { drawVersions(await api('DELETE', `/api/studio/${slug}/versions/${v.id}`)); flash('#versionMsg', 'Layout removed.'); } catch (e) { flash('#versionMsg', e.message, true); }
+}
+$('#layoutForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('#layoutName').value.trim();
+  if (!name) return $('#layoutName').focus();
+  await save();
+  try {
+    drawVersions(await api('POST', `/api/studio/${slug}/versions`, { name }));
+    $('#layoutName').value = '';
+    flash('#versionMsg', `Saved "${name}".`);
+  } catch (err) { flash('#versionMsg', err.message, true); }
+});
 $$('#visBox input').forEach((r) => r.addEventListener('change', async () => {
   try {
     const res = await api('PUT', `/api/studio/${slug}/visibility`, { visibility: r.value });
@@ -302,29 +443,40 @@ $('#publishBtn').addEventListener('click', async () => {
   $('#publishBtn').disabled = true;
   try {
     const r = await api('POST', `/api/studio/${slug}/publish`);
-    load(r.draft, false);
+    load(r.draft, false, { keepHistory: true });
     flash('#footMsg', 'Published! Visitors see your changes now.');
+    if (!$('[data-pane=settings]').hidden) loadVersions();
   } catch (e) { problem(e.message); chip('draft'); }
 });
 $('#discardBtn').addEventListener('click', async () => {
-  if (!confirm('Undo every change since you last published?')) return;
+  if (!confirm('Go back to your published planet? (You can still undo this.)')) return;
+  stopPlacing();
   clearTimeout(saveTimer); dirty = false;
   if (saving) await saving;
   try {
     const r = await api('POST', `/api/studio/${slug}/discard`);
-    load(r.draft, false);
+    load(r.draft, false, { keepHistory: true });
     flash('#footMsg', 'Back to your published planet.');
   } catch (e) { problem(e.message); }
 });
 
 // ---- loading -------------------------------------------------------------------------------------------------------
-function load(d, changes) {
+function load(d, changes, { keepHistory = false } = {}) {
+  stopPlacing();
   draft = structuredClone(d);
   draft.socials = { ...Object.fromEntries(SOCIALS.map((k) => [k, ''])), ...draft.socials };
   draft.merch = { storeUrl: draft.merch?.storeUrl || '', items: Array.isArray(draft.merch?.items) ? draft.merch.items : [] };
   draft.interests = Array.isArray(draft.interests) ? draft.interests : [];
   draft.galaxy = draft.galaxy || '';
   hasChanges = changes;
+  fillForm();
+  problem('');
+  chip(hasChanges ? 'draft' : 'live');
+  rebuild3D();
+  if (keepHistory) remember(null); else resetHistory();
+}
+/** Put the draft into every box on every tab. */
+function fillForm() {
   $('#nameInput').value = draft.name;
   $('#taglineInput').value = draft.tagline;
   $('#aboutInput').value = draft.about;
@@ -336,9 +488,6 @@ function load(d, changes) {
   drawShop();
   drawFindMe();
   refreshTitle();
-  problem('');
-  chip(hasChanges ? 'draft' : 'live');
-  rebuild3D();
 }
 
 function gate(kind, text) {
@@ -368,6 +517,7 @@ async function start() {
   }
   $('#gate').hidden = true;
   $('#editor').hidden = false;
+  $('#historyBtns').hidden = false;
   $('#previewBtn').href = `/p/${slug}?preview=1`;
   if (info.draft.invalid) problem('Something in your draft needs fixing before you can publish. Check each tab.');
   load(info.draft, info.hasChanges);
@@ -377,7 +527,7 @@ async function start() {
 if (webglAvailable()) {
   try {
     document.body.classList.add('webgl');
-    world = createWorld($('#world'), { mode: 'visit', onReady: () => $('#loading').classList.add('done') });
+    world = createWorld($('#world'), { mode: 'visit', onSelect: selectBuilding, onReady: () => $('#loading').classList.add('done') });
     const shift = () => world.setShift(wide() ? 210 : 0, wide() ? 0 : innerHeight * 0.2);
     shift();
     addEventListener('resize', shift);

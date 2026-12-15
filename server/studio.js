@@ -7,6 +7,10 @@
 //   POST   /api/studio/:slug/discard      throw the draft away (editor+)
 //   GET    /api/studio/:slug/preview      the draft in the shape the planet page reads (editor+)
 //   PUT    /api/studio/:slug/visibility   public / private (owner only; takes effect straight away)
+//   GET    /api/studio/:slug/versions     past publishes and named layouts (editor+)
+//   POST   /api/studio/:slug/versions     save the draft as a named layout (editor+)
+//   POST   /api/studio/:slug/versions/:id/restore   copy a version into the draft (editor+; never straight to live)
+//   DELETE /api/studio/:slug/versions/:id  remove a named layout (editor+; publish copies are always kept)
 //
 // Who may do what comes from roles.onPlanet (planet_members in the database), never from the
 // browser. Every field is checked here again. Brynn.World isn't edited here: it keeps its admin page.
@@ -22,6 +26,8 @@ import { listGalaxies, galaxyForTeam, GALAXY_SLUG_RE } from './galaxies.js';
 import { TYPES, THINGS, PLOTS, plotAt, floats, needsBigPlot, normalizeWorld } from '../src/world/catalog.js';
 
 export const MAX_STUDIO_BUILDINGS = 24;
+export const MAX_NAMED_LAYOUTS = 10;
+const VERSIONS_SHOWN = 30;
 const SOCIALS = ['youtube', 'tiktok', 'instagram', 'x'];
 
 class Problem extends Error {
@@ -258,6 +264,9 @@ router.post('/:slug/publish', onPlanet('editor'), notFlagship, wrap(async (req, 
     await client.query(
       `update buildings set active = false, updated_at = now() where planet_id = $1 and active and not (slot = any($2::text[]))`,
       [req.planet.id, d.buildings.map((b) => b.id)]);
+    // Keep a copy of what just went live (history: restore it later into the draft).
+    await client.query(`insert into planet_versions (planet_id, kind, snapshot, created_by) values ($1, 'publish', $2, $3)`,
+      [req.planet.id, d, userId]);
     await audit(client, req, 'planet.publish', { name: d.name, buildings: d.buildings.length, style: d.world.style, galaxy: d.galaxy, interests: d.interests });
     await client.query('commit');
     res.json({ ok: true, hasChanges: false, draft: await publishedDraft(req.planet.id, db.getPool()), url: `/p/${req.planet.slug}` });
@@ -267,6 +276,89 @@ router.post('/:slug/publish', onPlanet('editor'), notFlagship, wrap(async (req, 
   } finally {
     client.release();
   }
+}));
+
+// ---- versions: past publishes and named layouts --------------------------------------------------------
+const summary = (snap) => ({
+  style: snap?.world?.style || '', buildings: Array.isArray(snap?.buildings) ? snap.buildings.length : 0, planetName: snap?.name || '',
+});
+async function listVersions(q, planetId) {
+  const { rows } = await q.query(
+    `(select v.id, v.kind, v.name, v.snapshot, v.created_at, pr.username from planet_versions v
+        left join profiles pr on pr.user_id = v.created_by where v.planet_id = $1 and v.kind = 'named' order by v.created_at desc)
+     union all
+     (select v.id, v.kind, v.name, v.snapshot, v.created_at, pr.username from planet_versions v
+        left join profiles pr on pr.user_id = v.created_by where v.planet_id = $1 and v.kind = 'publish' order by v.created_at desc limit $2)`,
+    [planetId, VERSIONS_SHOWN]);
+  const out = rows.map((r) => ({ id: String(r.id), kind: r.kind, name: r.name, createdAt: r.created_at, by: r.username || null, ...summary(r.snapshot) }));
+  return { named: out.filter((v) => v.kind === 'named'), published: out.filter((v) => v.kind === 'publish'), maxNamed: MAX_NAMED_LAYOUTS };
+}
+const VERSION_ID_RE = /^[1-9][0-9]{0,15}$/;
+
+router.get('/:slug/versions', onPlanet('editor'), notFlagship, wrap(async (req, res) => {
+  res.json(await listVersions(db.getPool(), req.planet.id));
+}));
+
+router.post('/:slug/versions', onPlanet('editor'), notFlagship, jsonOnly, wrap(async (req, res) => {
+  const name = line(req.body?.name, 40);
+  if (name.length < 1) return res.status(400).json({ error: 'Give the layout a name.' });
+  if (hasBlocked(name)) return res.status(400).json({ error: 'Please pick a different name.' });
+  const client = await db.getPool().connect();
+  try {
+    await client.query('begin');
+    const { rows: [p] } = await client.query('select draft from planets where id = $1 for update', [req.planet.id]);
+    const { rows: [c] } = await client.query(`select count(*)::int as n from planet_versions where planet_id = $1 and kind = 'named'`, [req.planet.id]);
+    if (c.n >= MAX_NAMED_LAYOUTS) {
+      await client.query('rollback');
+      return res.status(400).json({ error: `You can keep up to ${MAX_NAMED_LAYOUTS} named layouts. Remove one first.` });
+    }
+    const stored = storedDraft(p.draft);
+    const snap = stored && !stored.invalid ? await withDiscovery(stored, req.planet.id, client) : await publishedDraft(req.planet.id, client);
+    await client.query(`insert into planet_versions (planet_id, kind, name, snapshot, created_by) values ($1, 'named', $2, $3, $4)`,
+      [req.planet.id, name, snap, req.access.user?.id || null]);
+    await audit(client, req, 'planet.layout_saved', { name });
+    await client.query('commit');
+  } catch (e) {
+    await client.query('rollback').catch(() => {});
+    throw e;
+  } finally {
+    client.release();
+  }
+  res.json({ ok: true, ...(await listVersions(db.getPool(), req.planet.id)) });
+}));
+
+router.post('/:slug/versions/:id/restore', onPlanet('editor'), notFlagship, wrap(async (req, res) => {
+  if (!VERSION_ID_RE.test(req.params.id)) return res.status(404).json({ error: 'That version isn\'t here any more.' });
+  const pool = db.getPool();
+  const { rows: [v] } = await pool.query('select kind, name, snapshot, created_at from planet_versions where id = $1 and planet_id = $2', [req.params.id, req.planet.id]);
+  if (!v) return res.status(404).json({ error: 'That version isn\'t here any more.' });
+  let draft, note = '';
+  try {
+    // Checked again with today's rules (an old copy can't bring back something no longer allowed).
+    draft = await withDiscovery(cleanDraft(v.snapshot), req.planet.id, pool);
+  } catch (e) {
+    if (e instanceof Problem) return res.status(400).json({ error: `That version can't be used any more: ${e.message}` });
+    throw e;
+  }
+  try { await checkGalaxy(pool, req.planet.id, draft.galaxy); } catch {
+    // The galaxy it was in is gone or not open to this planet now: keep the current one.
+    const live = await publishedDraft(req.planet.id, pool);
+    draft.galaxy = live.galaxy; note = 'Its galaxy isn\'t available now, so your current galaxy was kept.';
+  }
+  const { rows: [r] } = await pool.query(
+    `update planets set draft = $2, draft_updated_at = now(), draft_updated_by = $3 where id = $1 returning draft_updated_at`,
+    [req.planet.id, draft, req.access.user?.id || null]);
+  await audit(pool, req, 'planet.version_restored', { version: req.params.id, kind: v.kind });
+  res.json({ ok: true, draft, hasChanges: true, draftUpdatedAt: r.draft_updated_at, note });
+}));
+
+router.delete('/:slug/versions/:id', onPlanet('editor'), notFlagship, wrap(async (req, res) => {
+  if (!VERSION_ID_RE.test(req.params.id)) return res.status(404).json({ error: 'That layout isn\'t here any more.' });
+  const pool = db.getPool();
+  const { rowCount } = await pool.query(`delete from planet_versions where id = $1 and planet_id = $2 and kind = 'named'`, [req.params.id, req.planet.id]);
+  if (!rowCount) return res.status(404).json({ error: 'Only named layouts can be removed. Published versions are always kept.' });
+  await audit(pool, req, 'planet.layout_removed', { version: req.params.id });
+  res.json({ ok: true, ...(await listVersions(pool, req.planet.id)) });
 }));
 
 router.put('/:slug/visibility', onPlanet('owner'), notFlagship, jsonOnly, wrap(async (req, res) => {
