@@ -244,6 +244,23 @@ app.get(['/admin', '/admin/', '/admin/index.html'], page('admin/index.html'));
 app.get(['/account', '/account/', '/account/index.html'], page('account/index.html'));
 app.get(['/create', '/create/', '/create/index.html'], page('create/index.html'));
 app.get(['/mission-control', '/mission-control/'], page('mission/index.html'));
+
+// Terms and Privacy. Kept in server/legal/ and filled in with the contact email from the admin page.
+const LEGAL_UPDATED = '15 December 2026'; // change when the wording of either page changes
+const escapeHtml = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function legalPage(file) {
+  const raw = fs.readFileSync(path.join(ROOT, 'server/legal', file), 'utf8').replace(/((?:src|href)="\/(?:dist|css)\/[^"?]+\.(?:js|css))"/g, `$1?v=${BUILD_ID}"`);
+  return (req, res) => {
+    const email = settings.get().legal?.contactEmail;
+    const contact = email
+      ? `by email at <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a>`
+      : 'through the 🚩 Report button on any planet';
+    res.set('Cache-Control', 'no-cache');
+    res.type('html').send(raw.replaceAll('{{CONTACT}}', contact).replaceAll('{{UPDATED}}', LEGAL_UPDATED));
+  };
+}
+app.get(['/terms', '/terms/'], legalPage('terms.html'));
+app.get(['/privacy', '/privacy/'], legalPage('privacy.html'));
 // Planet Studio. Brynn.World's studio is its admin page; other planets use the studio page.
 app.get(['/studio', '/studio/'], (req, res) => res.redirect(302, '/account#planets'));
 app.get(['/studio/:slug', '/studio/:slug/'], (req, res, next) => (req.params.slug.toLowerCase() === planets.FLAGSHIP ? page('admin/index.html') : page('studio/index.html'))(req, res, next));

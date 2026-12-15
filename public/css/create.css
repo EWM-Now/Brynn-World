@@ -28,3 +28,5 @@
 .step-title { text-align: center; font-size: 1.3rem !important; text-transform: none !important; letter-spacing: 0 !important; color: #fff !important; font-family: var(--font-display) !important; }
 .step .sub { text-align: left; }
 .done-url { text-align: center; font: 700 1.05rem var(--font-display); color: var(--mint); word-break: break-all; }
+.publish-box .agree { margin: 10px 0 0; }
+.publish-box .agree a { color: var(--mint); }

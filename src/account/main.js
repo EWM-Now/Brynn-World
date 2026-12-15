@@ -146,7 +146,12 @@ function showMe(user, providers) {
   pw.email.value = user.email;
   $('.current-only', pw).hidden = !user.hasPassword;
   $('#passwordSummary').textContent = user.hasPassword ? 'Change email or password' : 'Add an email and password';
+  const del = $('#deleteForm');
+  $('.current-only', del).hidden = !user.hasPassword;
+  del.confirm.placeholder = user.username;
+  signedInAs.username = user.username;
 }
+const signedInAs = { username: '' }; // for the delete check
 
 // Planets you own or help run, each with a way into its studio.
 async function showPlanets() {
@@ -154,7 +159,7 @@ async function showPlanets() {
   try { list = (await api('GET', '/api/studio')).planets; } catch { /* none, or no database */ }
   const ownsPersonal = list.some((p) => p.role === 'owner' && p.kind === 'personal');
   $('#planetsBox').hidden = false;
-  $('#planetList').replaceChildren(...list.map((p) => el('li', { class: 'way planet-row' },
+  $('#planetList').replaceChildren(...[...list.map((p) => el('li', { class: 'way planet-row' },
     el('span', { class: 'way-name', text: p.role === 'owner' ? '👑' : '✏️' }),
     el('a', { class: 'planet-name', href: p.slug === 'brynn' ? '/' : `/p/${p.slug}`, text: `${p.name}.World` }),
     p.status === 'suspended' ? el('span', { class: 'hidden-tag', text: '⛔ taken down' })
@@ -165,8 +170,11 @@ async function showPlanets() {
   ownsPersonal ? null : el('li', { class: 'way planet-row create-row' },
     el('span', { class: 'way-name', text: '🚀' }),
     el('span', { class: 'planet-name', text: 'Make your own planet' }),
-    el('a', { class: 'btn btn-shop small', href: '/create', text: 'Create' })));
+    el('a', { class: 'btn btn-shop small', href: '/create', text: 'Create' }))].filter(Boolean));
   if (list.length && location.hash === '#planets') $('#planets').scrollIntoView();
+  // Deleting the account deletes the planets it owns: say which.
+  const owned = list.filter((p) => p.role === 'owner' && p.kind === 'personal').map((p) => `${p.name}.World`);
+  $('#deleteWarn').textContent = `This can't be undone. Your profile and ways to sign in are deleted for good${owned.length ? `, and so is ${owned.join(' and ')}` : ''}.`;
 }
 
 async function disconnect(provider) {
@@ -204,6 +212,20 @@ $('#passwordForm').addEventListener('submit', async (e) => {
     showMe(r.user, me.providers);
     $('#passwordBox').open = true;
     say(f, 'Saved ✓ Other devices were signed out.', true);
+  } catch (err) { say(f, err.message); }
+});
+
+$('#deleteForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  if (f.confirm.value.trim().replace(/^@/, '').toLowerCase() !== signedInAs.username.toLowerCase()) return say(f, `Type ${signedInAs.username} to confirm.`);
+  if (!window.confirm('Last check: delete your account and your planet for good?')) return;
+  say(f, 'Deleting…', true);
+  try {
+    await api('POST', '/api/me/delete', { confirm: f.confirm.value, password: f.password.value });
+    document.querySelector('main').replaceChildren(Object.assign(document.createElement('section'), {
+      innerHTML: '<div class="hello">👋</div><h1>Your account is deleted</h1><p class="sub">Thanks for visiting the universe. You can make a new account any time.</p><p><a class="btn btn-ghost" href="/">Back to Brynn.World</a></p>',
+    }));
   } catch (err) { say(f, err.message); }
 });
 

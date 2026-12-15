@@ -398,6 +398,81 @@ router.delete('/me/identities/:provider', signedIn, async (req, res) => {
   res.json({ ok: true, user: await me(u) });
 });
 
+// ---- your data -----------------------------------------------------------------------------
+// Download everything the site keeps about you, as a JSON file. (Password hashes and session
+// tokens are left out: they're only useful to an attacker.)
+router.get('/me/export', signedIn, async (req, res) => {
+  const u = req._user;
+  const pool = db.getPool();
+  const one = async (sql, args) => (await pool.query(sql, args)).rows;
+  const [account] = await one(
+    `select u.email, u.status, u.age_confirmed_at, u.created_at, u.last_login_at, u.password_hash is not null as has_password,
+            p.username, p.display_name, p.avatar, p.bio, p.created_at as profile_created_at
+       from users u join profiles p on p.user_id = u.id where u.id = $1`, [u.id]);
+  const data = {
+    kind: 'brynn-world-my-data', exportedAt: new Date().toISOString(),
+    account,
+    signInWith: await one('select provider, provider_username, created_at, last_used_at from auth_identities where user_id = $1', [u.id]),
+    sessions: await one('select created_at, last_seen_at, expires_at, user_agent from sessions where user_id = $1 order by created_at', [u.id]),
+    planets: await one(
+      `select p.slug, p.name, m.role, p.visibility, p.status, p.created_at, p.published_at, s.tagline, s.about, s.socials,
+              p.appearance_published as look, p.draft as unpublished_draft,
+              (select json_agg(json_build_object('name', b.name, 'type', b.type_id, 'active', b.active, 'shop', b.config_published) order by b.sort)
+                 from buildings b where b.planet_id = p.id) as buildings,
+              (select json_object_agg(i.provider, i.public_config) from integrations i where i.planet_id = p.id) as links
+         from planet_members m join planets p on p.id = m.planet_id left join planet_settings s on s.planet_id = p.id
+        where m.user_id = $1 order by p.created_at`, [u.id]),
+    reportsYouSent: await one(
+      `select r.reason, r.details, r.status, r.created_at, p.slug as planet from reports r left join planets p on p.id = r.planet_id
+        where r.reporter_user_id = $1 order by r.created_at`, [u.id]),
+    yourActivity: await one(
+      `select a.action, a.target, a.created_at, p.slug as planet from audit_log a left join planets p on p.id = a.planet_id
+        where a.actor_user_id = $1 order by a.id`, [u.id]),
+  };
+  res.set('Content-Disposition', `attachment; filename="brynn-world-${u.username}.json"`);
+  res.type('application/json').send(JSON.stringify(data, null, 2));
+});
+
+// Delete your account for good: your profile, sign-ins, sessions and the planets you own.
+// Reports you sent and the activity log keep the event but lose your name (set to null).
+// Brynn.World's own account can't be deleted here (it owns the flagship planet).
+router.post('/me/delete', signedIn, async (req, res) => {
+  if (ipBlocked(req)) return tooMany(res);
+  ipHit(req);
+  const u = req._user;
+  const b = req.body || {};
+  if (u.username.toLowerCase() === FLAGSHIP) return res.status(400).json({ error: 'This account owns Brynn.World, so it can\'t be deleted here.' });
+  if (String(b.confirm || '').trim().replace(/^@/, '').toLowerCase() !== u.username.toLowerCase()) {
+    return res.status(400).json({ error: `Type your username (${u.username}) to confirm.` });
+  }
+  const pool = db.getPool();
+  if (u.has_password) {
+    const { rows: [row] } = await pool.query('select password_hash from users where id = $1', [u.id]);
+    if (!(await checkPassword(String(b.password || ''), row.password_hash))) return res.status(401).json({ error: 'Your password isn\'t right.' });
+  }
+  const client = await pool.connect();
+  let planetCount = 0;
+  try {
+    await client.query('begin');
+    const { rows: official } = await client.query(`select slug from planets where owner_user_id = $1 and kind <> 'personal'`, [u.id]);
+    if (official.length) {
+      await client.query('rollback');
+      return res.status(400).json({ error: 'This account owns an official planet, so it can\'t be deleted here. Contact the team.' });
+    }
+    ({ rowCount: planetCount } = await client.query(`delete from planets where owner_user_id = $1 and kind = 'personal'`, [u.id]));
+    await client.query('delete from users where id = $1', [u.id]); // profile, sign-ins, sessions, memberships go with it
+    await client.query(`insert into audit_log (action, meta) values ('account.deleted', $1)`, [{ planets: planetCount }]);
+    await client.query('commit');
+  } catch (e) {
+    await client.query('rollback').catch(() => {});
+    throw e;
+  } finally {
+    client.release();
+  }
+  clearCookie(req, res, SESSION_COOKIE);
+  res.json({ ok: true, planetsDeleted: planetCount });
+});
+
 // Errors in the routes above come back as a friendly message, never a stack trace.
 router.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   console.warn('[accounts]', err.message);

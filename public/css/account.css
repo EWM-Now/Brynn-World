@@ -69,3 +69,9 @@ form input:focus { outline: none; border-color: var(--lavender); }
 .planet-name { color: var(--text); font-weight: 800; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .planet-name:hover { text-decoration: underline; }
 .btn.small { padding: 7px 14px; font-size: .85rem; }
+.agree { margin: 2px 0 0; }
+.agree a, .legal-links a { color: var(--mint); }
+.legal-links { text-align: center; margin-top: 28px; }
+.data-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.danger-box summary { color: var(--err); }
+.btn-danger { background: linear-gradient(90deg, #ff3d6e, #ff6f8f); box-shadow: 0 8px 26px rgba(255, 61, 110, .3); }

@@ -21,6 +21,7 @@ const DEFAULTS = {
     liveMessage: '✨ {name} is LIVE: **{title}** — come hang out! {url}',
   },
   accounts: { signupsOpen: true, planetsOpen: true }, // can new citizens make accounts / planets?
+  legal: { contactEmail: '' }, // shown on /terms and /privacy for questions and deletion requests
   merch: { storeUrl: '', items: [] }, // items: [{ name, price, image, url }]
   world: DEFAULT_WORLD, // the planet: style, terrain and which buildings are on it (see src/world/catalog.js)
   state: { lastAnnouncedStreamId: '' }, // internal, never shown
@@ -88,6 +89,8 @@ function clean(s) {
   s.accounts.signupsOpen = s.accounts.signupsOpen !== false && s.accounts.signupsOpen !== 'false';
   s.accounts.planetsOpen = s.accounts.planetsOpen !== false && s.accounts.planetsOpen !== 'false';
   s.discord.liveMessage = str(s.discord.liveMessage, 500) || DEFAULTS.discord.liveMessage;
+  const contact = str(s.legal.contactEmail, 254).toLowerCase();
+  s.legal.contactEmail = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,180}\.[^\s@<>".]{2,24}$/.test(contact) ? contact : '';
 
   s.merch = {
     storeUrl: httpsOrEmpty(s.merch.storeUrl),
@@ -104,7 +107,7 @@ function clean(s) {
  * Returns an error message string, or null on success.
  */
 export function update(body = {}) {
-  const next = clean(deepMerge(current, { site: body.site, twitch: body.twitch, discord: body.discord, accounts: body.accounts, merch: body.merch }));
+  const next = clean(deepMerge(current, { site: body.site, twitch: body.twitch, discord: body.discord, accounts: body.accounts, legal: body.legal, merch: body.merch }));
   next.world = body.world === undefined ? current.world : normalizeWorld(body.world);
   for (const [section, fields] of Object.entries(SECRET_FIELDS)) {
     for (const f of fields) {
