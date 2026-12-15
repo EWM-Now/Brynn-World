@@ -60,9 +60,10 @@ const card = (item, sub) => el('a', { class: 'card', href: safeUrl(item.url), ta
 
 const extLink = (href, text) => el('a', { href, target: '_blank', rel: 'noopener', text });
 
-async function loadSite() {
+/** Fill in the site text, links and merch. Returns the site settings (or null). */
+export async function loadSite() {
   const s = await getJSON('/api/public/site');
-  if (!s) return;
+  if (!s) return null;
   $$('[data-bind]').forEach((n) => { if (s[n.dataset.bind]) n.textContent = s[n.dataset.bind]; });
   document.title = `${s.displayName}.World`;
   channel = s.twitchChannel || '';
@@ -87,6 +88,12 @@ async function loadSite() {
       safeUrl(it.image) ? el('img', { src: it.image, alt: it.name, loading: 'lazy' }) : el('div', { class: 'merch-placeholder', text: '🛍️' }),
       el('div', { class: 'meta' }, el('b', { text: it.name }), it.price && el('span', { class: 'price', text: it.price })))));
   }
+  return s;
+}
+
+/** Hide bottom-bar buttons for buildings that aren't on the planet. */
+export function showPlaces(has) {
+  $$('.places [data-place]').forEach((b) => { b.hidden = !has(b.dataset.place); });
 }
 
 async function loadTwitch() {
@@ -134,8 +141,8 @@ async function loadDiscord() {
   }
 }
 
-export async function loadData() {
-  await loadSite();
+/** Twitch + Discord (after loadSite). Twitch refreshes every 2 minutes while the tab is visible. */
+export async function loadFeeds() {
   await Promise.all([loadTwitch(), loadDiscord()]);
   setInterval(() => { if (!document.hidden) loadTwitch(); }, 120_000);
 }

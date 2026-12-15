@@ -1,0 +1,78 @@
+/* Shared by the homepage and the Planet Builder: the 3D planet, its labels, and the overlay on top. */
+
+body {
+  overflow: hidden; height: 100vh; height: 100dvh;
+  background: #070a1e;
+}
+
+/* ---- the planet ---------------------------------------------------------- */
+#world { position: fixed; inset: 0; }
+#world canvas { display: block; touch-action: none; cursor: grab; opacity: 0; transition: opacity 1.2s ease; }
+#world.ready canvas { opacity: 1; }
+#world canvas:active { cursor: grabbing; }
+#world canvas.pointing { cursor: pointer; }
+.label-layer { position: fixed; inset: 0; pointer-events: none; }
+
+.place-label {
+  font: 600 clamp(12px, 1.3vw, 18px) var(--font-display);
+  white-space: nowrap; cursor: pointer; user-select: none; pointer-events: auto; padding: 2px 6px;
+  text-shadow: 0 0 2px rgba(0,0,0,.95), 0 2px 8px rgba(0,0,0,.7), 0 0 16px currentColor;
+  transition: opacity .3s, transform .2s;
+}
+.place-label.small { font-size: clamp(11px, 1vw, 14px); }
+.place-label.big { font-size: clamp(14px, 1.7vw, 23px); }
+.place-label.hover { transform: scale(1.15); }
+.place-label.hidden { opacity: 0; pointer-events: none; }
+.live-tag {
+  background: var(--live); color: #fff; border-radius: 6px; font-size: .7em; padding: 1px 6px; margin-left: 6px;
+  text-shadow: none; animation: pulse 1.4s infinite;
+}
+
+/* Loading: a little orbiting dot until the first frame is drawn. */
+.loading {
+  position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none;
+  transition: opacity .8s ease;
+}
+.loading.done { opacity: 0; }
+.loading::before {
+  content: ''; width: 54px; height: 54px; border-radius: 50%;
+  border: 3px solid rgba(255,255,255,.12); border-top-color: var(--pink);
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- overlay ------------------------------------------------------------- */
+.hud-top { position: fixed; top: 0; left: 0; right: 0; z-index: 2; text-align: center; padding-top: clamp(8px, 2vh, 20px); pointer-events: none; }
+.world-title {
+  margin: 0; line-height: 1; font-size: clamp(2.4rem, 8vw, 6rem); letter-spacing: -0.01em;
+  background: linear-gradient(90deg, #35c8f0 0%, #9b8cf0 28%, #e94fb4 52%, #f4876a 76%, #f6c24b 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 24px rgba(233, 79, 180, .3));
+}
+.hint { color: #a9b0d6; font-size: clamp(.9rem, 1.8vw, 1.25rem); margin: 8px 0 4px; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.status { font-weight: 700; color: #cfd4f5; margin: 0; font-size: .95rem; min-height: 1.5em; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.status.is-live { color: #ff9bb4; }
+
+.corner-btn {
+  position: fixed; top: 14px; z-index: 3; display: grid; place-items: center;
+  background: rgba(20, 24, 60, .6); border: 1px solid rgba(255,255,255,.12); border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+.admin-link {
+  left: 14px; width: 40px; height: 40px; font-size: 1.15rem; text-decoration: none;
+  opacity: .45; transition: opacity .2s, transform .3s;
+}
+.admin-link:hover, .admin-link:focus-visible { opacity: 1; transform: rotate(60deg); }
+.pill-link {
+  right: 14px; display: flex; align-items: center; gap: 6px; padding: 8px 16px; color: #fff; text-decoration: none; font: 600 .95rem var(--font-display);
+  border-color: rgba(255, 111, 184, .5); background: linear-gradient(135deg, rgba(236,111,183,.35), rgba(95,207,214,.25));
+  transition: transform .2s, box-shadow .2s;
+}
+.pill-link:hover, .pill-link:focus-visible { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(236,111,183,.35); }
+.stardust { right: 14px; top: 64px; padding: 6px 14px; border-color: rgba(246, 194, 75, .5); color: #f6d77b; font: 600 1rem var(--font-display); }
+@media (max-width: 640px) {
+  .pill-link .long { display: none; }
+  .world-title { margin-top: 44px; }
+}
+.pill-link .short { display: none; }
+@media (max-width: 640px) { .pill-link .short { display: inline; } }

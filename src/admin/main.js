@@ -1,5 +1,6 @@
 // The admin page: sign in, tabs, the overview, saving, connection tests and merch products.
 import { $, $$, el } from '../shared/dom.js';
+import { STYLES, TERRAIN, THINGS, DEFAULT_WORLD } from '../world/catalog.js';
 
 const form = $('#settingsForm');
 let dirty = false;
@@ -38,6 +39,19 @@ function openTab(name) {
 addEventListener('hashchange', () => openTab(location.hash.slice(1)));
 
 // ---- overview + status dots ------------------------------------------------------
+const styleName = (id) => STYLES.find((x) => x.id === id)?.name || id;
+const countOn = (w, kind) => THINGS.filter((t) => t.kind === kind && w.things[t.id]).length;
+
+function renderPlanet(w) {
+  const terrain = TERRAIN.filter((t) => w.terrain[t.id]).map((t) => `${t.emoji} ${t.name}`);
+  const things = THINGS.filter((t) => w.things[t.id]).map((t) => `${t.emoji} ${t.name}`);
+  $('#planetSummary').replaceChildren(
+    el('p', {}, el('b', { text: 'Style: ' }), styleName(w.style)),
+    el('p', {}, el('b', { text: 'Terrain: ' }), terrain.join(' · ') || 'bare rock'),
+    el('p', {}, el('b', { text: 'On the planet: ' }), things.join(' · ') || 'nothing yet'),
+  );
+}
+
 function statusOf(s) {
   const socials = Object.values(s.site.socials).filter(Boolean).length;
   return [
@@ -51,6 +65,8 @@ function statusOf(s) {
       state: s.discord.liveAnnounce && s.discord.webhookUrlSet ? 'On' : 'Off', detail: 'Posts in Discord when Brynn goes live' },
     { tab: 'merch', title: '🛍️ Merch', on: s.merch.items.length > 0,
       state: s.merch.items.length ? `${s.merch.items.length} product${s.merch.items.length === 1 ? '' : 's'}` : 'No products yet', detail: 'Shown in the Merch Shop' },
+    { tab: 'planet', title: '🪐 Planet', on: true, state: `${styleName(s.world.style)} style`,
+      detail: `${countOn(s.world, 'building')} buildings · ${countOn(s.world, 'extra')} extras` },
   ];
 }
 
@@ -118,6 +134,7 @@ function fill(s) {
   }
   $('#merchItems').replaceChildren(...s.merch.items.map(merchRow));
   renderStatus(s);
+  renderPlanet(s.world);
   setDirty(false);
 }
 
@@ -172,6 +189,16 @@ function showLogin() {
   form.hidden = true;
   $('#logout').hidden = true;
 }
+
+$('#resetPlanet').addEventListener('click', async () => {
+  if (!window.confirm('Put the original planet back on the homepage?')) return;
+  try {
+    const s = await api('PUT', '/api/admin/settings', { world: DEFAULT_WORLD });
+    current.world = s.world;
+    renderPlanet(s.world); renderStatus(current);
+    show($('#planetMsg'), '✅ The original planet is back.', 'ok');
+  } catch (err) { show($('#planetMsg'), `❌ ${err.message}`, 'err'); }
+});
 
 async function showApp() {
   fill(await api('GET', '/api/admin/settings'));

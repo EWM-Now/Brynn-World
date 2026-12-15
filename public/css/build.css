@@ -1,0 +1,89 @@
+/* The Planet Builder page: the side panel of checkboxes, and the "visiting" banner. */
+
+.back-link { left: 14px; display: flex; align-items: center; gap: 6px; padding: 8px 14px; color: #fff; text-decoration: none; font: 600 .95rem var(--font-display); }
+.back-link:hover { border-color: rgba(255,255,255,.35); }
+.stardust { top: 14px; }
+
+/* The planet shifts left (inside the 3D view) while the panel is open; the title follows. */
+@media (min-width: 900px) {
+  .hud-top { transition: right .4s ease; }
+  body.building .hud-top { right: 380px; left: 150px; }
+  body.building .world-title { font-size: clamp(2rem, 5.4vw, 5rem); }
+}
+
+.builder {
+  position: fixed; z-index: 4; top: 12px; right: 12px; bottom: 12px; width: 360px;
+  overflow-y: auto; overscroll-behavior: contain; padding: 18px 18px 22px;
+  background: rgba(16, 14, 44, .82); border: 1px solid rgba(255,255,255,.12); border-radius: 22px;
+  backdrop-filter: blur(14px); box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  transition: transform .35s cubic-bezier(.2, .9, .3, 1), opacity .3s;
+}
+.builder.closed { transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+.builder-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.builder-head h2 { font-size: 1.35rem; margin: 0; }
+.builder h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 18px 0 8px; font-family: var(--font-body); font-weight: 800; }
+.icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: #fff; cursor: pointer; }
+
+.field { display: grid; gap: 6px; font-weight: 700; font-size: .9rem; color: var(--muted); }
+.field input {
+  font: 600 1.05rem var(--font-display); color: #fff; background: rgba(0,0,0,.25);
+  border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 10px 12px; outline: none;
+}
+.field input:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(255,111,184,.2); }
+
+.styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.style-btn {
+  display: grid; justify-items: center; gap: 4px; padding: 8px 4px; cursor: pointer;
+  background: rgba(255,255,255,.04); border: 2px solid transparent; border-radius: 14px; color: var(--text);
+  font: 600 .85rem var(--font-display); transition: border-color .15s, transform .15s;
+}
+.style-btn:hover { transform: translateY(-2px); }
+.style-btn[aria-checked="true"] { border-color: var(--pink); background: rgba(255,111,184,.12); }
+.style-btn i { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset -6px -6px 10px rgba(0,0,0,.35), 0 0 12px rgba(255,255,255,.08); }
+
+.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.check {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px; cursor: pointer; user-select: none;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 12px;
+  font-size: .88rem; font-weight: 700; line-height: 1.2; transition: background .15s, border-color .15s;
+}
+.check:hover { background: rgba(255,255,255,.08); }
+.check input { appearance: none; width: 18px; height: 18px; flex: none; margin: 0; border-radius: 6px; border: 2px solid rgba(255,255,255,.35); display: grid; place-items: center; cursor: pointer; }
+.check input:checked { background: var(--mint); border-color: var(--mint); }
+.check input:checked::after { content: '✓'; color: #0b1a2a; font-size: 12px; font-weight: 900; }
+.check input:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.check:has(input:checked) { border-color: rgba(95,227,196,.45); background: rgba(95,227,196,.08); }
+
+.btn.wide { width: 100%; }
+.builder-foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+.builder-foot .btn { flex: 1; justify-content: center; }
+.msg { min-height: 1.4em; margin: 8px 0 0; font-weight: 700; color: var(--mint); font-size: .9rem; }
+.msg.err { color: var(--err); }
+.admin-box { margin-top: 18px; padding: 14px; border-radius: 16px; border: 1px dashed rgba(145,70,255,.6); background: rgba(145,70,255,.08); }
+.admin-box h3 { margin-top: 0; color: #d9c6ff; }
+.admin-box .sub { font-size: .85rem; margin: 0; }
+
+.builder-toggle { position: fixed; z-index: 3; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+body.building .builder-toggle { display: none; }
+
+.visit-banner {
+  position: fixed; z-index: 3; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; border-radius: 999px;
+  background: rgba(16, 14, 44, .85); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(12px);
+  white-space: nowrap; font-weight: 700;
+}
+body.visiting .builder-toggle { display: none; }
+
+/* Phones: the builder is a sheet that slides up from the bottom. */
+@media (max-width: 899px) {
+  .builder { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 58vh; border-radius: 22px; }
+  .builder.closed { transform: translateY(calc(100% + 24px)); }
+  .checks { grid-template-columns: 1fr 1fr; }
+  .styles { grid-template-columns: repeat(6, 1fr); }
+  .style-btn { font-size: .7rem; padding: 6px 2px; }
+  .style-btn i { width: 28px; height: 28px; }
+  body.building .hud-top .hint { display: none; }
+  .back-link span { display: none; }
+  .visit-banner { font-size: .85rem; gap: 8px; }
+}
+.noscript { position: fixed; inset: 0; display: grid; place-items: center; }

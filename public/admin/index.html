@@ -38,6 +38,7 @@
       <a href="#twitch" data-tab="twitch">🟣 <span>Twitch</span> <i class="dot" data-dot="twitch"></i></a>
       <a href="#discord" data-tab="discord">💬 <span>Discord</span> <i class="dot" data-dot="discord"></i></a>
       <a href="#merch" data-tab="merch">🛍️ <span>Merch</span></a>
+      <a href="#planet" data-tab="planet">🪐 <span>Planet</span></a>
     </nav>
 
     <div class="pages">
@@ -168,6 +169,23 @@
         </div>
         <div class="merch-items" id="merchItems"></div>
         <button type="button" class="btn btn-ghost" id="addMerch">+ Add product</button>
+      </section>
+
+      <!-- PLANET -->
+      <section class="page" data-page="planet">
+        <h1>🪐 Planet</h1>
+        <p class="sub">The planet on the homepage: its style, terrain, and which buildings are on it.</p>
+        <div class="planet-summary" id="planetSummary"></div>
+        <ol class="steps">
+          <li>Click <b>Open the Planet Builder</b> below.</li>
+          <li>Pick a style and check the boxes. The planet updates as you go.</li>
+          <li>Press <b>Use on Brynn.World</b> (in the builder, under ⭐ Brynn.World). Done!</li>
+        </ol>
+        <div class="row-btns">
+          <a class="btn btn-twitch" href="/build/?brynn">Open the Planet Builder</a>
+          <button type="button" class="btn btn-ghost" id="resetPlanet">Reset to the original planet</button>
+        </div>
+        <p class="result" id="planetMsg" role="status"></p>
       </section>
     </div>
 

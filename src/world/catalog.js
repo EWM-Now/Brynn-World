@@ -1,0 +1,82 @@
+// Everything that can go on a planet: styles, terrain and things (buildings + extras).
+// Shared by the site, the Planet Builder and the server (which checks saved planets),
+// so this file must not import anything.
+//
+// ⚠ Only ever ADD to the END of TERRAIN and THINGS. Share links store the checkboxes by position.
+
+export const STYLES = [
+  { id: 'dreamy', name: 'Dreamy', swatch: ['#ec6fb7', '#5fcfd6', '#f6cf7c'] },
+  { id: 'earth', name: 'Earth', swatch: ['#1f6fb0', '#4f9a3a', '#e8d6a0'] },
+  { id: 'candy', name: 'Candy', swatch: ['#ff8fd0', '#9ff0c8', '#fff1a8'] },
+  { id: 'frost', name: 'Frost', swatch: ['#5fb3e8', '#e8f6ff', '#9fc4e0'] },
+  { id: 'lava', name: 'Lava', swatch: ['#ff5a1f', '#3b2a2a', '#ffb347'] },
+  { id: 'alien', name: 'Alien', swatch: ['#5affc8', '#7b4fd6', '#c9f26b'] },
+];
+
+export const TERRAIN = [
+  { id: 'oceans', name: 'Oceans', emoji: '🌊' },
+  { id: 'mountains', name: 'Mountains', emoji: '🏔️' },
+  { id: 'forests', name: 'Forests', emoji: '🌲' },
+  { id: 'meadows', name: 'Flower meadows', emoji: '🌼' },
+  { id: 'snow', name: 'Snowy poles', emoji: '❄️' },
+  { id: 'deserts', name: 'Deserts', emoji: '🏜️', off: true },
+  { id: 'clouds', name: 'Clouds', emoji: '☁️' },
+  { id: 'rings', name: 'Planet rings', emoji: '🪐', off: true },
+  { id: 'moon', name: 'Moon', emoji: '🌙' },
+];
+
+// kind: 'building' or 'extra' (only changes which list it shows in).
+// place: the panel it opens on Brynn.World. lat/lon: where it stands.
+// r: how wide (in degrees) the ground is flattened for it. town: shares the town's ground height.
+export const THINGS = [
+  { id: 'theatre', kind: 'building', name: 'The Theatre', emoji: '🎭', place: 'theatre', lat: 12, lon: -22, r: 9 },
+  { id: 'library', kind: 'building', name: 'The Library', emoji: '📚', place: 'library', lat: 26, lon: -150, r: 8 },
+  { id: 'townhall', kind: 'building', name: 'Town Hall', emoji: '🏛️', place: 'townhall', lat: -25, lon: -99, r: 6, town: true },
+  { id: 'clocktower', kind: 'building', name: 'Clock Tower', emoji: '🕰️', place: 'clocktower', lat: -29, lon: -72, r: 5, town: true },
+  { id: 'cottage', kind: 'building', name: 'Cottage', emoji: '🏡', place: 'cottage', lat: -43, lon: -97, r: 5, town: true },
+  { id: 'postoffice', kind: 'building', name: 'Post Office', emoji: '📮', place: 'postoffice', lat: -42, lon: -76, r: 5, town: true },
+  { id: 'merch', kind: 'building', name: 'Merch Shop', emoji: '🛍️', place: 'merch', lat: 24, lon: -78, r: 7 },
+  { id: 'plaza', kind: 'building', name: 'Town Square', emoji: '⛲', lat: -34, lon: -86, r: 13, town: true },
+  { id: 'lighthouse', kind: 'building', name: 'Lighthouse', emoji: '🗼', lat: -8, lon: -136, r: 5 },
+  { id: 'windmill', kind: 'building', name: 'Windmill', emoji: '🌾', lat: 46, lon: -112, r: 5 },
+  { id: 'rocket', kind: 'extra', name: 'Rocket', emoji: '🚀', lat: 6, lon: 95, r: 5 },
+  { id: 'crystals', kind: 'extra', name: 'Crystal Garden', emoji: '💎', lat: 46, lon: 30, r: 4 },
+  { id: 'flag', kind: 'extra', name: 'Flower Flag', emoji: '🌸', lat: 50, lon: -50, r: 3 },
+  { id: 'mushrooms', kind: 'extra', name: 'Bouncy Mushrooms', emoji: '🍄' },
+  { id: 'balloon', kind: 'extra', name: 'Hot-air Balloon', emoji: '🎈' },
+  { id: 'stardust', kind: 'extra', name: 'Stardust to collect', emoji: '✨' },
+];
+
+const pick = (list, obj) => Object.fromEntries(list.map((t) => [t.id, typeof obj?.[t.id] === 'boolean' ? obj[t.id] : !t.off]));
+
+export const DEFAULT_WORLD = { v: 1, name: '', style: 'dreamy', seed: 2024, terrain: pick(TERRAIN), things: pick(THINGS) };
+
+/** Turn anything (saved file, share link, request body) into a valid planet. */
+export function normalizeWorld(w) {
+  const src = w && typeof w === 'object' ? w : {};
+  return {
+    v: 1,
+    name: String(src.name ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 24),
+    style: STYLES.some((s) => s.id === src.style) ? src.style : DEFAULT_WORLD.style,
+    seed: Number.isInteger(src.seed) && src.seed >= 0 && src.seed < 1e6 ? src.seed : DEFAULT_WORLD.seed,
+    terrain: pick(TERRAIN, src.terrain),
+    things: pick(THINGS, src.things),
+  };
+}
+
+// ---- share links: "style.seed.terrainBits.thingBits.name" --------------------------
+const bits = (list, obj) => list.reduce((n, t, i) => n + (obj[t.id] ? 2 ** i : 0), 0).toString(36);
+const unbits = (list, s) => {
+  const n = parseInt(s, 36) || 0;
+  return Object.fromEntries(list.map((t, i) => [t.id, Math.floor(n / 2 ** i) % 2 === 1]));
+};
+
+export const encodeWorld = (w) => [w.style, w.seed.toString(36), bits(TERRAIN, w.terrain), bits(THINGS, w.things), encodeURIComponent(w.name)].join('.');
+
+export function decodeWorld(code) {
+  try {
+    const [style, seed, t, th, ...name] = String(code).split('.');
+    if (th === undefined) return null;
+    return normalizeWorld({ style, seed: parseInt(seed, 36), terrain: unbits(TERRAIN, t), things: unbits(THINGS, th), name: decodeURIComponent(name.join('.')) });
+  } catch { return null; }
+}

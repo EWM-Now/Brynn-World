@@ -52,9 +52,9 @@ app.get('/healthz', (req, res) => res.send('ok'));
 
 // ---- public API -----------------------------------------------------------
 app.get('/api/public/site', (req, res) => {
-  const { site, twitch: t, discord: d, merch } = settings.get();
+  const { site, twitch: t, discord: d, merch, world } = settings.get();
   res.set('Cache-Control', 'public, max-age=30');
-  res.json({ ...site, twitchChannel: t.channel, discordInvite: d.inviteUrl, merch });
+  res.json({ ...site, twitchChannel: t.channel, discordInvite: d.inviteUrl, merch, world });
 });
 
 function publicFeed(name, isConfigured, fetcher, fallback) {

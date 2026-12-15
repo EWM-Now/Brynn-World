@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Planet Builder · Brynn.World</title>
+  <meta name="description" content="Build your own little planet: pick a style, check the boxes for oceans, mountains, buildings and more, then share it with a link." />
+  <meta name="theme-color" content="#070a1e" />
+  <meta property="og:title" content="Build your own planet · Brynn.World" />
+  <meta property="og:description" content="Pick a style, check some boxes, and share your very own planet." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/world.css" />
+  <link rel="stylesheet" href="/css/build.css" />
+  <link rel="modulepreload" href="/dist/build.js" />
+</head>
+<body>
+  <div id="world" aria-hidden="true"></div>
+  <div class="loading" id="loading" aria-hidden="true"></div>
+
+  <header class="hud-top">
+    <h1 class="world-title"><span id="planetTitle">My Planet</span>.World</h1>
+    <p class="hint" id="hint">check the boxes to shape your planet · drag to spin it ✨</p>
+  </header>
+
+  <a class="corner-btn back-link" href="/">← <span>Brynn.World</span></a>
+  <div class="corner-btn stardust" id="stardust" hidden>✨ <b id="stardustCount">0</b> stardust</div>
+
+  <div class="visit-banner" id="visitBanner" hidden>
+    <span>You're visiting <b id="visitName"></b>.World 🪐</span>
+    <button class="btn btn-shop" id="remixBtn">Build your own</button>
+  </div>
+
+  <button class="btn builder-toggle" id="builderToggle" aria-controls="builder" aria-expanded="true">🛠️ Build</button>
+
+  <aside class="builder" id="builder" aria-label="Planet Builder">
+    <div class="builder-head">
+      <h2>🪐 Planet Builder</h2>
+      <button class="icon-btn" id="builderClose" aria-label="Hide the builder">✕</button>
+    </div>
+
+    <label class="field">
+      <span>Name your planet</span>
+      <input id="nameInput" maxlength="24" placeholder="My Planet" autocomplete="off" />
+    </label>
+
+    <h3>Style</h3>
+    <div class="styles" id="styles" role="radiogroup" aria-label="Planet style"></div>
+    <button class="btn btn-ghost wide" id="rerollBtn">🎲 New land shapes</button>
+
+    <h3>Terrain</h3>
+    <div class="checks" id="terrainChecks"></div>
+
+    <h3>Buildings</h3>
+    <div class="checks" id="buildingChecks"></div>
+
+    <h3>Extras</h3>
+    <div class="checks" id="extraChecks"></div>
+
+    <div class="builder-foot">
+      <button class="btn btn-shop" id="shareBtn">🔗 Share my planet</button>
+      <button class="btn btn-ghost" id="resetBtn">↺ Start over</button>
+    </div>
+    <p class="msg" id="shareMsg" role="status"></p>
+
+    <div class="admin-box" id="adminBox" hidden>
+      <h3>⭐ Brynn.World</h3>
+      <p class="sub">You're signed in as the admin, so you can put this planet on the homepage.</p>
+      <div class="builder-foot">
+        <button class="btn btn-twitch" id="saveMainBtn">Use on Brynn.World</button>
+        <button class="btn btn-ghost" id="loadMainBtn">Load Brynn.World's planet</button>
+      </div>
+      <p class="msg" id="adminMsg" role="status"></p>
+    </div>
+  </aside>
+
+  <noscript><p class="noscript">The Planet Builder needs JavaScript.</p></noscript>
+  <script type="module" src="/dist/build.js"></script>
+</body>
+</html>

@@ -13,12 +13,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" />
   <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/world.css" />
   <link rel="stylesheet" href="/css/site.css" />
   <link rel="modulepreload" href="/dist/site.js" />
 </head>
 <body>
   <!-- the 3D planet draws here -->
   <div id="world" aria-hidden="true"></div>
+  <div class="loading" id="loading" aria-hidden="true"></div>
 
   <header class="hud-top">
     <h1 class="world-title"><span data-bind="displayName">Brynn</span>.World</h1>
@@ -27,6 +29,7 @@
   </header>
 
   <a class="corner-btn admin-link" href="/admin/" title="Admin" aria-label="Admin page">⚙️</a>
+  <a class="corner-btn pill-link" href="/build/">🌍 <span class="long">Build your own planet</span><span class="short">Build</span></a>
   <div class="corner-btn stardust" id="stardust" hidden>✨ <b id="stardustCount">0</b> stardust</div>
 
   <nav class="places" aria-label="Places on the planet">

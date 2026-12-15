@@ -3,12 +3,14 @@
 import * as esbuild from 'esbuild';
 
 const options = {
-  entryPoints: { site: 'src/site/main.js', admin: 'src/admin/main.js' },
+  entryPoints: { site: 'src/site/main.js', build: 'src/build/main.js', admin: 'src/admin/main.js' },
   outdir: 'public/dist',
   bundle: true,
+  splitting: true, // the homepage and the Planet Builder share one copy of the 3D engine
+  chunkNames: 'chunks/[name]-[hash]',
   minify: true,
   format: 'esm',
-  target: ['es2020'],
+  target: ['es2022'],
   legalComments: 'none',
   logLevel: 'info',
 };

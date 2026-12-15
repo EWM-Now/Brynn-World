@@ -1,6 +1,7 @@
 // The admin settings: defaults, loading/saving to disk, validation, and the masked copy the admin page sees.
 import fs from 'node:fs';
 import { DATA_DIR, SETTINGS_FILE } from './config.js';
+import { DEFAULT_WORLD, normalizeWorld } from '../src/world/catalog.js';
 
 // Fields that are never sent back to the browser in full.
 const SECRET_FIELDS = { twitch: ['clientSecret'], discord: ['botToken', 'webhookUrl'] };
@@ -19,6 +20,7 @@ const DEFAULTS = {
     liveMessage: '✨ {name} is LIVE: **{title}** — come hang out! {url}',
   },
   merch: { storeUrl: '', items: [] }, // items: [{ name, price, image, url }]
+  world: DEFAULT_WORLD, // the planet: style, terrain and which buildings are on it (see src/world/catalog.js)
   state: { lastAnnouncedStreamId: '' }, // internal, never shown
 };
 
@@ -37,8 +39,10 @@ function deepMerge(base, over) {
 }
 
 function load() {
-  try { return deepMerge(DEFAULTS, JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8'))); }
-  catch { return structuredClone(DEFAULTS); }
+  try {
+    const saved = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8'));
+    return { ...deepMerge(DEFAULTS, saved), world: normalizeWorld(saved.world) };
+  } catch { return structuredClone(DEFAULTS); }
 }
 
 let current = load();
@@ -96,6 +100,7 @@ function clean(s) {
  */
 export function update(body = {}) {
   const next = clean(deepMerge(current, { site: body.site, twitch: body.twitch, discord: body.discord, merch: body.merch }));
+  next.world = body.world === undefined ? current.world : normalizeWorld(body.world);
   for (const [section, fields] of Object.entries(SECRET_FIELDS)) {
     for (const f of fields) {
       const v = body[section]?.[f];

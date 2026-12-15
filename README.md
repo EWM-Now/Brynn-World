@@ -28,16 +28,24 @@ server/            Express backend
   discord.js       Discord invite/widget/bot/webhook calls
   announcer.js     posts "I'm live!" to Discord once per stream
 src/               browser code, bundled by esbuild into public/dist/
-  shared/dom.js    small DOM helpers used by both pages
-  site/            homepage: panels.js (popups + data) and world/ (the 3D planet)
+  world/           the 3D planet engine, shared by the homepage and the Planet Builder
+    catalog.js     every style, terrain and building (also used by the server to check planets)
+    engine.js      renderer, camera, lights, shadows, glow, clicking, auto quality
+    terrain.js     seeded continents, oceans, mountains, trees, rocks, flowers
+    planet.js      atmosphere, clouds, rings, moon
+    sky.js         nebula, twinkling stars, shooting stars
+    buildings.js   the buildings · props.js: rocket, crystals, flag, balloon, stardust…
+  site/            homepage: panels.js (popups + Twitch/Discord data) and main.js
+  build/main.js    the Planet Builder page
   admin/main.js    admin panel
-public/            static files: index.html, admin/index.html, css/
-build.mjs          esbuild config (minified bundles, Three.js included)
+  shared/dom.js    small DOM helpers
+public/            static files: index.html, build/, admin/, css/, img/
+build.mjs          esbuild config (minified, the 3D engine shared between pages)
 ```
 
 ## The homepage: a tiny planet
 
-The homepage is a 3D planet built with Three.js (`src/site/world/`). Visitors drag to spin it, scroll or pinch to zoom, and click anything on it.
+The homepage is a 3D planet built with Three.js (`src/world/`). Visitors drag to spin it, scroll or pinch to zoom, and click anything on it.
 
 | On the planet | Click it to |
 |---|---|
@@ -48,11 +56,28 @@ The homepage is a 3D planet built with Three.js (`src/site/world/`). Visitors dr
 | 🏡 Brynn's Cottage | read the About text |
 | 📮 Post Office | find all of Brynn's links and socials |
 | 🛍️ Merch Shop | browse merch products and the store link |
-| 🏡 The Town | zoom in on the town |
-| 🚀 🍄 💎 🌸 ⛲ 🌳 | Easter eggs: the rocket launches, mushrooms bounce, crystals glow, the flower flag flutters, the fountain splashes |
+| ⛲ Town Square | zoom in on the town (the fountain splashes) |
+| 🗼 Lighthouse · 🌾 Windmill · 🎈 Balloon · 🌙 Moon | flash the beam · whirl the blades · puff the burner · spin the moon |
+| 🚀 🍄 💎 🌸 🌳 | Easter eggs: the rocket launches, mushrooms bounce, crystals glow, the flower flag flutters, trees wobble |
 | ✨ floating stardust | collect it; a counter appears in the corner |
 
-The bar at the bottom reaches the same places with a click or the keyboard. Browsers without WebGL get that bar as a plain menu instead of the planet. To move a building, change its `lat`/`lon` in `src/site/world/buildings.js`.
+The bar at the bottom reaches the same places with a click or the keyboard. Browsers without WebGL get that bar as a plain menu instead of the planet. To move a building, change its `lat`/`lon` in `src/world/catalog.js`.
+
+## The planet
+
+The planet is generated from a small config (style, a random seed, and checkboxes), so it costs nothing to download: continents, oceans, beaches, mountains, snowy poles, forests and flower meadows are all grown in the browser from noise. Every building gets a flat patch of land so it sits neatly on the ground. Shadows, soft glow and twinkling space are on by default; on slow devices the page quietly turns off glow, then lowers resolution, then turns off shadows to stay smooth.
+
+Six styles: **Dreamy** (Brynn's pink, turquoise and yellow), **Earth**, **Candy**, **Frost**, **Lava** and **Alien**.
+
+### Planet Builder (`/build/`)
+
+![The Planet Builder](docs/preview-builder.png)
+
+Anyone can make their own planet: name it, pick a style, reroll the land shapes, and check boxes for terrain (oceans, mountains, forests, meadows, snowy poles, deserts, clouds, rings, moon), buildings and extras. **Share my planet** copies a link with the whole planet in it (`/build/#style.seed.terrain.things.name`), so nothing is stored on the server. Friends who open the link see the planet and can remix it.
+
+When the admin is signed in, the builder also shows **Use on Brynn.World**, which saves the planet as the homepage planet. The admin page's 🪐 Planet tab links there and can reset to the original.
+
+To add something new to the builder, add it to the end of the lists in `src/world/catalog.js` (never in the middle: share links store the checkboxes by position) and give it a model in `buildings.js` or `props.js`.
 
 ## What the admin panel controls (`/admin`)
 
