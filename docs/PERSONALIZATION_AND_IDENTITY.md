@@ -1,6 +1,6 @@
 # Personalization and an original visual identity: audit and plan
 
-*Written 15 December 2026, in answer to the two briefs "Expand Planet and Citizen Personalization" and "Establish an Original Visual Identity". Nothing here has been built yet. As both briefs ask, this is the audit and the plan to agree on first. The three art directions are drawn side by side on a separate design canvas.*
+*Decision (15 December 2026): **Direction D, Pocket Planets** (see Part 4b). Written 15 December 2026, in answer to the two briefs "Expand Planet and Citizen Personalization" and "Establish an Original Visual Identity". Nothing here has been built yet. As both briefs ask, this is the audit and the plan to agree on first. The three art directions are drawn side by side on a separate design canvas.*
 
 **Key:** ✅ **Exists**: built and reusable · 🔧 **Extend**: exists, needs more · 🆕 **New**
 
@@ -84,6 +84,18 @@ All fonts are free (SIL Open Font License) and would be served from the site its
 
 **Recommendation: A, the Celestial Atlas.** Almost every diegetic idea in your brief (Star Atlas, Cosmic Passport, letters and postcards, stamps, noticeboards, travel documents, weathered maps, registration numbers) is a paper object, and this direction gives them one shared language. It's the most recognisable from a screenshot, and it suits "mysterious and nearly limitless" at the universe scale. To stop it feeling stuffy, the planets stay colourful and playful: they are the tinted plates inside the ink frame. B's workshop ideas still fit inside A: the Planet Workshop can be the astronomer's own workbench.
 
+### Part 4b: The chosen direction, D · Pocket Planets
+
+The owner asked for something more fun, with the feeling of classic space-platformer games like Super Mario Galaxy. Pocket Planets keeps that **feeling** with all-new art: tiny round worlds you can go all the way around, toy-bright colours, glossy surfaces, puffy clouds, swooping travel between planets and cheerful sound. It deliberately uses **no characters, logos, music, level designs or signature objects from any existing game**, and nothing is copied or traced.
+
+- **Colours:** deep space `#101A3F` (flat, not a purple gradient), comet yellow `#FFCC33`, berry red `#FF5A4E`, clover green `#47C46B`, splash blue `#45C8F0`, Brynn pink `#FF9AD1`, cream `#FFF6E0`.
+- **Type:** Bagel Fat One (planet and galaxy names), Grandstander (signs, speech bubbles), Figtree (everything you read and tap). All are free (Open Font License) and will be served from the site.
+- **Shapes:** thick cream outlines, chunky "pressable" buttons with a solid shadow underneath, and panels that pop out like speech bubbles from the place you tapped.
+- **Icons:** a small drawn icon set, replacing emoji in the interface.
+- **Planets:** more shape variety (round, egg, ring, cube), glossy toy materials, soft rim light. Your own avatar running around planets comes later (Avatars step).
+- **Fits what's already built:** Brynn.World is already a tiny round 3D planet with buildings on it, so this direction builds on the current planets instead of replacing them.
+- **From the identity brief, still applies:** motion and sound switches, readable text (4.5:1 contrast), and no glow or bounce that gets in the way.
+
 ---
 
 ## Part 5: Suggested order
@@ -108,6 +120,6 @@ Each step ships on its own and leaves Brynn.World working exactly as before.
 
 ## Decisions needed
 
-1. **Art direction:** A (recommended), B or C, or a mix you describe.
+1. ~~Art direction~~: decided, D · Pocket Planets.
 2. **Order:** design first (D1–D3), then personalization (P1–P6), then back to Phase 2 discovery. Or keep Phase 2 discovery first.
 3. **Placement:** keep a fixed set of spots that planets can use (simple and fair, easy to check) but let people drag between them and add many more spots; or fully free placement (more freedom, harder to keep tidy and to check on the server). Recommended: more spots + drag.
