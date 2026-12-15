@@ -3,9 +3,29 @@ import '../shared/polyfills.js';
 import { setupPanels, loadSite, loadFeeds, showPlaces, planetSlug } from './panels.js';
 import { createWorld, webglAvailable } from '../world/engine.js';
 import { $ } from '../shared/dom.js';
+import { avatarEmoji } from '../shared/avatars.js';
 
 setupPanels();
 start();
+showAccount();
+
+/** Top-left: "Sign in", or your picture and name once you're signed in. Hidden until accounts are switched on. */
+async function showAccount() {
+  try {
+    const res = await fetch('/api/me', { credentials: 'same-origin' });
+    if (!res.ok) return;
+    const me = await res.json();
+    const link = $('#accountLink');
+    if (me.signedIn) {
+      $('#accountPic').textContent = avatarEmoji(me.user.avatar);
+      $('#accountName').textContent = me.user.displayName;
+      link.title = 'Your account';
+    } else {
+      link.href = `/account?next=${encodeURIComponent(location.pathname)}`;
+    }
+    link.hidden = false;
+  } catch { /* offline: just no button */ }
+}
 
 async function start() {
   const site = await loadSite();

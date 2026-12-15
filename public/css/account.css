@@ -1,0 +1,65 @@
+/* /account: sign-in and profile. */
+body {
+  min-height: 100vh; min-height: 100dvh; display: grid; place-items: start center; padding: 64px 14px 40px;
+  background: radial-gradient(ellipse at 50% -10%, #3b2a7a 0%, transparent 60%), radial-gradient(ellipse at 90% 110%, #2a1b5c 0%, transparent 55%), var(--night);
+}
+.home-link { position: fixed; top: 14px; left: 14px; color: var(--muted); text-decoration: none; font-weight: 700; font-size: .95rem; }
+.home-link:hover { color: var(--text); }
+
+.card-box {
+  width: min(460px, 100%); padding: clamp(22px, 5vw, 36px); border-radius: 26px;
+  background: linear-gradient(160deg, rgba(34, 30, 78, .95), rgba(18, 18, 48, .95));
+  border: 1px solid rgba(255,255,255,.12); box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 60px rgba(145, 70, 255, .12);
+}
+.card-box h1 { font-size: clamp(1.6rem, 6vw, 2rem); margin: 0 0 6px; }
+.card-box h2 { font-size: 1.15rem; margin: 28px 0 10px; color: var(--lavender); }
+.hello { font-size: 2.6rem; line-height: 1; margin-bottom: 10px; }
+.loading-text { color: var(--muted); text-align: center; margin: 20px 0; }
+
+.problem { background: rgba(255, 61, 110, .14); border: 1px solid rgba(255, 61, 110, .4); color: #ffc2d1; border-radius: 12px; padding: 10px 14px; margin: 0 0 18px; }
+
+.btn.big, .btn.mid { width: 100%; justify-content: center; }
+.btn.big { padding: 16px 24px; font-size: 1.15rem; margin-bottom: 12px; }
+.btn.mid { padding: 12px 24px; }
+.btn svg { width: 22px; height: 22px; flex: none; }
+.btn.wide { width: 100%; justify-content: center; margin-top: 8px; }
+.not-ready, .fine { color: var(--muted); font-size: .9rem; }
+
+.email-box { margin-top: 22px; border-top: 1px solid var(--card-border); padding-top: 14px; }
+.email-box summary { cursor: pointer; color: var(--muted); font-weight: 700; font-size: .95rem; }
+.email-box summary:hover { color: var(--text); }
+.email-box[open] summary { margin-bottom: 8px; }
+.tabs { display: flex; gap: 8px; margin: 10px 0 14px; }
+.tab { background: transparent; color: var(--muted); border: 1px solid var(--card-border); padding: 6px 16px; border-radius: 999px; font: 700 .9rem var(--font-body); cursor: pointer; }
+.tab.active { background: var(--lavender); color: var(--night); border-color: var(--lavender); }
+
+form label { display: block; font-weight: 700; font-size: .9rem; margin: 0 0 12px; }
+form label small { color: var(--muted); font-weight: 600; }
+form input:not([type=checkbox]) {
+  display: block; width: 100%; margin-top: 4px; padding: 11px 14px; border-radius: 12px; font: 600 1rem var(--font-body);
+  color: var(--text); background: rgba(255,255,255,.06); border: 1px solid var(--card-border);
+}
+form input:focus { outline: none; border-color: var(--lavender); }
+.check { display: flex !important; align-items: center; gap: 10px; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--twitch); }
+.field-label { font-weight: 700; font-size: .9rem; margin: 0 0 6px; }
+.avatar-pick { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-bottom: 14px; }
+.avatar-opt { aspect-ratio: 1; font-size: 1.35rem; border-radius: 12px; border: 2px solid transparent; background: rgba(255,255,255,.06); cursor: pointer; padding: 0; }
+.avatar-opt:hover { background: rgba(255,255,255,.12); }
+.avatar-opt.on { border-color: var(--lavender); background: rgba(196, 167, 255, .2); }
+.link-btn { background: none; border: 0; color: var(--lavender); font: 700 .95rem var(--font-body); cursor: pointer; text-decoration: underline; padding: 6px 0; display: block; margin: 10px auto 0; }
+.ways .link-btn { margin: 0; }
+
+.me-head { display: flex; gap: 16px; align-items: center; }
+.me-head .sub { margin: 0; }
+.me-avatar { width: 72px; height: 72px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 2.3rem; background: rgba(196, 167, 255, .18); border: 2px solid rgba(196, 167, 255, .5); }
+.ways { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.way { display: grid; grid-template-columns: 80px 1fr auto; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--card-border); }
+.way-name { font-weight: 800; }
+.way-twitch .way-name { color: #b48cff; }
+.way-discord .way-name { color: #8f99ff; }
+.way-who { color: var(--muted); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg { min-height: 1.4em; margin: 8px 0 0; font-weight: 700; font-size: .9rem; }
+.msg.ok { color: var(--ok); }
+.msg.err { color: var(--err); }
+.row-end { display: flex; justify-content: flex-end; margin-top: 26px; }

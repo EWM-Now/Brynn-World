@@ -1,6 +1,6 @@
 # Brynn.World → The Universe: Assessment and Phase 1 Plan
 
-*Status: step 0 ✅ (volume, backups, Postgres connected) · step 1 ✅ (`migrations/001_foundation`) · step 2 ✅ (Brynn.World copied to the database and kept in sync) · step 3 ✅ (`/p/<slug>` pages, domain → planet lookup with brynn.online fixed in code, Brynn.World read from the database with `settings.json` fallback) · step 4 ✅ (planets render from their own building list: any spot, turn, name, duplicates; Brynn.World pixel-compared unchanged).*
+*Status: step 0 ✅ (volume, backups, Postgres connected) · step 1 ✅ (`migrations/001_foundation`) · step 2 ✅ (Brynn.World copied to the database and kept in sync) · step 3 ✅ (`/p/<slug>` pages, domain → planet lookup with brynn.online fixed in code, Brynn.World read from the database with `settings.json` fallback) · step 4 ✅ (planets render from their own building list: any spot, turn, name, duplicates; Brynn.World pixel-compared unchanged) · step 5 ✅ (`/account`: sign in with Twitch (main button), Discord or email + password; 13+ confirmation; database sessions; Brynn's Twitch account opens the account that owns Brynn.World; admin → Accounts tab; sign-ups open, can be paused there).*
 
 Legend used throughout:
 **✅ Exists**: already built and reusable as-is · **🔧 Modify**: exists, needs generalizing · **🆕 New**: build from scratch

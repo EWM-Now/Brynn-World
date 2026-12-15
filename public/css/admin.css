@@ -108,3 +108,9 @@ label.check input { width: 20px; height: 20px; accent-color: var(--lavender); }
 .status-card.static { cursor: default; }
 .status-card.static:hover { transform: none; border-color: var(--card-border); }
 .dot.warn { background: var(--peach); box-shadow: 0 0 8px var(--peach); }
+
+/* Accounts tab: the sign-in address to paste into Twitch/Discord */
+.copy-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 4px; }
+.copy-line code { background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.14); padding: 6px 10px; border-radius: 8px; font-size: .9rem; word-break: break-all; user-select: all; }
+.btn.small { padding: 6px 14px; font-size: .85rem; }
+.hint-small { color: var(--muted); font-size: .9rem; margin: 8px 0 0; }

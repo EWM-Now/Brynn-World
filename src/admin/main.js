@@ -156,6 +156,7 @@ async function save() {
   try {
     fill(await api('PUT', '/api/admin/settings', collect()));
     show($('#saveMsg'), 'Saved ✓ It\'s live on the site now.', 'ok');
+    renderAccounts();
     return true;
   } catch (err) {
     show($('#saveMsg'), err.message, 'err');
@@ -241,6 +242,30 @@ $('#restoreFile').addEventListener('change', async (e) => {
   } catch (err) { show($('#backupMsg'), `❌ ${err instanceof SyntaxError ? 'That file isn\'t a backup file.' : err.message}`, 'err'); }
 });
 
+// ---- accounts -------------------------------------------------------------------------
+async function renderAccounts() {
+  try {
+    const a = await api('GET', '/api/admin/accounts');
+    for (const [p, url] of Object.entries(a.callbacks)) $(`[data-callback="${p}"]`).textContent = url;
+    const st = a.stats;
+    $('#accountsGrid').replaceChildren(
+      sysCard(st.available, st.available ? '👥' : '⏳', 'Citizens',
+        st.available ? `${st.citizens} account${st.citizens === 1 ? '' : 's'} · ${st.new_this_week} new this week` : 'Needs the database (Backup tab)'),
+      sysCard(a.providers.twitch, a.providers.twitch ? '✅' : '○', 'Twitch sign-in',
+        a.providers.twitch ? 'Keys saved: add the sign-in address below once' : 'Add the keys on the Twitch tab'),
+      sysCard(a.providers.discord, a.providers.discord ? '✅' : '○', 'Discord sign-in',
+        a.providers.discord ? 'Keys saved' : 'Optional: add keys below'),
+    );
+    const dot = $('[data-dot="accounts"]');
+    if (dot) dot.className = `dot ${st.available && a.providers.twitch ? 'on' : ''}`;
+  } catch (err) { $('#accountsGrid').replaceChildren(el('p', { class: 'result err', text: err.message })); }
+}
+$$('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+  const text = $(`[data-callback="${b.dataset.copy}"]`).textContent;
+  try { await navigator.clipboard.writeText(text); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Select & copy'; }
+  setTimeout(() => { b.textContent = 'Copy'; }, 2000);
+}));
+
 async function showApp() {
   fill(await api('GET', '/api/admin/settings'));
   $('#loginPanel').hidden = true;
@@ -248,6 +273,7 @@ async function showApp() {
   $('#logout').hidden = false;
   openTab(location.hash.slice(1));
   renderSystem();
+  renderAccounts();
 }
 
 $('#loginForm').addEventListener('submit', async (e) => {

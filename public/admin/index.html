@@ -37,6 +37,7 @@
       <a href="#site" data-tab="site">🌙 <span>Site</span></a>
       <a href="#twitch" data-tab="twitch">🟣 <span>Twitch</span> <i class="dot" data-dot="twitch"></i></a>
       <a href="#discord" data-tab="discord">💬 <span>Discord</span> <i class="dot" data-dot="discord"></i></a>
+      <a href="#accounts" data-tab="accounts">👤 <span>Accounts</span> <i class="dot" data-dot="accounts"></i></a>
       <a href="#merch" data-tab="merch">🛍️ <span>Merch</span></a>
       <a href="#planet" data-tab="planet">🪐 <span>Planet</span></a>
       <a href="#backup" data-tab="backup">🛟 <span>Backup</span> <i class="dot" data-dot="backup"></i></a>
@@ -190,6 +191,49 @@
       </section>
 
       <!-- BACKUP -->
+      <!-- ACCOUNTS -->
+      <section class="page" data-page="accounts">
+        <h1>👤 Accounts</h1>
+        <p class="sub">Visitors can become citizens: sign in with Twitch (the big button), Discord, or email and password.
+          Everyone confirms they're 13 or older. Nobody's email is ever shown publicly.</p>
+        <div class="status-grid" id="accountsGrid"><p class="result">Checking…</p></div>
+
+        <div class="fields">
+          <label class="check wide"><input type="checkbox" name="accounts.signupsOpen" /> Let new people make accounts (people who already have one can always sign in)</label>
+        </div>
+
+        <h2>🟣 Sign in with Twitch</h2>
+        <p class="sub">Uses the same Client ID and Client Secret as the <a href="#twitch">Twitch tab</a>. One extra step:</p>
+        <details class="guide" data-guide="twitchSignin">
+          <summary>Add this website's sign-in address to your Twitch app</summary>
+          <ol>
+            <li>Go to <b>dev.twitch.tv/console</b>, click <b>Applications</b>, then <b>Manage</b> next to your app.</li>
+            <li>Under <b>OAuth Redirect URLs</b>, click <b>Add</b> and paste this address exactly:
+              <span class="copy-line"><code data-callback="twitch">…</code> <button type="button" class="btn btn-ghost small" data-copy="twitch">Copy</button></span></li>
+            <li>Click <b>Save</b> at the bottom. That's it!</li>
+          </ol>
+          <p class="hint-small">When Brynn signs in with the Twitch account named on the Twitch tab, she's automatically given the account that owns Brynn.World.</p>
+        </details>
+
+        <h2>💬 Sign in with Discord</h2>
+        <p class="sub">Needs its own Discord "application" (separate from the invite link and bot on the Discord tab).</p>
+        <details class="guide" data-guide="discordSignin">
+          <summary>How to get these keys</summary>
+          <ol>
+            <li>Go to <b>discord.com/developers/applications</b> and sign in. Click <b>New Application</b>, name it <i>Brynn.World</i>, agree and click <b>Create</b>. (If you already made one for the bot, you can use that one.)</li>
+            <li>Click <b>OAuth2</b> on the left. Copy the <b>Client ID</b>. Click <b>Reset Secret</b>, then copy the <b>Client Secret</b>.</li>
+            <li>On the same page, under <b>Redirects</b>, click <b>Add Redirect</b>, paste this address exactly, and click <b>Save Changes</b>:
+              <span class="copy-line"><code data-callback="discord">…</code> <button type="button" class="btn btn-ghost small" data-copy="discord">Copy</button></span></li>
+            <li>Paste the Client ID and Client Secret below, then click <b>Save changes</b>.</li>
+          </ol>
+        </details>
+        <div class="fields">
+          <label>Client ID <input name="discord.clientId" autocomplete="off" spellcheck="false" inputmode="numeric" /></label>
+          <label>Client Secret <input name="discord.clientSecret" type="password" autocomplete="new-password" spellcheck="false" /></label>
+        </div>
+        <p class="sub"><a href="/account" target="_blank" rel="noopener">Open the sign-in page ↗</a> to try it.</p>
+      </section>
+
       <section class="page" data-page="backup">
         <h1>🛟 Backup &amp; storage</h1>
         <p class="sub">Where your settings are kept, and a copy you can download to keep safe.</p>

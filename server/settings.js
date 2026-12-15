@@ -4,7 +4,7 @@ import { DATA_DIR, SETTINGS_FILE } from './config.js';
 import { DEFAULT_WORLD, normalizeWorld } from '../src/world/catalog.js';
 
 // Fields that are never sent back to the browser in full.
-const SECRET_FIELDS = { twitch: ['clientSecret'], discord: ['botToken', 'webhookUrl'] };
+const SECRET_FIELDS = { twitch: ['clientSecret'], discord: ['botToken', 'webhookUrl', 'clientSecret'] };
 
 const DEFAULTS = {
   site: {
@@ -16,9 +16,11 @@ const DEFAULTS = {
   twitch: { channel: '', clientId: '', clientSecret: '' },
   discord: {
     inviteUrl: '', guildId: '', botToken: '', webhookUrl: '',
+    clientId: '', clientSecret: '', // a Discord app, only for "Continue with Discord" sign-in
     liveAnnounce: false,
     liveMessage: '✨ {name} is LIVE: **{title}** — come hang out! {url}',
   },
+  accounts: { signupsOpen: true }, // can new citizens make accounts?
   merch: { storeUrl: '', items: [] }, // items: [{ name, price, image, url }]
   world: DEFAULT_WORLD, // the planet: style, terrain and which buildings are on it (see src/world/catalog.js)
   state: { lastAnnouncedStreamId: '' }, // internal, never shown
@@ -81,7 +83,9 @@ function clean(s) {
   s.discord.inviteUrl = str(s.discord.inviteUrl, 200);
   if (s.discord.inviteUrl && !/^https?:\/\//.test(s.discord.inviteUrl)) s.discord.inviteUrl = `https://${s.discord.inviteUrl}`;
   s.discord.guildId = str(s.discord.guildId, 30).replace(/\D/g, '');
+  s.discord.clientId = str(s.discord.clientId, 30).replace(/\D/g, '');
   s.discord.liveAnnounce = Boolean(s.discord.liveAnnounce);
+  s.accounts.signupsOpen = s.accounts.signupsOpen !== false && s.accounts.signupsOpen !== 'false';
   s.discord.liveMessage = str(s.discord.liveMessage, 500) || DEFAULTS.discord.liveMessage;
 
   s.merch = {
@@ -99,7 +103,7 @@ function clean(s) {
  * Returns an error message string, or null on success.
  */
 export function update(body = {}) {
-  const next = clean(deepMerge(current, { site: body.site, twitch: body.twitch, discord: body.discord, merch: body.merch }));
+  const next = clean(deepMerge(current, { site: body.site, twitch: body.twitch, discord: body.discord, accounts: body.accounts, merch: body.merch }));
   next.world = body.world === undefined ? current.world : normalizeWorld(body.world);
   for (const [section, fields] of Object.entries(SECRET_FIELDS)) {
     for (const f of fields) {

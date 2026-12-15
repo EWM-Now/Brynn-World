@@ -13,6 +13,8 @@ import * as twitch from './twitch.js';
 import * as discord from './discord.js';
 import { cached, clearCache } from './cache.js';
 import { requireAdmin, login, logout } from './auth.js';
+import * as accounts from './accounts.js';
+import * as oauth from './oauth.js';
 import { startAnnouncer } from './announcer.js';
 
 settings.onChange(clearCache);
@@ -105,6 +107,10 @@ app.get('/api/public/discord', discordFeed);
 app.get('/api/planets/:slug/twitch', twitchFeed);
 app.get('/api/planets/:slug/discord', discordFeed);
 
+// ---- citizen accounts (sign-in with Twitch, Discord or email) ---------------------
+app.use('/api', accounts.router);
+app.use(oauth.router);
+
 // ---- admin API ------------------------------------------------------------
 app.post('/api/admin/login', login);
 app.post('/api/admin/logout', logout);
@@ -145,6 +151,15 @@ app.post('/api/admin/restore', requireAdmin, (req, res) => {
   const error = settings.restore(req.body);
   if (error) return res.status(400).json({ error });
   res.json(settings.masked());
+});
+
+// Accounts tab: how many citizens, and the sign-in return addresses to paste into Twitch/Discord.
+app.get('/api/admin/accounts', requireAdmin, async (req, res) => {
+  res.json({
+    stats: await accounts.stats(),
+    providers: accounts.providersReady(),
+    callbacks: { twitch: oauth.callbackUrl(req, 'twitch'), discord: oauth.callbackUrl(req, 'discord') },
+  });
 });
 
 const tests = {
@@ -197,6 +212,7 @@ function page(file) {
 app.get(['/', '/index.html'], page('index.html'));
 app.get(['/build', '/build/', '/build/index.html'], page('build/index.html'));
 app.get(['/admin', '/admin/', '/admin/index.html'], page('admin/index.html'));
+app.get(['/account', '/account/', '/account/index.html'], page('account/index.html'));
 // /p/<planet> is the same page as the homepage; the page reads the planet name from the address.
 app.get(['/p/:slug', '/p/:slug/'], (req, res, next) => (planets.SLUG_RE.test(req.params.slug.toLowerCase()) ? page('index.html')(req, res, next) : next()));
 app.use(express.static(path.join(ROOT, 'public'), {

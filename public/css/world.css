@@ -64,6 +64,14 @@ body {
   opacity: .45; transition: opacity .2s, transform .3s;
 }
 .admin-link:hover, .admin-link:focus-visible { opacity: 1; transform: rotate(60deg); }
+.account-link {
+  left: 64px; height: 40px; display: flex; align-items: center; gap: 6px; padding: 0 14px 0 8px; max-width: 46vw;
+  color: #fff; text-decoration: none; font: 600 .95rem var(--font-display);
+  border-color: rgba(145, 70, 255, .55); background: rgba(145, 70, 255, .3); transition: transform .2s, background .2s;
+}
+.account-link:hover, .account-link:focus-visible { transform: translateY(-1px); background: rgba(145, 70, 255, .5); }
+.account-pic { font-size: 1.15rem; }
+.account-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pill-link {
   right: 14px; display: flex; align-items: center; gap: 6px; padding: 8px 16px; color: #fff; text-decoration: none; font: 600 .95rem var(--font-display);
   border-color: rgba(255, 111, 184, .5); background: linear-gradient(135deg, rgba(236,111,183,.35), rgba(95,207,214,.25));
@@ -92,6 +100,7 @@ body {
 
 /* /p/<name> with no planet: just the message and two ways onward. */
 body.no-planet .places, body.no-planet .stardust { display: none; }
+@media (hover: none) { .account-link { background: rgba(70, 40, 140, .94); } }
 body.no-planet .hud-top { top: 30vh; pointer-events: auto; }
 body.no-planet .status { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
 .missing-link {
