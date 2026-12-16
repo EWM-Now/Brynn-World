@@ -142,3 +142,14 @@ html.calm .brow.picked { animation: none; }
 .decor-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-weight: 700; }
 /* six tabs: smaller labels on narrow screens so "Buildings" and "Settings" fit */
 @media (max-width: 560px) { .tabs { gap: 3px; } .tabs button { font-size: .66rem; letter-spacing: -.01em; padding-inline: 0; } }
+
+/* P6: planet identity */
+.identity { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.icon-preview { flex: none; width: 96px; height: 96px; border-radius: 22px; background: var(--space-3); display: grid; place-items: center; }
+.icon-preview canvas { width: 88px; height: 88px; }
+.identity-main { flex: 1; min-width: 0; }
+.identity-main .hint-small { margin-top: 0; }
+.marks { display: flex; flex-wrap: wrap; gap: 4px; }
+.mark { width: 36px; height: 36px; border-radius: 10px; border: 2px solid transparent; background: var(--space-3); font-size: 1.15rem; cursor: pointer; padding: 0; color: var(--cream); }
+.mark:hover { border-color: rgba(255,246,224,.5); }
+.mark[aria-checked="true"] { background: var(--yellow); border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); color: var(--ink); }

@@ -2,6 +2,7 @@
 import '../shared/polyfills.js';
 import { $, $$, el } from '../shared/dom.js';
 import { AVATARS, avatarEmoji } from '../shared/avatars.js';
+import { planetIcon } from '../world/icon.js';
 
 const params = new URLSearchParams(location.search);
 const next = /^\/(?![/\\])/.test(params.get('next') || '') ? params.get('next') : '';
@@ -160,6 +161,7 @@ async function showPlanets() {
   const ownsPersonal = list.some((p) => p.role === 'owner' && p.kind === 'personal');
   $('#planetsBox').hidden = false;
   $('#planetList').replaceChildren(...[...list.map((p) => el('li', { class: 'way planet-row' },
+    p.world && Object.assign(planetIcon(p.world, 80), { className: 'planet-icon' }),
     el('span', { class: 'way-name', text: p.role === 'owner' ? 'Owner' : 'Editor' }),
     el('a', { class: 'planet-name', href: p.slug === 'brynn' ? '/' : `/p/${p.slug}`, text: `${p.name}.World` }),
     p.status === 'suspended' ? el('span', { class: 'hidden-tag', text: 'taken down' })

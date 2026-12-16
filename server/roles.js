@@ -11,6 +11,7 @@ import * as db from './db.js';
 import { currentUser, wrap } from './accounts.js';
 import { FLAGSHIP, SLUG_RE } from './planets.js';
 import { adminSession } from './auth.js';
+import { normalizeWorld } from '../src/world/catalog.js';
 
 const RANK = { member: 1, editor: 2, owner: 3 };
 export const atLeast = (role, min) => (RANK[role] || 0) >= RANK[min];
@@ -73,10 +74,11 @@ router.get('/', wrap(async (req, res) => {
   const u = await currentUser(req);
   if (!u) return res.status(401).json({ error: 'Please sign in first.' });
   const { rows } = await db.getPool().query(
-    `select p.slug, p.name, p.kind, p.visibility, p.status, m.role
+    `select p.slug, p.name, p.kind, p.visibility, p.status, m.role, p.appearance_published as world
        from planet_members m join planets p on p.id = m.planet_id
       where m.user_id = $1 and m.role in ('owner', 'editor') order by m.role = 'owner' desc, p.name`, [u.id]);
-  res.json({ planets: rows });
+  // world: the published look, so the account page can draw each planet's icon
+  res.json({ planets: rows.map((r) => ({ ...r, world: normalizeWorld(r.world) })) });
 }));
 
 // Everything under /:slug needs a role on that planet. Planets you're not on look like they don't exist.

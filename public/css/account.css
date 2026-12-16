@@ -65,7 +65,9 @@ form input:focus { outline: none; border-color: var(--yellow); box-shadow: 0 0 0
 .msg.err { color: var(--err); }
 .row-end { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
 
-.planet-row { grid-template-columns: auto 1fr auto auto; }
+.planet-row { display: flex; align-items: center; gap: 10px; }
+.planet-row .planet-name { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.planet-icon { width: 44px; height: 44px; flex: none; }
 .planet-row .way-name { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; background: var(--yellow); color: var(--ink); border-radius: 8px; padding: 2px 8px; }
 .hidden-tag { font: 800 .8rem var(--font-sign); color: var(--muted); white-space: nowrap; }
 .planet-name { color: var(--text); font: 800 1rem var(--font-sign); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

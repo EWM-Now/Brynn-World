@@ -3,11 +3,12 @@
 // The server checks everything again; this page only helps people get it right first time.
 import '../shared/polyfills.js';
 import { createWorld, webglAvailable } from '../world/engine.js';
-import { THINGS, TYPES, PLOTS, STYLES, BUILDING_LOOK, DECOR, MAX_DECOR, plotAt, floats, needsBigPlot, normalizeWorld, normalizeBuildingLook, withBuildingLook } from '../world/catalog.js';
+import { THINGS, TYPES, PLOTS, STYLES, BUILDING_LOOK, DECOR, MAX_DECOR, MARKS, MAX_WELCOME, normalizeIdentity, plotAt, floats, needsBigPlot, normalizeWorld, normalizeBuildingLook, withBuildingLook } from '../world/catalog.js';
 import { renderControls, renderLook, syncControls } from '../build/controls.js';
 import { avatarEmoji } from '../shared/avatars.js';
 import { $, $$, el, timeAgo } from '../shared/dom.js';
 import { icon, TYPE_ICON } from '../shared/icons.js';
+import { planetIcon, setTabIcon } from '../world/icon.js';
 
 const slug = location.pathname.match(/^\/studio\/([a-z0-9-]+)\/?$/i)?.[1]?.toLowerCase() || '';
 const wide = () => innerWidth >= 900;
@@ -52,6 +53,7 @@ function changed({ rebuild = true, key = null } = {}) {
   saveTimer = setTimeout(save, 700);
   if (rebuild) rebuild3D();
   refreshTitle();
+  drawIdentity(); // the icon follows the look; the arrival list follows the buildings
 }
 async function save() {
   clearTimeout(saveTimer);
@@ -231,6 +233,38 @@ function drawBuildings() {
   }));
   drawAddOptions();
 }
+
+// ---- planet identity: icon symbol, welcome message, arrival spot ----------------------------------
+function setIdentity(patch, key = null) {
+  draft.world = normalizeWorld({ ...draft.world, identity: { ...normalizeIdentity(draft.world.identity), ...patch } });
+  changed({ rebuild: false, key });
+}
+function drawIcon() {
+  if (!draft) return;
+  $('#iconPreview').replaceChildren(planetIcon(draft.world, 176));
+  setTabIcon(draft.world);
+}
+function drawIdentity() {
+  if (!draft) return;
+  const id = normalizeIdentity(draft.world.identity);
+  $('#markChips').replaceChildren(...MARKS.map((m) => el('button', {
+    type: 'button', class: 'mark', role: 'radio', 'aria-checked': String(id.mark === m.id), title: m.name, 'aria-label': m.name,
+    onclick: () => { setIdentity({ mark: m.id }); drawIdentity(); },
+  }, m.emoji || '–')));
+  if (document.activeElement !== $('#welcomeInput')) $('#welcomeInput').value = id.welcome;
+  $('#welcomeCount').textContent = `${$('#welcomeInput').value.length}/${MAX_WELCOME}`;
+  // Arrival: any building that stands on the ground (floating ones move around).
+  const standing = draft.buildings.filter((b) => !floats(b.type));
+  $('#arrivalSelect').replaceChildren(
+    el('option', { value: '', selected: !id.arrival }, 'Anywhere (the whole planet)'),
+    ...standing.map((b) => el('option', { value: b.id, selected: id.arrival === b.id }, `${TYPES[b.type].emoji} ${b.name}`)));
+  drawIcon();
+}
+$('#welcomeInput').addEventListener('input', (e) => {
+  setIdentity({ welcome: e.target.value }, 'welcome');
+  $('#welcomeCount').textContent = `${e.target.value.length}/${MAX_WELCOME}`;
+});
+$('#arrivalSelect').addEventListener('change', (e) => setIdentity({ arrival: e.target.value }));
 
 // ---- decorations: pick a kind (or the eraser), then tap the planet --------------------------------
 let decorTool = DECOR[0].id;
@@ -568,6 +602,7 @@ function load(d, changes, { keepHistory = false } = {}) {
 /** Put the draft into every box on every tab. */
 function fillForm() {
   drawDecorPane();
+  drawIdentity();
   $('#nameInput').value = draft.name;
   $('#taglineInput').value = draft.tagline;
   $('#aboutInput').value = draft.about;

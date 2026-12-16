@@ -125,3 +125,17 @@ body.no-webgl .report-btn { bottom: auto; top: 70px; }
 .report-msg { margin: 0; color: var(--err); font-weight: 700; min-height: 1.2em; }
 .report-btns { display: flex; gap: 8px; justify-content: flex-end; }
 #world canvas.decorating, #world canvas.decorating.pointing { cursor: crosshair; }
+
+/* P6: a planet's welcome message */
+.welcome-card { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 30; width: min(420px, calc(100vw - 32px));
+  padding: 14px 40px 14px 18px; border-radius: 20px; background: #fff6e0; color: #1b2a6b; border: 3px solid #1b2a6b;
+  box-shadow: 0 5px 0 #1b2a6b; animation: welcome-in .5s cubic-bezier(.2,1.4,.4,1); transition: opacity .45s, transform .45s; }
+.welcome-card strong { display: block; font: 800 1.05rem var(--font-sign, sans-serif); margin-bottom: 2px; }
+.welcome-card p { margin: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.welcome-card.gone { opacity: 0; transform: translateX(-50%) translateY(14px); }
+.welcome-close { position: absolute; top: 6px; right: 8px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent;
+  color: #1b2a6b; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.welcome-close:hover { background: rgba(27,42,107,.1); }
+@keyframes welcome-in { from { opacity: 0; transform: translateX(-50%) translateY(20px) scale(.9); } }
+html.calm .welcome-card { animation: none; }
+@media (prefers-reduced-motion: reduce) { .welcome-card { animation: none; } }

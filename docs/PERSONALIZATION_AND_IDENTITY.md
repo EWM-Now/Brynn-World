@@ -112,7 +112,7 @@ The two briefs and the Phase 2 plan touch the same screens. The universe map and
 | P3 ✓ | **Terrain, water and sky** (done, except ambient sound, kept for later): colours, ring styles, up to 3 moons, cloud amount, weather (snow, rain, petals), time of day, ambient sound | Personalization 3 |
 | P4 ✓ | **Building looks** (done): split function from appearance; 3 styles per building (Classic, Storybook, Starlight), 8 colour sets, painted name signs | Personalization 4 |
 | P5 ✓ | **Decorations** (done): 12 kinds (trees, pines, bushes, flower gardens, lamps, benches, stepping stones, fences, boulders, crystals, mushrooms, lanterns), tap to place, eraser, up to 120 per planet, one draw call per colour of each kind | Personalization 5 |
-| P6 | **Planet identity**: icon (drawn from the planet), welcome message, arrival spot; cover images later, with upload moderation | Personalization 7 |
+| P6 ✓ | **Planet identity** (done): icon drawn from the planet (plus an optional symbol), welcome message, arrival spot; cover images later, with upload moderation | Personalization 7 |
 | — | Then Phase 2 again: **portraits, discovery, the universe map** in the new style, now that planets really differ | Phase 2 steps 2–10 |
 | Later | Avatars, the server-side Stardust ledger + inventory, pets, ships, solar systems, moons as places | Personalization 8–10 |
 

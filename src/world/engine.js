@@ -421,7 +421,20 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   let decorating = null;
 
   // The first view: swoop in from deep space.
+  /** Where visitors arrive: the planet's chosen arrival building (on its public page), else null. */
+  function arrivalDir() {
+    const o = mode === 'brynn' && cfg.identity?.arrival ? byId[cfg.identity.arrival] : null;
+    return o?.userData.normal ? o.userData.normal.clone().addScaledVector(southOf(o.userData.normal), 0.35).normalize() : null;
+  }
   function intro() {
+    const arrive = arrivalDir();
+    if (arrive) {
+      const dist = camera.position.length();
+      camera.position.copy(arrive).multiplyScalar(dist); camera.lookAt(0, 0, 0); controls.update();
+      // hold still on the arrival spot for a while before the slow spin starts again
+      controls.autoRotate = false;
+      setTimeout(() => { if (!panelOpen && !flying && !downAt) controls.autoRotate = !reduceMotion; }, 9000);
+    }
     if (reduceMotion) return;
     const end = camera.position.clone();
     const startDir = end.clone().normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), -1.1).add(new THREE.Vector3(0, 0.5, 0)).normalize();

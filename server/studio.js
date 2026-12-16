@@ -104,6 +104,13 @@ export function cleanDraft(input) {
   // The look. Which catalog things are "on" just mirrors the building list.
   const has = new Set(buildings.map((b) => b.type));
   const world = normalizeWorld({ ...d.world, name, things: Object.fromEntries(THINGS.map((t) => [t.id, has.has(t.id)])) });
+  // Identity (P6): the welcome is public text, so it gets the same word check as names; the arrival
+  // spot must be one of this planet's own standing buildings, otherwise it's dropped.
+  if (world.identity?.welcome && hasBlocked(world.identity.welcome)) throw new Problem('Please reword the welcome message.', 'identity');
+  if (world.identity?.arrival && !buildings.some((b) => b.id === world.identity.arrival && b.lat !== null)) {
+    delete world.identity.arrival;
+    if (!Object.keys(world.identity).length) delete world.identity;
+  }
 
   const out = { name, world, buildings, tagline, about, socials, twitch, discord, merch };
   if (d.interests !== undefined) out.interests = cleanInterests(d.interests);

@@ -4,6 +4,7 @@ import { setupPanels, loadSite, loadFeeds, showPlaces, planetSlug, previewing } 
 import { createWorld, webglAvailable } from '../world/engine.js';
 import { $ } from '../shared/dom.js';
 import { avatarEmoji } from '../shared/avatars.js';
+import { setTabIcon } from '../world/icon.js';
 
 setupPanels();
 // The ⚙️ studio link: always on Brynn.World (it asks for the password); on other planets only for their team.
@@ -74,6 +75,29 @@ async function start() {
     $('#loading')?.classList.add('done');
   }
   loadFeeds(); // after the planet exists, so it hears the 'live' signal
+  if (planetSlug && planetSlug !== 'brynn' && site?.world) {
+    setTabIcon(site.world);
+    showWelcome(site.displayName, site.world.identity?.welcome);
+  }
+}
+
+/** The planet's welcome message (its owner wrote it): a little card that greets visitors, then fades. */
+function showWelcome(name, text) {
+  if (!text) return;
+  const card = document.createElement('div');
+  card.className = 'welcome-card';
+  card.setAttribute('role', 'status');
+  const title = document.createElement('strong');
+  title.textContent = `Welcome to ${name || 'this planet'}!`;
+  const body = document.createElement('p');
+  body.textContent = text; // plain text only
+  const close = Object.assign(document.createElement('button'), { type: 'button', className: 'welcome-close', textContent: '×' });
+  close.setAttribute('aria-label', 'Close the welcome message');
+  const hide = () => { card.classList.add('gone'); setTimeout(() => card.remove(), 500); };
+  close.addEventListener('click', hide);
+  card.append(close, title, body);
+  setTimeout(() => document.body.append(card), 2800); // after the fly-in
+  setTimeout(hide, 16000);
 }
 
 /** /p/<name> where no planet (or no public planet) exists. */

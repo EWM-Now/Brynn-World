@@ -88,6 +88,16 @@
       </section>
 
       <section class="pane" data-pane="about" hidden>
+        <h3>Planet identity</h3>
+        <div class="identity">
+          <div class="icon-preview" id="iconPreview" aria-hidden="true"></div>
+          <div class="identity-main">
+            <p class="hint-small">Your planet's icon is drawn from its colours, rings and moon. Add a symbol if you like.</p>
+            <div class="marks" id="markChips" role="radiogroup" aria-label="Icon symbol"></div>
+          </div>
+        </div>
+        <label class="field"><span>Welcome message (visitors see it when they arrive) <small id="welcomeCount"></small></span><textarea id="welcomeInput" maxlength="140" rows="2" placeholder="Hi! Come say hello at the Theatre."></textarea></label>
+        <label class="field"><span>Where visitors arrive</span><select id="arrivalSelect"></select></label>
         <label class="field"><span>Tagline</span><input id="taglineInput" maxlength="80" autocomplete="off" /></label>
         <label class="field"><span>About (shown in your Cottage)</span><textarea id="aboutInput" maxlength="1000" rows="5"></textarea></label>
         <label class="field"><span>Twitch channel</span><input id="twitchInput" maxlength="100" placeholder="your channel name" autocomplete="off" spellcheck="false" autocapitalize="none" /></label>

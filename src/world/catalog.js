@@ -76,8 +76,51 @@ export function normalizeWorld(w) {
     ...(isDefaultLook(src.look) ? {} : { look: normalizeLook(src.look) }),
     // Decorations an owner placed (Personalization P5): only stored when there are some.
     ...withDecor(src.decor),
+    // The planet's identity (P6): its icon mark, welcome message and arrival spot, when set.
+    ...withIdentity(src.identity),
   };
 }
+
+// ---- planet identity (Personalization P6) ------------------------------------------------------
+// mark: a symbol on the planet's icon (the icon itself is drawn from the planet: see icon.js).
+// welcome: a short hello for visitors. arrival: the id of the building visitors first fly to.
+export const MARKS = [
+  { id: 'none', name: 'No symbol', emoji: '' },
+  { id: 'star', name: 'Star', emoji: '⭐' },
+  { id: 'heart', name: 'Heart', emoji: '💖' },
+  { id: 'flower', name: 'Flower', emoji: '🌸' },
+  { id: 'moon', name: 'Moon', emoji: '🌙' },
+  { id: 'crown', name: 'Crown', emoji: '👑' },
+  { id: 'music', name: 'Music', emoji: '🎵' },
+  { id: 'game', name: 'Game', emoji: '🎮' },
+  { id: 'paw', name: 'Paw', emoji: '🐾' },
+  { id: 'leaf', name: 'Leaf', emoji: '🍃' },
+  { id: 'gem', name: 'Gem', emoji: '💎' },
+  { id: 'rainbow', name: 'Rainbow', emoji: '🌈' },
+  { id: 'sparkles', name: 'Sparkles', emoji: '✨' },
+];
+export const MAX_WELCOME = 140;
+/** Any value → a clean identity with every key ('' / 'none' when unset). */
+export function normalizeIdentity(src) {
+  const o = src && typeof src === 'object' ? src : {};
+  const welcome = String(o.welcome ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MAX_WELCOME);
+  const arrival = String(o.arrival ?? '').toLowerCase();
+  return {
+    mark: MARKS.some((m) => m.id === o.mark) ? o.mark : 'none',
+    welcome,
+    arrival: /^[a-z0-9](?:-?[a-z0-9]){0,39}$/.test(arrival) ? arrival : '',
+  };
+}
+function withIdentity(src) {
+  const id = normalizeIdentity(src);
+  if (id.mark === 'none' && !id.welcome && !id.arrival) return {};
+  const out = {};
+  if (id.mark !== 'none') out.mark = id.mark;
+  if (id.welcome) out.welcome = id.welcome;
+  if (id.arrival) out.arrival = id.arrival;
+  return { identity: out };
+}
+export const markEmoji = (id) => MARKS.find((m) => m.id === id)?.emoji || '';
 
 // ---- decorations (Personalization P5) ----------------------------------------------------------
 // Small things an owner places anywhere on land: { k: kind id, lat, lon, r: turn in degrees }.
