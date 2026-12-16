@@ -4,7 +4,7 @@
 import '../shared/polyfills.js';
 import { createWorld, webglAvailable } from '../world/engine.js';
 import { DEFAULT_WORLD, normalizeWorld, encodeWorld, decodeWorld } from '../world/catalog.js';
-import { renderControls, syncControls } from './controls.js';
+import { renderControls, renderLook, syncControls } from './controls.js';
 import { $, $$, el } from '../shared/dom.js';
 
 const STORE = 'brynnworld:planet';
@@ -25,6 +25,7 @@ let world = null;
 function renderPanel() {
   renderControls({ styles: $('#styles'), terrain: $('#terrainChecks'), buildings: $('#buildingChecks'), extras: $('#extraChecks') },
     () => cfg, (patch) => update(patch));
+  renderLook($('#lookControls'), () => cfg, (patch) => update(patch));
 }
 
 function syncPanel() {

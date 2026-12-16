@@ -4,7 +4,7 @@
 import '../shared/polyfills.js';
 import { createWorld, webglAvailable } from '../world/engine.js';
 import { THINGS, TYPES, PLOTS, STYLES, plotAt, floats, needsBigPlot, normalizeWorld } from '../world/catalog.js';
-import { renderControls, syncControls } from '../build/controls.js';
+import { renderControls, renderLook, syncControls } from '../build/controls.js';
 import { avatarEmoji } from '../shared/avatars.js';
 import { $, $$, el, timeAgo } from '../shared/dom.js';
 import { icon, TYPE_ICON } from '../shared/icons.js';
@@ -143,6 +143,7 @@ $$('#tabs [data-tab]').forEach((t) => t.addEventListener('click', () => showTab(
 const hiddenBox = () => el('div');
 renderControls({ styles: $('#styles'), terrain: $('#terrainChecks'), buildings: hiddenBox(), extras: hiddenBox() },
   () => draft.world, (patch) => { draft.world = normalizeWorld({ ...draft.world, ...patch }); syncControls($('#studio'), draft.world); changed(); });
+renderLook($('#lookControls'), () => draft.world, (patch) => { draft.world = normalizeWorld({ ...draft.world, ...patch }); syncControls($('#studio'), draft.world); changed(); });
 $('#rerollBtn').addEventListener('click', () => { draft.world = { ...draft.world, seed: randomSeed() }; changed(); });
 $('#nameInput').addEventListener('input', (e) => { draft.name = e.target.value; draft.world = { ...draft.world, name: e.target.value.trim().slice(0, 24) }; changed({ rebuild: false, key: 'name' }); });
 

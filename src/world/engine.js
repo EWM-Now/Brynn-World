@@ -13,8 +13,9 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { R, D2R, ease, easeInOut, rand, dotTexture, surfaceDir, southOf, bake, disposeTree, group } from './helpers.js';
-import { TYPES, normalizeWorld, buildingsFromWorld, normalizeBuildings } from './catalog.js';
-import { palette } from './palettes.js';
+import { TYPES, normalizeWorld, buildingsFromWorld, normalizeBuildings, lookOf } from './catalog.js';
+import { lookPalette } from './palettes.js';
+import { createWeather } from './weather.js';
 import { makeShape, buildGround, buildWater, buildPlants, findLand } from './terrain.js';
 import { buildAtmosphere, buildClouds, buildRings, buildMoon } from './planet.js';
 import { createSky } from './sky.js';
@@ -98,7 +99,8 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   pmrem.dispose();
 
   // The sun rides with the camera (up and to the right), so the side you look at is always lit.
-  scene.add(new THREE.HemisphereLight('#fff4fb', '#3a2f6a', 0.45));
+  const hemi = new THREE.HemisphereLight('#fff4fb', '#3a2f6a', 0.45);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight('#fff4e6', 2.0);
   sun.position.set(5, 4, 3);
   sun.castShadow = shadows; // phones and tablets skip shadows: smoother, and far less graphics memory
@@ -110,6 +112,20 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
   const rimLight = new THREE.DirectionalLight('#ff9fd8', 0.7); // tints the far edge of the planet
   rimLight.position.set(-6, -1, -5);
   camera.add(rimLight);
+
+  // Time of day (the planet's own choice): the light's colour and strength. 'day' is the usual look.
+  const TIMES = {
+    day: { sun: '#fff4e6', sunI: 2.0, sky: '#fff4fb', ground: '#3a2f6a', hemiI: 0.45, exposure: 1.05, rimK: 1 },
+    sunset: { sun: '#ffb27a', sunI: 1.75, sky: '#ffd0b0', ground: '#4a2a5a', hemiI: 0.5, exposure: 1.02, rimK: 1.2 },
+    night: { sun: '#8fa4ff', sunI: 0.55, sky: '#5a6ad0', ground: '#120e30', hemiI: 0.3, exposure: 0.86, rimK: 0.7 },
+  };
+  function setTime(name, pal) {
+    const t = TIMES[name] || TIMES.day;
+    sun.color.set(t.sun); sun.intensity = t.sunI;
+    hemi.color.set(t.sky); hemi.groundColor.set(t.ground); hemi.intensity = t.hemiI;
+    renderer.toneMappingExposure = t.exposure;
+    rimLight.color.copy(pal.rim); rimLight.intensity = 0.7 * t.rimK;
+  }
 
   const controls = new OrbitControls(camera, canvas);
   Object.assign(controls, {
@@ -310,9 +326,10 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     things = []; hitTargets = [occluder]; byId = {}; planetHooks = []; liveHooks = []; hovered = null; water = null;
     canvas.classList.remove('pointing');
 
-    const pal = palette(cfg.style), T = cfg.terrain;
+    const look = lookOf(cfg), T = cfg.terrain;
+    const pal = lookPalette(cfg.style, look);
     sky.setColors(pal.sky);
-    rimLight.color.copy(pal.rim);
+    setTime(look.time, pal);
     const sites = list.filter((b) => TYPES[b.type].r && b.lat !== null)
       .map((b) => ({ lat: b.lat, lon: b.lon, r: TYPES[b.type].r, town: TYPES[b.type].town, type: b.type }));
     shape = makeShape(cfg, sites);
@@ -326,7 +343,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     for (const entry of plants.pickables) for (const m of entry.meshes) { m.userData.pickable = entry; hitTargets.push(m); }
 
     if (T.clouds) {
-      const c = buildClouds(pal, cfg.seed, small);
+      const c = buildClouds(pal, cfg.seed, small, { few: 0.45, normal: 1, lots: 1.9 }[look.clouds] || 1);
       root.add(c.group);
       planetHooks.push((t) => { c.spin.rotation.y = t * 0.012; });
     }
@@ -347,15 +364,23 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     };
 
     if (T.moon) {
-      const m = buildMoon(pal, cfg.seed);
-      root.add(m.orbit);
-      makeThing(m.moon, { t: { emoji: '🌙', name: 'Moon' }, free: m.holder, scale: 1, keep: null, size: 'small', color: '#e8e0ff', shadow: true, onClick: (o) => {
-        sparkle(o.getWorldPosition(new THREE.Vector3()), '#f0e8ff', 30, 0.6);
-        tween(900, (p) => { o.userData.inner.rotation.y = easeInOut(p) * Math.PI * 2; }, null, myGen);
-      } });
-      const start = rand(0, 6.3);
-      planetHooks.push((t) => { m.orbit.rotation.y = start + t * 0.035; });
+      // Up to three moons: the first is the usual one; the others are smaller, further out and slower.
+      const MOONS = [{ dist: 5.4, size: 1, speed: 0.035 }, { dist: 6.5, size: 0.62, speed: 0.022, tilt: -0.5 }, { dist: 7.4, size: 0.45, speed: 0.05, tilt: 0.9 }];
+      MOONS.slice(0, Number(look.moons) || 1).forEach((mo, i) => {
+        const m = buildMoon(pal, cfg.seed + i * 17, mo);
+        root.add(m.orbit);
+        makeThing(m.moon, { t: { emoji: '🌙', name: 'Moon' }, free: m.holder, scale: mo.size, keep: null, size: 'small', color: '#e8e0ff', shadow: true, onClick: (o) => {
+          sparkle(o.getWorldPosition(new THREE.Vector3()), '#f0e8ff', 30, 0.6);
+          tween(900, (p) => { o.userData.inner.rotation.y = easeInOut(p) * Math.PI * 2; }, null, myGen);
+        } });
+        const start = rand(0, 6.3);
+        planetHooks.push((t) => { m.orbit.rotation.y = start + t * mo.speed; });
+      });
     }
+
+    // Weather (snow, rain, petals, leaves, fireflies), drifting down onto the planet.
+    const weather = createWeather(look.weather, { small, calm: reduceMotion, seed: cfg.seed });
+    if (weather) { root.add(weather.object); planetHooks.push(weather.update); }
 
     for (const b of list) {
       const type = TYPES[b.type];

@@ -151,6 +151,46 @@ const RAW = {
   },
 };
 
+// ---- colour choices that override a style's own (Personalization P3; ids match LOOK in catalog.js) ----
+const LOOK_COLOURS = {
+  sky: {
+    sunset: { sky: ['#8a3a4a', '#5a2a6a', '#b0602a'] },
+    aurora: { sky: ['#1a7a6a', '#2a4a9a', '#5a2a8a'] },
+    deep: { sky: ['#0f2a6a', '#0a1a4a', '#1a3a7a'] },
+    berry: { sky: ['#7a1a5a', '#4a1a6a', '#8a2a3a'] },
+  },
+  water: {
+    lagoon: { deep: '#0a6a9a', shallow: '#6ff2e8', water: '#1fc9d0', waterOpacity: 0.74 },
+    sapphire: { deep: '#0a2a7a', shallow: '#4a8ae8', water: '#1a4ab8', waterOpacity: 0.82 },
+    emerald: { deep: '#0a4a3a', shallow: '#5fe0a0', water: '#1a9a6a', waterOpacity: 0.8 },
+    rose: { deep: '#8a2a6a', shallow: '#ffc2e6', water: '#f07ac0', waterOpacity: 0.8 },
+    gold: { deep: '#7a4a0a', shallow: '#ffe08a', water: '#e8b03a', waterOpacity: 0.85 },
+  },
+  rings: {
+    ice: { ring: ['#e8f6ff', '#bfe0f0', '#ffffff', '#9fd0f0'] },
+    dust: { ring: ['#c9b27a', '#8a6a4a', '#d9c99a', '#a88a6a'] },
+    rainbow: { ring: ['#ff6a6a', '#ffb347', '#ffe14d', '#6fdc7a', '#5fb3ff', '#b38bff'] },
+    gold: { ring: ['#f2c94c', '#ffe9a8', '#d8a83a', '#fff4d0'] },
+  },
+};
+
+const lookCache = {};
+/** The style's colours with the planet's own sky / water / ring choices on top. */
+export function lookPalette(style, look) {
+  const key = `${style}|${look?.sky}|${look?.water}|${look?.rings}`;
+  if (lookCache[key]) return lookCache[key];
+  const base = palette(style);
+  const over = { ...LOOK_COLOURS.sky[look?.sky], ...LOOK_COLOURS.rings[look?.rings] };
+  const water = LOOK_COLOURS.water[look?.water];
+  if (!water && !Object.keys(over).length) return (lookCache[key] = base);
+  const p = { ...base, ...over };
+  if (water) {
+    Object.assign(p, { deep: new THREE.Color(water.deep), shallow: new THREE.Color(water.shallow), water: new THREE.Color(water.water), waterOpacity: water.waterOpacity });
+    delete p.waterGlow; delete p.waterGlowK; // lava's glow goes with lava's water
+  }
+  return (lookCache[key] = p);
+}
+
 const cache = {};
 /** The style's colours as THREE.Color objects (lists stay as hex strings). */
 export function palette(style) {

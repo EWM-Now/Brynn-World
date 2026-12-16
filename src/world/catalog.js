@@ -71,23 +71,57 @@ export function normalizeWorld(w) {
     seed: Number.isInteger(src.seed) && src.seed >= 0 && src.seed < 1e6 ? src.seed : DEFAULT_WORLD.seed,
     terrain: pick(TERRAIN, src.terrain),
     things: pick(THINGS, src.things),
+    // Sky, water and weather: only stored when something differs from the usual (so planets made
+    // before these existed come out exactly as they were).
+    ...(isDefaultLook(src.look) ? {} : { look: normalizeLook(src.look) }),
   };
 }
 
-// ---- share links: "style.seed.terrainBits.thingBits.name" --------------------------
+// ---- sky, water and weather (Personalization P3) -----------------------------------------------
+// Each is one choice from a short list; the first option is the usual look ('theme' = the style's
+// own colours). Ids are stored, and share links store each choice by position: only ADD options
+// to the END of a list, and new lists to the end of LOOK.
+export const LOOK = [
+  { id: 'time', name: 'Time of day', options: [['day', 'Day'], ['sunset', 'Sunset'], ['night', 'Night']] },
+  { id: 'weather', name: 'Weather', options: [['none', 'Clear'], ['snow', 'Snow'], ['rain', 'Rain'], ['petals', 'Petals'], ['leaves', 'Leaves'], ['fireflies', 'Fireflies']] },
+  { id: 'clouds', name: 'Clouds', options: [['normal', 'Some'], ['few', 'Few'], ['lots', 'Lots']] },
+  { id: 'moons', name: 'Moons', options: [['1', 'One'], ['2', 'Two'], ['3', 'Three']] },
+  { id: 'sky', name: 'Space colour', options: [['theme', 'Style'], ['sunset', 'Sunset'], ['aurora', 'Aurora'], ['deep', 'Deep blue'], ['berry', 'Berry']] },
+  { id: 'water', name: 'Water', options: [['theme', 'Style'], ['lagoon', 'Lagoon'], ['sapphire', 'Sapphire'], ['emerald', 'Emerald'], ['rose', 'Rose'], ['gold', 'Gold']] },
+  { id: 'rings', name: 'Rings', options: [['theme', 'Style'], ['ice', 'Ice'], ['dust', 'Dust'], ['rainbow', 'Rainbow'], ['gold', 'Gold']] },
+];
+export const DEFAULT_LOOK = Object.fromEntries(LOOK.map((l) => [l.id, l.options[0][0]]));
+/** Any value → a full, valid look (unknown choices become the usual one). */
+export function normalizeLook(src) {
+  const o = src && typeof src === 'object' ? src : {};
+  return Object.fromEntries(LOOK.map((l) => {
+    const v = String(o[l.id] ?? '');
+    return [l.id, l.options.some(([id]) => id === v) ? v : l.options[0][0]];
+  }));
+}
+export const isDefaultLook = (src) => LOOK.every((l) => normalizeLook(src)[l.id] === DEFAULT_LOOK[l.id]);
+/** The planet's look, filled in. */
+export const lookOf = (world) => normalizeLook(world?.look);
+
+// ---- share links: "style.seed.terrainBits.thingBits.name[,look]" ------------------------
+// The look (if any) comes after a comma, which encodeURIComponent never leaves in a name.
 const bits = (list, obj) => list.reduce((n, t, i) => n + (obj[t.id] ? 2 ** i : 0), 0).toString(36);
 const unbits = (list, s) => {
   const n = parseInt(s, 36) || 0;
   return Object.fromEntries(list.map((t, i) => [t.id, Math.floor(n / 2 ** i) % 2 === 1]));
 };
 
-export const encodeWorld = (w) => [w.style, w.seed.toString(36), bits(TERRAIN, w.terrain), bits(THINGS, w.things), encodeURIComponent(w.name)].join('.');
+const lookCode = (look) => LOOK.map((l) => Math.max(0, l.options.findIndex(([id]) => id === look[l.id])).toString(36)).join('');
+const unlookCode = (code) => Object.fromEntries(LOOK.map((l, i) => [l.id, l.options[parseInt(code[i] || '0', 36)]?.[0]]));
+export const encodeWorld = (w) => [w.style, w.seed.toString(36), bits(TERRAIN, w.terrain), bits(THINGS, w.things), encodeURIComponent(w.name)].join('.')
+  + (w.look && !isDefaultLook(w.look) ? `,${lookCode(normalizeLook(w.look))}` : '');
 
 export function decodeWorld(code) {
   try {
-    const [style, seed, t, th, ...name] = String(code).split('.');
+    const [main, lk = ''] = String(code).split(',');
+    const [style, seed, t, th, ...name] = main.split('.');
     if (th === undefined) return null;
-    return normalizeWorld({ style, seed: parseInt(seed, 36), terrain: unbits(TERRAIN, t), things: unbits(THINGS, th), name: decodeURIComponent(name.join('.')) });
+    return normalizeWorld({ style, seed: parseInt(seed, 36), terrain: unbits(TERRAIN, t), things: unbits(THINGS, th), name: decodeURIComponent(name.join('.')), look: unlookCode(lk) });
   } catch { return null; }
 }
 

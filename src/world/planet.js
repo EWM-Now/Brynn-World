@@ -46,9 +46,9 @@ export function buildAtmosphere(pal) {
 }
 
 /** Puffy low-poly clouds drifting around the planet. They cast soft shadows on the ground. */
-export function buildClouds(pal, seed, small) {
+export function buildClouds(pal, seed, small, amount = 1) {
   const rnd = mulberry32(seed + 55);
-  const count = small ? 14 : 22, puffs = 6;
+  const count = Math.round((small ? 14 : 22) * amount), puffs = 6;
   const geo = new THREE.IcosahedronGeometry(1, 1);
   const material = new THREE.MeshStandardMaterial({ color: pal.cloud, roughness: 1, flatShading: true, transparent: true, opacity: 0.9, emissive: pal.cloud, emissiveIntensity: 0.12 });
   const im = new THREE.InstancedMesh(geo, material, count * puffs);
@@ -123,14 +123,14 @@ function moonTexture(pal, seed) {
   return tex;
 }
 
-export function buildMoon(pal, seed) {
+export function buildMoon(pal, seed, { dist = 5.4, tilt = 0 } = {}) {
   const moon = new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 24), new THREE.MeshStandardMaterial({ map: moonTexture(pal, seed), roughness: 0.95, emissive: '#ffffff', emissiveIntensity: 0.06 }));
   moon.castShadow = true;
   const holder = new THREE.Group();
   holder.add(moon);
-  moon.position.set(5.4, 0, 0);
+  moon.position.set(dist, 0, 0);
   const orbit = new THREE.Group();
-  orbit.rotation.set(0.35, rand(0, 6), 0.2);
+  orbit.rotation.set(0.35 + tilt, rand(0, 6), 0.2);
   orbit.add(holder);
   return { orbit, holder, moon };
 }

@@ -92,3 +92,13 @@ body.visiting .builder-toggle { display: none; }
   .visit-banner { font-size: .85rem; gap: 8px; }
 }
 .noscript { position: fixed; inset: 0; display: grid; place-items: center; }
+
+/* Sky & weather choices (Personalization P3) */
+.looks { display: grid; gap: 10px; margin-bottom: 12px; }
+.look-row { display: grid; gap: 5px; }
+.look-name { font: 800 .85rem var(--font-sign); color: var(--muted); }
+.look-opts { display: flex; flex-wrap: wrap; gap: 5px; }
+.look-opt { font: 800 .8rem var(--font-sign); color: var(--cream); background: var(--space-3); border: 2px solid transparent;
+  border-radius: 10px; padding: 5px 10px; cursor: pointer; }
+.look-opt:hover { border-color: rgba(255,246,224,.5); }
+.look-opt[aria-checked="true"] { background: var(--yellow); color: var(--ink); border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); }

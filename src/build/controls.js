@@ -1,6 +1,6 @@
 // The planet design controls (style buttons and terrain/building checkboxes), shared by the
 // Planet Builder (/build) and the Create-your-planet wizard (/create).
-import { STYLES, TERRAIN, THINGS } from '../world/catalog.js';
+import { STYLES, TERRAIN, THINGS, LOOK, lookOf } from '../world/catalog.js';
 import { $$, el } from '../shared/dom.js';
 
 function check(group, item) {
@@ -28,8 +28,23 @@ export function renderControls({ styles, terrain, buildings, extras }, getCfg, o
   }
 }
 
+/**
+ * Sky, water and weather choices (Personalization P3): one row of small buttons per choice.
+ * onChange gets { look: {...} }.
+ */
+export function renderLook(box, getCfg, onChange) {
+  box.replaceChildren(...LOOK.map((l) => el('div', { class: 'look-row', role: 'radiogroup', 'aria-label': l.name },
+    el('span', { class: 'look-name', text: l.name }),
+    el('div', { class: 'look-opts' }, ...l.options.map(([id, name]) => el('button', {
+      type: 'button', role: 'radio', class: 'look-opt', 'data-look': l.id, 'data-val': id, 'aria-checked': 'false',
+      onclick: () => onChange({ look: { ...lookOf(getCfg()), [l.id]: id } }),
+    }, name))))));
+}
+
 /** Show the planet's current choices in the controls. */
 export function syncControls(root, cfg) {
+  const look = lookOf(cfg);
+  $$('.look-opt', root).forEach((b) => b.setAttribute('aria-checked', String(look[b.dataset.look] === b.dataset.val)));
   $$('.style-btn', root).forEach((b) => b.setAttribute('aria-checked', String(b.dataset.style === cfg.style)));
   $$('.check input[data-group]', root).forEach((i) => { i.checked = Boolean(cfg[i.dataset.group][i.dataset.id]); });
 }
