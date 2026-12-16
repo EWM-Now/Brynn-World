@@ -3,7 +3,7 @@
 // The server checks everything again; this page only helps people get it right first time.
 import '../shared/polyfills.js';
 import { createWorld, webglAvailable } from '../world/engine.js';
-import { THINGS, TYPES, PLOTS, STYLES, BUILDING_LOOK, plotAt, floats, needsBigPlot, normalizeWorld, normalizeBuildingLook, withBuildingLook } from '../world/catalog.js';
+import { THINGS, TYPES, PLOTS, STYLES, BUILDING_LOOK, DECOR, MAX_DECOR, plotAt, floats, needsBigPlot, normalizeWorld, normalizeBuildingLook, withBuildingLook } from '../world/catalog.js';
 import { renderControls, renderLook, syncControls } from '../build/controls.js';
 import { avatarEmoji } from '../shared/avatars.js';
 import { $, $$, el, timeAgo } from '../shared/dom.js';
@@ -131,6 +131,8 @@ function refreshTitle() {
 // ---- tabs ------------------------------------------------------------------------------------
 function showTab(name) {
   if (name !== 'buildings') stopPlacing();
+  world?.setDecorating(name === 'decor' ? { onTap: decorTap } : null);
+  if (name === 'decor') drawDecorPane();
   $$('#tabs [data-tab]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
   $$('.pane').forEach((p) => { p.hidden = p.dataset.pane !== name; });
   if (name === 'shop') drawShop();
@@ -229,6 +231,58 @@ function drawBuildings() {
   }));
   drawAddOptions();
 }
+
+// ---- decorations: pick a kind (or the eraser), then tap the planet --------------------------------
+let decorTool = DECOR[0].id;
+const ERASER = { id: 'erase', name: 'Eraser', emoji: '🧽' };
+const decorList = () => draft.world.decor || [];
+/** Degrees between two spots on the planet. */
+function apart(a, b) {
+  const r = Math.PI / 180;
+  const c = Math.sin(a.lat * r) * Math.sin(b.lat * r) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.cos((a.lon - b.lon) * r);
+  return Math.acos(Math.max(-1, Math.min(1, c))) / r;
+}
+function decorSay(text, err = false) { flash('#decorMsg', text, err); }
+function setDecor(list) {
+  draft.world = normalizeWorld({ ...draft.world, decor: list });
+  changed({ rebuild: false });
+  world?.setDecor(draft.world.decor || []);
+  drawDecorPane();
+}
+function decorTap({ lat, lon, land }) {
+  const list = decorList();
+  if (decorTool === 'erase') {
+    let best = -1, bestD = 4;
+    list.forEach((d, i) => { const g = apart(d, { lat, lon }); if (g < bestD) { best = i; bestD = g; } });
+    if (best < 0) return decorSay('Nothing to take away there. Tap right on a decoration.', true);
+    const gone = DECOR.find((k) => k.id === list[best].k);
+    setDecor(list.filter((_, i) => i !== best));
+    return decorSay(`Took away the ${gone?.name.toLowerCase() || 'decoration'}.`);
+  }
+  if (!land) return decorSay('That\'s water. Decorations need land.', true);
+  if (list.length >= MAX_DECOR) return decorSay(`That's the most a planet can have (${MAX_DECOR}). Take some away first.`, true);
+  const blocker = draft.buildings.find((b) => b.lat !== null && TYPES[b.type]?.r && apart(b, { lat, lon }) < TYPES[b.type].r * 0.6);
+  if (blocker) return decorSay(`That's on top of ${blocker.name}. Try a little further away.`, true);
+  if (list.some((d) => apart(d, { lat, lon }) < 1.2)) return decorSay('Something is already there. Try a little further away.', true);
+  const kind = DECOR.find((k) => k.id === decorTool);
+  setDecor([...list, { k: decorTool, lat, lon, r: Math.floor(Math.random() * 24) * 15 }]);
+  decorSay(`${kind.emoji} ${kind.name} added.`);
+}
+function drawDecorPane() {
+  if (!draft) return;
+  $('#decorTools').replaceChildren(...[...DECOR, ERASER].map((k) => el('button', {
+    type: 'button', class: 'decor-tool', role: 'radio', 'aria-checked': String(decorTool === k.id), 'data-kind': k.id,
+    onclick: () => { decorTool = k.id; drawDecorPane(); decorSay(k.id === 'erase' ? 'Tap a decoration on the planet to take it away.' : `Tap the planet to add a ${k.name.toLowerCase()}.`); },
+  }, el('span', { class: 'em', 'aria-hidden': 'true', text: k.emoji }), k.name)));
+  const n = decorList().length;
+  $('#decorCount').textContent = `${n} of ${MAX_DECOR} placed`;
+  $('#decorClear').disabled = !n;
+}
+$('#decorClear').addEventListener('click', () => {
+  if (!decorList().length || !confirm('Take away every decoration? (You can undo this.)')) return;
+  setDecor([]);
+  decorSay('All decorations taken away.');
+});
 
 // ---- moving a building on the planet: tap a glowing spot, or drag the building onto one --------------
 const TURN_STEP = 15;
@@ -513,6 +567,7 @@ function load(d, changes, { keepHistory = false } = {}) {
 }
 /** Put the draft into every box on every tab. */
 function fillForm() {
+  drawDecorPane();
   $('#nameInput').value = draft.name;
   $('#taglineInput').value = draft.tagline;
   $('#aboutInput').value = draft.about;

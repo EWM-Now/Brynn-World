@@ -20,6 +20,7 @@ import { makeShape, buildGround, buildWater, buildPlants, findLand } from './ter
 import { buildAtmosphere, buildClouds, buildRings, buildMoon } from './planet.js';
 import { createSky } from './sky.js';
 import { BUILDINGS } from './buildings.js';
+import { buildDecor } from './decor.js';
 import { EXTRAS } from './props.js';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -391,10 +392,33 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
       catch (e) { console.error(`Couldn't build ${b.id}`, e); }
     }
 
+    decorGroup = null; // the old one went with the old planet
+    drawDecor();
     drawSpots();
     if (!built) { built = true; intro(); }
     return cfg;
   }
+
+  // ---- decorations (trees, lamps, benches... an owner placed) --------------------------------
+  let decorGroup = null;
+  function drawDecor() {
+    if (decorGroup) { root.remove(decorGroup); disposeTree(decorGroup); }
+    decorGroup = buildDecor(cfg.decor, { groundH, oceans: cfg.terrain.oceans });
+    root.add(decorGroup);
+  }
+  /** Where a screen point touches the planet: { lat, lon, land } or null. */
+  function surfaceAt(x, y) {
+    ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const hit = raycaster.intersectObject(occluder, false)[0];
+    if (!hit) return null;
+    const n = hit.point.clone().normalize();
+    const lat = 90 - Math.acos(Math.max(-1, Math.min(1, n.y))) / D2R;
+    let lon = Math.atan2(n.z, -n.x) / D2R - 180;
+    if (lon < -180) lon += 360;
+    return { lat, lon, land: !cfg.terrain.oceans || groundH(n) >= 0.002 };
+  }
+  let decorating = null;
 
   // The first view: swoop in from deep space.
   function intro() {
@@ -515,6 +539,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     if (!start || flying || panelOpen) return;
     if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 6 && performance.now() - start.t < 600) {
       if (placing) { const sp = spotUnder(e.clientX, e.clientY); if (sp) { placing.onPick(sp.id); return; } }
+      if (decorating) { const at = surfaceAt(e.clientX, e.clientY); if (at) decorating.onTap(at); return; }
       const p = pick(e.clientX, e.clientY);
       if (p?.thing && onSelect && p.thing.userData.id) onSelect(p.thing.userData.id);
       if (p?.thing) activate(p.thing);
@@ -668,6 +693,10 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     setShift(x, y = 0) { shift.tx = x; shift.ty = y; },
     /** Show spots a building can move to (tap one, or drag the building onto one); null hides them. */
     setPlacing(p) { placing = p || null; dragging = false; controls.enabled = !flying; drawSpots(); },
+    /** Decorating: taps on the planet go to onTap({ lat, lon, land }) instead of opening things; null stops. */
+    setDecorating(d) { decorating = d || null; canvas.classList.toggle('decorating', Boolean(decorating)); },
+    /** Redraw just the decorations (much quicker than build()). */
+    setDecor(list) { if (!cfg) return; cfg = normalizeWorld({ ...cfg, decor: list }); drawDecor(); },
     /** Turn the camera to look at a spot, without opening anything. */
     look(lat, lon) { if (!flying) flyTo(surfaceDir(lat, lon), homeDistance() * 0.85, null, { tilt: 0 }); },
   };

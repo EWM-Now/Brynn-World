@@ -49,6 +49,7 @@
       <nav class="tabs" id="tabs" role="tablist" aria-label="Studio sections">
         <button type="button" role="tab" data-tab="look" aria-selected="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.5 19.5 10 11 18.5 5.5 13Z"/><path class="fill" d="M5.5 13 11 18.5c-1.5 2-4.5 2.5-7 2 .5-1.8 0-4.5 1.5-7.5Z"/></svg>Look</button>
         <button type="button" role="tab" data-tab="buildings"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>Buildings</button>
+        <button type="button" role="tab" data-tab="decor"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="fill" cx="12" cy="9" r="2.2"/><path d="M12 6.8a2.6 2.6 0 1 1 2.2 1.1M14.2 9.6a2.6 2.6 0 1 1-1.1 2.2M10.9 11a2.6 2.6 0 1 1-2.1-1.4M9.8 8a2.6 2.6 0 1 1 2.2-1.2"/><path d="M12 11.5v9.5M12 17c2-.2 3.5-1.5 4-3.5"/></svg>Decor</button>
         <button type="button" role="tab" data-tab="about"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.5 4.5 4 4L8.5 19.5l-5 1 1-5Z"/><path d="m13 7 4 4"/></svg>About</button>
         <button type="button" role="tab" data-tab="shop"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.5H6.2Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>Shop</button>
         <button type="button" role="tab" data-tab="settings"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3 5.5 5.5"/><circle cx="12" cy="12" r="6.6"/></svg>Settings</button>
@@ -77,6 +78,13 @@
           <button type="button" class="btn btn-shop" id="addBtn">＋ Add</button>
         </div>
         <p class="hint-small" id="addNote"></p>
+      </section>
+
+      <section class="pane" data-pane="decor" hidden>
+        <p class="hint-small">Pick something, then tap the planet to put it there. Keep tapping to add more. Drag to turn the planet. The eraser takes things away.</p>
+        <div class="decor-tools" id="decorTools" role="radiogroup" aria-label="What to put on the planet"></div>
+        <p class="decor-msg" id="decorMsg" role="status"></p>
+        <div class="decor-foot"><span id="decorCount"></span><button type="button" class="btn btn-ghost small" id="decorClear">Take all away</button></div>
       </section>
 
       <section class="pane" data-pane="about" hidden>

@@ -74,8 +74,46 @@ export function normalizeWorld(w) {
     // Sky, water and weather: only stored when something differs from the usual (so planets made
     // before these existed come out exactly as they were).
     ...(isDefaultLook(src.look) ? {} : { look: normalizeLook(src.look) }),
+    // Decorations an owner placed (Personalization P5): only stored when there are some.
+    ...withDecor(src.decor),
   };
 }
+
+// ---- decorations (Personalization P5) ----------------------------------------------------------
+// Small things an owner places anywhere on land: { k: kind id, lat, lon, r: turn in degrees }.
+// Each kind is drawn in one batch (instancing), so even the maximum stays light. Ids are stored:
+// never rename or reuse one.
+export const DECOR = [
+  { id: 'tree', name: 'Round tree', emoji: '🌳' },
+  { id: 'pine', name: 'Pine tree', emoji: '🌲' },
+  { id: 'bush', name: 'Bush', emoji: '🌿' },
+  { id: 'flowers', name: 'Flower garden', emoji: '🌷' },
+  { id: 'lamp', name: 'Street lamp', emoji: '💡' },
+  { id: 'bench', name: 'Bench', emoji: '🪑' },
+  { id: 'path', name: 'Stepping stones', emoji: '🪨' },
+  { id: 'fence', name: 'Fence', emoji: '🚧' },
+  { id: 'rock', name: 'Boulder', emoji: '⛰️' },
+  { id: 'crystal', name: 'Crystal', emoji: '💎' },
+  { id: 'mushroom', name: 'Giant mushroom', emoji: '🍄' },
+  { id: 'lantern', name: 'Paper lantern', emoji: '🏮' },
+];
+export const MAX_DECOR = 120;
+const DECOR_IDS = new Set(DECOR.map((d) => d.id));
+const round1 = (v) => Math.round(v * 10) / 10;
+
+/** Any value → a clean decoration list (unknown kinds and bad spots dropped, at most MAX_DECOR). */
+export function normalizeDecor(list) {
+  const out = [];
+  for (const d of Array.isArray(list) ? list : []) {
+    if (!d || typeof d !== 'object' || !DECOR_IDS.has(d.k)) continue;
+    const lat = Number(d.lat), lon = Number(d.lon), r = Number(d.r);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 88 || Math.abs(lon) > 180) continue;
+    out.push({ k: d.k, lat: round1(lat), lon: round1(lon), r: Number.isFinite(r) ? ((Math.round(r / 15) * 15) % 360 + 360) % 360 : 0 });
+    if (out.length >= MAX_DECOR) break;
+  }
+  return out;
+}
+const withDecor = (list) => { const d = normalizeDecor(list); return d.length ? { decor: d } : {}; };
 
 // ---- sky, water and weather (Personalization P3) -----------------------------------------------
 // Each is one choice from a short list; the first option is the usual look ('theme' = the style's

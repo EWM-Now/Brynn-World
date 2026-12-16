@@ -124,3 +124,4 @@ body.no-webgl .report-btn { bottom: auto; top: 70px; }
 .report-form textarea { font: 600 1rem var(--font-body); color: var(--cream); background: var(--space); border: 2px solid rgba(255,246,224,.35); border-radius: 12px; padding: 10px; resize: vertical; }
 .report-msg { margin: 0; color: var(--err); font-weight: 700; min-height: 1.2em; }
 .report-btns { display: flex; gap: 8px; justify-content: flex-end; }
+#world canvas.decorating, #world canvas.decorating.pointing { cursor: crosshair; }

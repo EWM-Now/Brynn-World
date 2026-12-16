@@ -11,7 +11,7 @@
 .chip.draft { background: var(--yellow); color: var(--ink); }
 .chip.error { background: var(--red); color: var(--ink); }
 
-.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 6px 0 12px; }
+.tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 6px 0 12px; }
 .tabs button {
   border: 2px solid transparent; background: var(--space-3); color: var(--cream); border-radius: 14px; min-width: 0;
   padding: 7px 2px 6px; font: 800 .78rem var(--font-sign); cursor: pointer; display: grid; justify-items: center; gap: 2px;
@@ -129,3 +129,16 @@ html.calm .brow.picked { animation: none; }
 .swatch[aria-checked="true"] { border-color: var(--yellow); box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px rgba(0,0,0,.25); }
 .blook-sign { display: flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; }
 .blook-sign input { width: 20px; height: 20px; accent-color: var(--yellow); }
+
+/* P5: decorations */
+.decor-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+.decor-tool { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 14px; border: 2px solid transparent; background: var(--space-3);
+  color: var(--cream); font: 800 .72rem/1.15 var(--font-sign); text-align: center; cursor: pointer; }
+.decor-tool .em { font-size: 1.5rem; line-height: 1; }
+.decor-tool:hover { border-color: rgba(255,246,224,.5); }
+.decor-tool[aria-checked="true"] { background: var(--yellow); color: var(--ink); border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+.decor-msg { min-height: 1.4em; margin: 8px 0 0; font-weight: 700; font-size: .9rem; }
+.decor-msg.err { color: #ffb0b0; }
+.decor-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-weight: 700; }
+/* six tabs: smaller labels on narrow screens so "Buildings" and "Settings" fit */
+@media (max-width: 560px) { .tabs { gap: 3px; } .tabs button { font-size: .66rem; letter-spacing: -.01em; padding-inline: 0; } }
