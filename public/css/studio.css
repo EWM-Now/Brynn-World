@@ -114,3 +114,18 @@ html.calm .brow.picked { animation: none; }
   .builder-head h2 .icon { display: none; }
   .builder-head .chip { font-size: .72rem; padding: 4px 8px; }
 }
+
+/* P4: a building's look, opened under its row */
+.brow.styling { flex-wrap: wrap; }
+.blook { flex-basis: 100%; display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: var(--space-2, rgba(0,0,0,.25)); }
+.blook-row { display: grid; gap: 5px; }
+.blook-label { font: 800 .75rem var(--font-sign); letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
+.blook .look-opt:not([aria-checked="true"]) { background: var(--space-3); }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.swatch { width: 34px; height: 34px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; padding: 0;
+  background: linear-gradient(135deg, var(--roof) 0 45%, var(--wall) 45% 80%, var(--trim) 80%); box-shadow: inset 0 0 0 2px rgba(0,0,0,.25); }
+.swatch.usual { background: conic-gradient(#ff6fb8, #ffd84d, #7fe0c8, #5b72ff, #ff6fb8); }
+.swatch:hover { border-color: rgba(255,246,224,.5); }
+.swatch[aria-checked="true"] { border-color: var(--yellow); box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px rgba(0,0,0,.25); }
+.blook-sign { display: flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; }
+.blook-sign input { width: 20px; height: 20px; accent-color: var(--yellow); }

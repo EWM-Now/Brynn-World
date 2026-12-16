@@ -23,7 +23,7 @@ import { FLAGSHIP, planetState } from './planets.js';
 import { hasBlocked, clip, line, twitchChannel, discordInvite, httpsOrEmpty } from './validate.js';
 import { cleanInterests, INTERESTS, MAX_INTERESTS } from '../src/shared/interests.js';
 import { listGalaxies, galaxyForTeam, GALAXY_SLUG_RE } from './galaxies.js';
-import { TYPES, THINGS, PLOTS, plotAt, floats, needsBigPlot, normalizeWorld } from '../src/world/catalog.js';
+import { TYPES, THINGS, PLOTS, plotAt, floats, needsBigPlot, normalizeWorld, withBuildingLook } from '../src/world/catalog.js';
 
 export const MAX_STUDIO_BUILDINGS = 24;
 export const MAX_NAMED_LAYOUTS = 10;
@@ -97,7 +97,7 @@ export function cleanDraft(input) {
     }
     const rot = Number(b.rotation);
     const rotation = Number.isFinite(rot) ? Math.round(((rot % 360) + 540) % 360 - 180) : 0;
-    buildings.push({ id, type: type.id, name: bname, lat, lon, rotation });
+    buildings.push({ id, type: type.id, name: bname, lat, lon, rotation, ...withBuildingLook(type.id, b.look) });
   }
   if (buildings.filter((b) => b.type === 'plaza').length > 1) throw new Problem('A planet can only have one Town Square.', 'buildings');
 
@@ -254,12 +254,12 @@ router.post('/:slug/publish', onPlanet('editor'), notFlagship, wrap(async (req, 
     for (const [i, b] of d.buildings.entries()) {
       const config = b.type === 'merch' ? d.merch : {};
       await client.query(
-        `insert into buildings (planet_id, type_id, slot, name, lat, lon, rotation, config_published, config_draft, active, sort)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $8, true, $9)
+        `insert into buildings (planet_id, type_id, slot, name, lat, lon, rotation, config_published, config_draft, active, sort, look)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $8, true, $9, $10)
          on conflict (planet_id, slot) do update set type_id = excluded.type_id, name = excluded.name, lat = excluded.lat,
            lon = excluded.lon, rotation = excluded.rotation, config_published = excluded.config_published,
-           config_draft = excluded.config_draft, active = true, sort = excluded.sort, updated_at = now()`,
-        [req.planet.id, b.type, b.id, b.name, b.lat, b.lon, b.rotation, config, i]);
+           config_draft = excluded.config_draft, active = true, sort = excluded.sort, look = excluded.look, updated_at = now()`,
+        [req.planet.id, b.type, b.id, b.name, b.lat, b.lon, b.rotation, config, i, b.look ?? null]);
     }
     await client.query(
       `update buildings set active = false, updated_at = now() where planet_id = $1 and active and not (slot = any($2::text[]))`,

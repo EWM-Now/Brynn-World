@@ -3,7 +3,7 @@
 // The server checks everything again; this page only helps people get it right first time.
 import '../shared/polyfills.js';
 import { createWorld, webglAvailable } from '../world/engine.js';
-import { THINGS, TYPES, PLOTS, STYLES, plotAt, floats, needsBigPlot, normalizeWorld } from '../world/catalog.js';
+import { THINGS, TYPES, PLOTS, STYLES, BUILDING_LOOK, plotAt, floats, needsBigPlot, normalizeWorld, normalizeBuildingLook, withBuildingLook } from '../world/catalog.js';
 import { renderControls, renderLook, syncControls } from '../build/controls.js';
 import { avatarEmoji } from '../shared/avatars.js';
 import { $, $$, el, timeAgo } from '../shared/dom.js';
@@ -159,6 +159,37 @@ function newId(type) {
 }
 function setPlot(b, plot) { b.plot = plot.id; b.lat = plot.lat; b.lon = plot.lon; }
 
+// A building's look (style, colours, name sign): opened under its row with the brush button.
+let lookOpenId = null;
+function lookPanel(b) {
+  const cur = normalizeBuildingLook(b.look);
+  const set = (key, value) => {
+    const { look } = withBuildingLook(b.type, { ...cur, [key]: value });
+    if (look) b.look = look; else delete b.look; // the usual look isn't stored at all
+    drawBuildings();
+    changed({ rebuild: false });
+    rebuild3D(b.id);
+  };
+  const radio = (key, opt, attrs, ...kids) => el('button', {
+    type: 'button', role: 'radio', 'aria-checked': String(cur[key] === opt.id), onclick: () => set(key, opt.id), ...attrs,
+  }, ...kids);
+  const sign = el('input', { type: 'checkbox', checked: cur.sign, onchange: (e) => set('sign', e.target.checked) });
+  return el('div', { class: 'blook' },
+    el('div', { class: 'blook-row' }, el('span', { class: 'blook-label', text: 'Style' }),
+      el('div', { class: 'look-opts', role: 'radiogroup', 'aria-label': `${b.name} style` },
+        ...BUILDING_LOOK.style.map((o) => radio('style', o, { class: 'look-opt' }, `${o.emoji} ${o.name}`)))),
+    el('div', { class: 'blook-row' }, el('span', { class: 'blook-label', text: 'Colours' }),
+      el('div', { class: 'swatches', role: 'radiogroup', 'aria-label': `${b.name} colours` },
+        ...BUILDING_LOOK.colour.map((o) => {
+          const sw = radio('colour', o, { class: `swatch${o.wall ? '' : ' usual'}`, title: o.name, 'aria-label': o.name });
+          // colours set through the style object (the page's security rules don't allow style="" text)
+          if (o.wall) for (const k of ['wall', 'roof', 'trim']) sw.style.setProperty(`--${k}`, o[k]);
+          return sw;
+        }))),
+    el('label', { class: 'blook-sign' }, sign, ' Painted name sign out front'),
+  );
+}
+
 function drawBuildings() {
   const taken = (b) => takenPlots(b);
   $('#blist').replaceChildren(...draft.buildings.map((b) => {
@@ -179,7 +210,8 @@ function drawBuildings() {
     }
     const turn = (deg) => () => { b.rotation = ((Number(b.rotation) || 0) + deg + 540) % 360 - 180; changed({ rebuild: false }); rebuild3D(b.id); };
     const moving = movingId === b.id;
-    return el('li', { class: `brow${moving ? ' moving' : ''}`, 'data-id': b.id },
+    const styled = TYPES[b.type].kind === 'building', lookOpen = styled && lookOpenId === b.id;
+    return el('li', { class: `brow${moving ? ' moving' : ''}${lookOpen ? ' styling' : ''}`, 'data-id': b.id },
       el('span', { class: 'bemoji', title: type.name }, icon(TYPE_ICON[type.id] || 'star')),
       el('div', { class: 'bmain' }, name, where),
       el('div', { class: 'bbtns' },
@@ -187,10 +219,13 @@ function drawBuildings() {
         !floats(b.type) && el('button', { type: 'button', class: 'icon-btn', title: `Turn right ${TURN_STEP}°`, 'aria-label': `Turn ${b.name} right`, onclick: turn(TURN_STEP) }, icon('turnRight')),
         !floats(b.type) && world && el('button', { type: 'button', class: `icon-btn${moving ? ' on' : ''}`, title: 'Move it on the planet', 'aria-label': `Move ${b.name} on the planet`, 'aria-pressed': String(moving),
           onclick: () => (moving ? stopPlacing() : startPlacing(b)) }, icon('move')),
+        styled && el('button', { type: 'button', class: `icon-btn${lookOpen ? ' on' : ''}`, title: 'Change how it looks', 'aria-label': `Change how ${b.name} looks`, 'aria-expanded': String(lookOpen),
+          onclick: () => { lookOpenId = lookOpen ? null : b.id; drawBuildings(); if (!lookOpen) rebuild3D(b.id); } }, icon('brush')),
         el('button', { type: 'button', class: 'icon-btn danger', title: 'Take away', 'aria-label': `Take away ${b.name}`, onclick: () => {
           if (movingId === b.id) stopPlacing();
           draft.buildings = draft.buildings.filter((x) => x !== b); drawBuildings(); changed();
-        } }, icon('close'))));
+        } }, icon('close'))),
+      lookOpen && lookPanel(b));
   }));
   drawAddOptions();
 }

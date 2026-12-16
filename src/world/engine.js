@@ -385,7 +385,7 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     for (const b of list) {
       const type = TYPES[b.type];
       // t: the type's details with this building's own id, name, spot and turn on top
-      const t = { ...type, id: b.id, type: type.id, name: b.name, rotation: b.rotation, ...(b.lat !== null ? { lat: b.lat, lon: b.lon } : {}) };
+      const t = { ...type, id: b.id, type: type.id, name: b.name, rotation: b.rotation, ...(b.look ? { look: b.look } : {}), ...(b.lat !== null ? { lat: b.lat, lon: b.lon } : {}) };
       const make = BUILDINGS[type.id] || EXTRAS[type.id];
       try { make?.(ctx, t, pal); }
       catch (e) { console.error(`Couldn't build ${b.id}`, e); }

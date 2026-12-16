@@ -132,6 +132,7 @@ export function decodeWorld(code) {
 //   id: unique on the planet (Brynn.World uses the type id, e.g. 'theatre', which its panels open by)
 //   lat/lon: where it stands (null for things that float: balloon, mushrooms, stardust)
 //   rotation: extra turn in degrees
+//   look: (optional) how it looks: { style, colour, sign }. Left out when it's the usual look.
 // New building types are added to THINGS (and given a 3D model); planets then just list them.
 
 export const TYPES = Object.fromEntries(THINGS.map((t) => [t.id, t]));
@@ -163,10 +164,48 @@ export function normalizeBuildings(list) {
       name: String(b.name ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40) || type.name,
       lat: lat === null || lon === null ? null : lat, lon: lat === null || lon === null ? null : lon,
       rotation: num(b.rotation, -360, 360) ?? 0,
+      ...withBuildingLook(type.id, b.look),
     });
     if (out.length >= MAX_BUILDINGS) break;
   }
   return out;
+}
+
+// ---- building looks: what a building does stays the same, how it looks is up to the owner ----------
+// style: the shape (roofs, tops, trims). colour: a paint set. sign: a painted name sign in front.
+// Only real buildings (not the floating extras) have looks.
+export const BUILDING_LOOK = {
+  style: [
+    { id: 'classic', name: 'Classic', emoji: '🏠' },
+    { id: 'storybook', name: 'Storybook', emoji: '🍄' },
+    { id: 'starlight', name: 'Starlight', emoji: '⭐' },
+  ],
+  colour: [
+    { id: 'classic', name: 'Usual' },
+    { id: 'candy', name: 'Candy', wall: '#ffd6e8', roof: '#ff6fa8', trim: '#8fe3d0' },
+    { id: 'sunny', name: 'Sunny', wall: '#ffe9a8', roof: '#ff9f43', trim: '#ffffff' },
+    { id: 'ocean', name: 'Ocean', wall: '#cfe8ff', roof: '#2f6fd6', trim: '#7fe3ff' },
+    { id: 'meadow', name: 'Meadow', wall: '#e4f5c8', roof: '#4caf6a', trim: '#c58b4e' },
+    { id: 'twilight', name: 'Twilight', wall: '#6a5acd', roof: '#2a2160', trim: '#ffd84d' },
+    { id: 'snow', name: 'Snowy', wall: '#f6f8ff', roof: '#9fc3ff', trim: '#cfd8ea' },
+    { id: 'berry', name: 'Berry', wall: '#f3c6ff', roof: '#8e2f8f', trim: '#ffe28a' },
+  ],
+};
+export const DEFAULT_BUILDING_LOOK = { style: 'classic', colour: 'classic', sign: false };
+
+/** A clean building look with every key; anything unknown falls back to the usual. */
+export function normalizeBuildingLook(l) {
+  const src = l && typeof l === 'object' ? l : {};
+  const ok = (list, v) => (list.some((o) => o.id === v) ? v : 'classic');
+  return { style: ok(BUILDING_LOOK.style, src.style), colour: ok(BUILDING_LOOK.colour, src.colour), sign: src.sign === true };
+}
+
+/** `{ look }` when a building has a look of its own, otherwise nothing (so plain buildings stay as they were). */
+export function withBuildingLook(typeId, l) {
+  if (TYPES[typeId]?.kind !== 'building' || !l) return {};
+  const look = normalizeBuildingLook(l);
+  const differs = Object.keys(DEFAULT_BUILDING_LOOK).some((k) => look[k] !== DEFAULT_BUILDING_LOOK[k]);
+  return differs ? { look } : {};
 }
 
 // ---- plots: the spots a planet owner can put a building on -----------------------------------
