@@ -6,6 +6,7 @@ import { mergeVertices, mergeGeometries } from 'three/examples/jsm/utils/BufferG
 import { R, D2R, surfaceDir } from './helpers.js';
 import { simplex3, fbm, mulberry32 } from './noise.js';
 import { THINGS } from './catalog.js';
+import { themeOf } from './themes.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 /** 0 → 1 as x goes from a to b (works with a > b too). */
@@ -19,10 +20,11 @@ export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); r
 export function makeShape(cfg, sites) {
   const T = cfg.terrain;
   const nC = simplex3(cfg.seed), nM = simplex3(cfg.seed + 101), nW = simplex3(cfg.seed + 202), nD = simplex3(cfg.seed + 303);
+  const seaRise = T.oceans ? themeOf(cfg.style).sea || 0 : 0; // island themes sit lower in the sea
 
   function raw(x, y, z) {
     const c = fbm(nC, x * 1.25, y * 1.25, z * 1.25, 5) * 1.8 + 0.02; // continents
-    let h = c * 0.075;
+    let h = c * 0.075 - seaRise;
     if (T.mountains) {
       const ridge = Math.max(0, 1 - Math.abs(fbm(nM, x * 2.4 + 5, y * 2.4, z * 2.4, 4)) * 2.6);
       h += smooth(0.04, 0.4, c) * ridge ** 3 * 0.11;
@@ -160,49 +162,59 @@ export function buildPlants(shape, pal, cfg, small) {
   const pickables = [];
 
   // Trees ---------------------------------------------------------------------
-  const want = T.forests ? (small ? 480 : 950) : 50;
+  const TR = themeOf(cfg.style).trees;
+  const want = Math.round((T.forests ? (small ? 480 : 950) : 50) * (TR.density ?? 1));
   const spots = [];
   for (let tries = 0; spots.length < want && tries < want * 14; tries++) {
     randomDir(rnd, dir);
     const h = shape.height(dir.x, dir.y, dir.z);
     if ((shape.sea && h < 0.01) || h > 0.1 || shape.nearSite(dir.x, dir.y, dir.z, 1.15)) continue;
     const m = shape.moisture(dir.x, dir.y, dir.z);
-    if (shape.desertAt(dir.y, m) > 0.4) continue;
+    if (shape.desertAt(dir.y, m) > 0.4 && !TR.noPine) continue;
     const chance = T.forests ? smooth(-0.05, 0.25, m) * 0.95 + 0.03 : 0.08;
     if (rnd() > chance) continue;
     const snowy = shape.snowAt(dir.y, h, 0) > 0.4;
-    spots.push({ dir: dir.clone(), pine: snowy || h > 0.055 || cfg.style === 'frost' || (cfg.style === 'woodland' && rnd() < 0.5) || rnd() < 0.3, s: 0.32 + rnd() * 0.26, yaw: rnd() * 6.3, snowy });
+    // (The order of the rnd() calls is what keeps planets made before P2 exactly as they were.)
+    const pine = TR.noPine ? snowy : snowy || h > 0.055 || Boolean(TR.allPine) || (TR.extraPine ? rnd() < TR.extraPine : false) || rnd() < 0.3;
+    const kind = pine ? 'pine' : TR.kinds ? pickKind(TR.kinds, rnd()) : 'round';
+    spots.push({ dir: dir.clone(), pine, kind, s: 0.32 + rnd() * 0.26, yaw: rnd() * 6.3, snowy });
   }
   if (spots.length) {
     const trunkGeo = new THREE.CylinderGeometry(0.011, 0.016, 0.08, 5).translate(0, 0.04, 0);
-    const roundGeo = new THREE.IcosahedronGeometry(0.062, 0).translate(0, 0.12, 0);
-    const pineGeo = mergeGeometries([
-      new THREE.ConeGeometry(0.062, 0.11, 6).translate(0, 0.1, 0),
-      new THREE.ConeGeometry(0.045, 0.09, 6).translate(0, 0.165, 0),
-    ].map((g) => g.toNonIndexed()));
     const leafMat = new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.85 });
     const trunks = new THREE.InstancedMesh(trunkGeo, new THREE.MeshStandardMaterial({ color: pal.trunk, roughness: 0.9 }), spots.length);
-    const rounds = new THREE.InstancedMesh(roundGeo, leafMat, Math.max(1, spots.filter((s) => !s.pine).length));
-    const pines = new THREE.InstancedMesh(pineGeo, leafMat, Math.max(1, spots.filter((s) => s.pine).length));
-    rounds.count = 0; pines.count = 0;
-    const col = new THREE.Color();
+    // One instanced mesh per crown shape. round and pine always exist (classic planets add them in that order).
+    const kinds = ['round', 'pine', ...Object.keys(TR.kinds || {}).filter((k) => k !== 'round' && k !== 'pine')];
+    const crowns = Object.fromEntries(kinds.map((k) => {
+      const im = new THREE.InstancedMesh(CROWNS[k](), leafMat, Math.max(1, spots.filter((s) => s.kind === k).length));
+      im.count = 0;
+      return [k, im];
+    }));
+    const pineColour = TR.pine ? new THREE.Color(TR.pine) : null;
+    const col = new THREE.Color(), tm = new THREE.Matrix4(), tScale = new THREE.Vector3();
     const trees = [];
     spots.forEach((s, i) => {
       const scale = new THREE.Vector3().setScalar(s.s);
       standAt(shape, s.dir, scale, s.yaw, 0.006, mtx);
-      trunks.setMatrixAt(i, mtx);
-      const crown = s.pine ? pines : rounds, ci = crown.count++;
+      // Trunks: taller for palms and flat-tops, none for cactuses.
+      const tk = TRUNK[s.kind];
+      if (tk) { tm.copy(mtx).multiply(new THREE.Matrix4().makeScale(...tScale.set(tk[0], tk[1], tk[0]).toArray())); } else tm.copy(mtx);
+      trunks.setMatrixAt(i, tm);
+      const crown = crowns[s.kind], ci = crown.count++;
       crown.setMatrixAt(ci, mtx);
-      col.set(s.snowy ? pal.snow : pal.leaves[Math.floor(rnd() * pal.leaves.length)]).multiplyScalar(0.85 + rnd() * 0.25);
+      col.set(s.snowy ? pal.snow : s.pine && pineColour ? pineColour : pal.leaves[Math.floor(rnd() * pal.leaves.length)]);
+      if (s.pine && pineColour && !s.snowy) rnd(); // keep the random sequence the same either way
+      col.multiplyScalar(0.85 + rnd() * 0.25);
       crown.setColorAt(ci, col);
-      trees.push({ crown, ci, ti: i, base: mtx.clone(), s: s.s });
+      trees.push({ crown, ci, ti: i, base: mtx.clone(), tbase: tm.clone(), s: s.s });
     });
-    for (const im of [trunks, rounds, pines]) { im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere(); }
-    group.add(trunks, rounds, pines);
+    const meshes = kinds.map((k) => crowns[k]).filter((im) => im.count > 0 || im === crowns.round || im === crowns.pine);
+    for (const im of [trunks, ...meshes]) { im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere(); }
+    group.add(trunks, ...meshes);
     // Clicking a tree makes it wobble (handled by the engine through `pickables`).
     const lookup = new Map(trees.map((t) => [`${t.crown.uuid}:${t.ci}`, t]));
     const onPick = (mesh, id) => lookup.get(`${mesh.uuid}:${id}`);
-    pickables.push({ meshes: [rounds, pines], kind: 'tree', find: onPick, trunks });
+    pickables.push({ meshes, kind: 'tree', find: onPick, trunks });
   }
 
   // Rocks on the mountains --------------------------------------------------------
@@ -249,7 +261,139 @@ export function buildPlants(shape, pal, cfg, small) {
       group.add(im);
     }
   }
+  // The theme's own little things (lanterns, pumpkins, shells …) ------------------------------
+  const props = buildProps(shape, pal, cfg, small);
+  if (props) group.add(props);
   return { group, pickables };
+}
+
+// ---- tree shapes ---------------------------------------------------------------------------------
+const ni = (g) => (g.index ? g.toNonIndexed() : g);
+const merge = (...gs) => mergeGeometries(gs.map(ni));
+/** A weighted pick: kinds = { palm: 0.8, round: 0.2 }, r in [0, 1). */
+function pickKind(kinds, r) {
+  const total = Object.values(kinds).reduce((a, b) => a + b, 0);
+  let x = r * total;
+  for (const [k, w] of Object.entries(kinds)) { x -= w; if (x < 0) return k; }
+  return Object.keys(kinds)[0];
+}
+// Trunk stretch [width, height] per crown shape (missing = the usual trunk; null = no trunk).
+const TRUNK = { palm: [0.75, 2.3], flat: [0.9, 1.5], tall: [1, 1.2], cactus: [0, 0] };
+const CROWNS = {
+  round: () => new THREE.IcosahedronGeometry(0.062, 0).translate(0, 0.12, 0),
+  pine: () => merge(
+    new THREE.ConeGeometry(0.062, 0.11, 6).translate(0, 0.1, 0),
+    new THREE.ConeGeometry(0.045, 0.09, 6).translate(0, 0.165, 0)),
+  // a fluffy cloud of blossom
+  blossom: () => merge(
+    new THREE.IcosahedronGeometry(0.05, 0).translate(0, 0.13, 0),
+    new THREE.IcosahedronGeometry(0.04, 0).translate(0.042, 0.108, 0.016),
+    new THREE.IcosahedronGeometry(0.04, 0).translate(-0.036, 0.112, -0.026),
+    new THREE.IcosahedronGeometry(0.036, 0).translate(0.006, 0.1, -0.046),
+    new THREE.IcosahedronGeometry(0.034, 0).translate(-0.01, 0.168, 0.012)),
+  // a tall oval, like a poplar in autumn
+  tall: () => new THREE.IcosahedronGeometry(0.05, 0).scale(1, 1.75, 1).translate(0, 0.17, 0),
+  // a wide flat top on a tall trunk (savanna tree)
+  flat: () => merge(
+    new THREE.IcosahedronGeometry(0.078, 0).scale(1, 0.3, 1).translate(0, 0.128, 0),
+    new THREE.IcosahedronGeometry(0.05, 0).scale(1, 0.3, 1).translate(0.02, 0.145, -0.01)),
+  // a cactus with two arms
+  cactus: () => merge(
+    new THREE.CylinderGeometry(0.019, 0.022, 0.15, 7).translate(0, 0.07, 0),
+    new THREE.SphereGeometry(0.019, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 0.145, 0),
+    new THREE.CylinderGeometry(0.011, 0.011, 0.04, 6).rotateZ(Math.PI / 2).translate(0.03, 0.07, 0),
+    new THREE.CylinderGeometry(0.011, 0.011, 0.05, 6).translate(0.05, 0.09, 0),
+    new THREE.CylinderGeometry(0.01, 0.01, 0.034, 6).rotateZ(Math.PI / 2).translate(-0.028, 0.05, 0),
+    new THREE.CylinderGeometry(0.01, 0.01, 0.042, 6).translate(-0.045, 0.067, 0)),
+  // palm fronds fanned out at the top of a tall trunk
+  palm: () => merge(
+    new THREE.IcosahedronGeometry(0.022, 0).translate(0, 0.186, 0),
+    ...Array.from({ length: 7 }, (_, i) => new THREE.ConeGeometry(0.02, 0.1, 4).scale(1, 1, 0.35)
+      .rotateZ(-Math.PI / 2 - 0.4).translate(0.05, 0.172, 0).rotateY((i / 7) * Math.PI * 2 + 0.3))),
+};
+
+// ---- theme props ----------------------------------------------------------------------------------
+// Each kind: geo (made once per planet), colours (a list, or a palette key), size range, and an
+// optional glow (a second, lit shape at the same spot, e.g. a lantern's light).
+const PROP_KINDS = {
+  lantern: {
+    geo: () => merge(
+      new THREE.BoxGeometry(0.024, 0.012, 0.024).translate(0, 0.006, 0),
+      new THREE.BoxGeometry(0.01, 0.034, 0.01).translate(0, 0.029, 0),
+      new THREE.BoxGeometry(0.026, 0.006, 0.026).translate(0, 0.046, 0),
+      new THREE.ConeGeometry(0.024, 0.016, 4).rotateY(Math.PI / 4).translate(0, 0.07, 0)),
+    glow: () => new THREE.BoxGeometry(0.016, 0.014, 0.016).translate(0, 0.056, 0),
+    glowColour: '#ffd27a', colours: 'rock', size: [0.9, 1.2],
+  },
+  stone: { geo: () => new THREE.DodecahedronGeometry(0.016, 0).scale(1, 0.5, 1.2), colours: 'rock', size: [0.7, 1.4] },
+  pumpkin: {
+    geo: () => merge(
+      new THREE.SphereGeometry(0.022, 9, 6).scale(1, 0.72, 1).translate(0, 0.014, 0),
+      new THREE.CylinderGeometry(0.003, 0.004, 0.014, 5).translate(0, 0.034, 0)),
+    colours: ['#f08a2a', '#e8782a', '#ffa83a', '#d9662a'], size: [0.7, 1.4],
+  },
+  leafpile: { geo: () => new THREE.IcosahedronGeometry(0.03, 0).scale(1, 0.32, 1), colours: 'leaves', size: [0.7, 1.5] },
+  mesa: {
+    geo: () => merge(
+      new THREE.CylinderGeometry(0.036, 0.052, 0.13, 7).translate(0, 0.06, 0),
+      new THREE.CylinderGeometry(0.044, 0.036, 0.022, 7).translate(0, 0.135, 0)),
+    colours: 'rock', size: [0.8, 1.5],
+  },
+  boulder: { geo: () => new THREE.DodecahedronGeometry(0.026, 0).scale(1, 0.75, 1), colours: 'rock2', size: [0.6, 1.4] },
+  shell: {
+    geo: () => new THREE.SphereGeometry(0.011, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.55, 1.3),
+    colours: ['#fff0e6', '#ffc2b0', '#ffd9a8', '#ffe8f0'], size: [0.7, 1.3],
+  },
+  coral: {
+    geo: () => merge(
+      new THREE.ConeGeometry(0.008, 0.022, 5).translate(0, 0.011, 0),
+      new THREE.ConeGeometry(0.007, 0.018, 5).translate(0, 0.009, 0).rotateZ(0.6).translate(0.007, 0, 0),
+      new THREE.ConeGeometry(0.007, 0.016, 5).translate(0, 0.008, 0).rotateX(-0.6).translate(0, 0, -0.007)),
+    colours: ['#ff6a8a', '#ff9a5a', '#c07aff', '#ffd84d', '#ff7ad0'], size: [0.9, 1.4],
+  },
+};
+const WHERE = {
+  land: (shape, h) => (shape.sea ? h > 0.014 : h > -0.01) && h < 0.06,
+  beach: (shape, h) => shape.sea && h > 0.001 && h < 0.013,
+  shallow: (shape, h) => shape.sea && h > -0.034 && h < -0.01,
+  high: (shape, h) => h > 0.04 && h < 0.1,
+};
+
+function buildProps(shape, pal, cfg, small) {
+  const list = themeOf(cfg.style).props;
+  if (!list.length) return null;
+  const rnd = mulberry32(cfg.seed + 11), dir = new THREE.Vector3();
+  const group = new THREE.Group();
+  for (const { kind, count, where } of list) {
+    const K = PROP_KINDS[kind], ok = WHERE[where];
+    if (!K || !ok) continue;
+    const want = Math.round(count * (small ? 0.6 : 1)), mats = [];
+    for (let tries = 0; mats.length < want && tries < want * 60; tries++) {
+      randomDir(rnd, dir);
+      const h = shape.height(dir.x, dir.y, dir.z);
+      if (!ok(shape, h) || shape.snowAt(dir.y, h, 0) > 0.3 || shape.nearSite(dir.x, dir.y, dir.z, 1.15)) continue;
+      let sc = K.size[0] + rnd() * (K.size[1] - K.size[0]);
+      if (where === 'shallow') sc = Math.min(sc, (-h - 0.003) / 0.022); // stays under the water (coral is 0.022 tall)
+      mats.push(standAt(shape, dir, new THREE.Vector3().setScalar(sc), rnd() * 6.3, where === 'shallow' ? 0 : 0.003, new THREE.Matrix4()));
+    }
+    if (!mats.length) continue;
+    const colours = Array.isArray(K.colours) ? K.colours : [].concat(pal[K.colours]);
+    const im = new THREE.InstancedMesh(K.geo(), new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.8 }), mats.length);
+    const col = new THREE.Color();
+    mats.forEach((m, i) => {
+      im.setMatrixAt(i, m);
+      const c = colours[Math.floor(rnd() * colours.length)];
+      im.setColorAt(i, col.set(c).multiplyScalar(0.9 + rnd() * 0.2));
+    });
+    im.castShadow = where !== 'shallow'; im.receiveShadow = true;
+    group.add(im);
+    if (K.glow) {
+      const g = new THREE.InstancedMesh(K.glow(), new THREE.MeshStandardMaterial({ color: K.glowColour, emissive: K.glowColour, emissiveIntensity: 1.4 }), mats.length);
+      mats.forEach((m, i) => g.setMatrixAt(i, m));
+      group.add(g);
+    }
+  }
+  return group;
 }
 
 /** Nearest spot on dry land to lat/lon (searches outward), or null. */

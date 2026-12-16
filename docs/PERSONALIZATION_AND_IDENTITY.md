@@ -108,7 +108,7 @@ The two briefs and the Phase 2 plan touch the same screens. The universe map and
 | D2 ✓ | **Design system foundations**: tokens (colour, type, spacing), self-hosted fonts, a drawn icon set to replace emoji, shared CSS for every page, sound/motion/performance controls | Identity 12.7, 9 |
 | D3 ✓ | **Re-skin the existing pages** in the new system (no features change): homepage HUD, building panels, Studio → "Planet Workshop", account → "Cosmic Passport", Mission Control | Identity 6 |
 | P1 ✓ | **Workshop basics** (done): undo/redo, finer rotation, drag-to-place on server-checked spots, version history + restore, named layouts | Personalization 1 |
-| P2 | **Themes as real environments**: catalog registry + theme presets; the 11 styles become presets; add the first new ones (e.g. Cherry Blossom, Autumn Hollow, Desert Frontier, Oceanic) with their own vegetation and props, not just colours | Personalization 2 |
+| P2 ✓ | **Themes as real environments** (done: Cherry Blossom, Autumn Hollow, Desert Frontier, Oceanic): catalog registry + theme presets; the 11 styles become presets; add the first new ones (e.g. Cherry Blossom, Autumn Hollow, Desert Frontier, Oceanic) with their own vegetation and props, not just colours | Personalization 2 |
 | P3 | **Terrain, water and sky**: colours, ring styles, up to 3 moons, cloud amount, weather (snow, rain, petals), time of day, ambient sound | Personalization 3 |
 | P4 | **Building looks**: split function from appearance; 2–3 styles per building, colours, painted signs on the buildings | Personalization 4 |
 | P5 | **Decorations**: placeable trees, lamps, paths, benches, gardens (instanced, capped) | Personalization 5 |

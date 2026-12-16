@@ -281,11 +281,15 @@ export function createWorld(container, { mode = 'visit', names = {}, onOpen, onS
     tree.busy = true;
     sparkle(point, '#9cff9c', 14, 0.3);
     const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), m = new THREE.Matrix4();
+    const squash = new THREE.Matrix4(), tm = new THREE.Matrix4(), trunkOwn = new THREE.Matrix4();
     tree.base.decompose(p, q, s);
+    // the trunk's own stretch (palms are taller, cactuses have none), kept while the tree wobbles
+    if (tree.tbase) trunkOwn.copy(tree.base).invert().multiply(tree.tbase);
     tween(650, (k) => {
       const w = Math.sin(k * Math.PI * 3) * (1 - k) * 0.3;
       m.compose(p, q, s.clone().multiply(new THREE.Vector3(1 + w * 0.6, 1 - w, 1 + w * 0.6)));
-      tree.crown.setMatrixAt(tree.ci, m); pick.entry.trunks.setMatrixAt(tree.ti, m);
+      tm.copy(m).multiply(tree.tbase ? trunkOwn : squash.identity());
+      tree.crown.setMatrixAt(tree.ci, m); pick.entry.trunks.setMatrixAt(tree.ti, tm);
       tree.crown.instanceMatrix.needsUpdate = true; pick.entry.trunks.instanceMatrix.needsUpdate = true;
     }, () => { tree.busy = false; }, gen);
   }

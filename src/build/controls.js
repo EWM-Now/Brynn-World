@@ -14,7 +14,7 @@ function check(group, item) {
  */
 export function renderControls({ styles, terrain, buildings, extras }, getCfg, onChange) {
   styles.replaceChildren(...STYLES.map((s) => el('button', {
-    type: 'button', class: 'style-btn', role: 'radio', 'data-style': s.id, title: s.name,
+    type: 'button', class: 'style-btn', role: 'radio', 'data-style': s.id, title: s.full || s.name,
     onclick: () => onChange({ style: s.id }),
   }, Object.assign(el('i'), { style: `background: radial-gradient(circle at 35% 30%, ${s.swatch[2]}, ${s.swatch[0]} 55%, ${s.swatch[1]})` }), el('span', { text: s.name }))));
   terrain.replaceChildren(...TERRAIN.map((t) => check('terrain', t)));

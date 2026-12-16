@@ -16,6 +16,11 @@ export const STYLES = [
   { id: 'gothic', name: 'Gothic', swatch: ['#3a1f4a', '#8a1a3a', '#b8a8c8'] },
   { id: 'celestial', name: 'Celestial', swatch: ['#1a2a6a', '#f2c94c', '#c8d8ff'] },
   { id: 'cyberpunk', name: 'Cyberpunk', swatch: ['#ff2bd6', '#1a1036', '#2bf0ff'] },
+  // Added in Personalization P2: themes with their own trees and props (see themes.js).
+  { id: 'cherry', name: 'Blossom', full: 'Cherry Blossom', swatch: ['#ff9ac8', '#8fcf8a', '#fff0f6'] },
+  { id: 'autumn', name: 'Autumn', full: 'Autumn Hollow', swatch: ['#d9772f', '#7a4a2a', '#ffd27a'] },
+  { id: 'desert', name: 'Desert', full: 'Desert Frontier', swatch: ['#e8a35a', '#c0563a', '#ffe2a8'] },
+  { id: 'oceanic', name: 'Oceanic', full: 'Oceanic', swatch: ['#1aa0d8', '#ffe9b8', '#7ff0f0'] },
 ];
 
 export const TERRAIN = [

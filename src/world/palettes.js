@@ -107,6 +107,48 @@ const RAW = {
     atmo: '#ff2bd6', rim: '#2bf0ff', cloud: '#6a5a8a', ring: ['#ff2bd6', '#2bf0ff', '#b02bff'],
     moon: ['#c8c0e8', '#6a5a9a'], sky: ['#3a0a4a', '#0a1a4a', '#4a0a3a'],
   },
+
+  // ---- added in Personalization P2 (their trees and props are in themes.js) ----------------------
+  // Spring: pink blossom, fresh green grass, pale stone
+  cherry: {
+    deep: '#2a5f9a', shallow: '#9fe0ef', water: '#5ab8dc', waterOpacity: 0.78,
+    sand: '#f6e6d2', grass: '#9ad889', grass2: '#c4e89a', forest: '#6fbf78', desert: '#f0d0a0',
+    rock: '#c8bfc8', rock2: '#a89aa8', snow: '#fff8fb',
+    leaves: ['#ffb3d6', '#ff94c2', '#ffd1e6', '#ffc2dc', '#f77fb3'], trunk: '#5a3a3a',
+    flowers: ['#ffffff', '#ffc2dc', '#ffe48a', '#f77fb3'],
+    atmo: '#ffb3d9', rim: '#ffd6ea', cloud: '#fff7fb', ring: ['#ffd1e6', '#ffffff', '#d6f0d0'],
+    moon: ['#fff4f8', '#e0c8d4'], sky: ['#4a3a8a', '#2a4a8a', '#8a4a7a'],
+  },
+  // Amber, rust and gold under a warm dusk
+  autumn: {
+    deep: '#1f4060', shallow: '#7fa8a8', water: '#3f7a88', waterOpacity: 0.84,
+    sand: '#e0c08a', grass: '#a8a04a', grass2: '#c8a84a', forest: '#7a6a30', desert: '#d0a060',
+    rock: '#8a7060', rock2: '#6a5446', snow: '#f8f2e8',
+    leaves: ['#e8782a', '#d9502a', '#f2b33a', '#c0402a', '#f5d04a'], trunk: '#4a2e1e',
+    flowers: ['#f2b33a', '#ffffff', '#d9502a', '#a86ad0'],
+    atmo: '#ffb070', rim: '#ffd0a0', cloud: '#fff4e6', ring: ['#e8a05a', '#c0563a', '#f2d08a'],
+    moon: ['#f6e6c8', '#c8a878'], sky: ['#4a2a4a', '#2a2a5a', '#6a3a2a'],
+  },
+  // Sun-baked sand, red rock, a small oasis sea
+  desert: {
+    deep: '#1a6a8a', shallow: '#7fe0d8', water: '#2fb0c0', waterOpacity: 0.8,
+    sand: '#ffe2a8', grass: '#e8b86a', grass2: '#f0c880', forest: '#c89a50', desert: '#f2c27a',
+    rock: '#c0663f', rock2: '#9a4a30', snow: '#fff6ea',
+    leaves: ['#5f9a4a', '#6fae4f', '#4f8a3f', '#7fbf5a'], trunk: '#7a5a3a',
+    flowers: ['#ff5a7a', '#ffd84d', '#ffffff', '#ff9a3a'],
+    atmo: '#ffc080', rim: '#ffe0b0', cloud: '#fff8ee', ring: ['#e8a35a', '#c0563a', '#ffe2a8'],
+    moon: ['#fff0d8', '#d8b890'], sky: ['#5a2a4a', '#2a3a6a', '#7a4a2a'],
+  },
+  // Deep blue sea, white-sand islands, bright coral
+  oceanic: {
+    deep: '#06407a', shallow: '#5ff0ea', water: '#1aa0d8', waterOpacity: 0.7,
+    sand: '#fff3cf', grass: '#4fcf6a', grass2: '#8fe070', forest: '#2fa856', desert: '#ffe0a0',
+    rock: '#9a8a7a', rock2: '#7a6a5a', snow: '#ffffff',
+    leaves: ['#2fbf5a', '#4fd86a', '#1fa04a', '#7fe86a'], trunk: '#9a6a3f',
+    flowers: ['#ff5a8a', '#ffd84d', '#ffffff', '#ff9a5a'],
+    atmo: '#6ae0ff', rim: '#aaf0ff', cloud: '#ffffff', ring: ['#bff4ff', '#ffe9b8', '#7fd8f0'],
+    moon: ['#f4fbff', '#b8d0dc'], sky: ['#0f4a8a', '#0a5a7a', '#3a3a8a'],
+  },
 };
 
 const cache = {};

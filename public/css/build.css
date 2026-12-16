@@ -83,8 +83,9 @@ body.visiting .builder-toggle { display: none; }
   .builder { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 58vh; border-radius: 22px; }
   .builder.closed { transform: translateY(calc(100% + 24px)); }
   .checks { grid-template-columns: 1fr 1fr; }
-  .styles { grid-template-columns: repeat(6, 1fr); }
-  .style-btn { font-size: .7rem; padding: 6px 2px; }
+  .styles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .style-btn { font-size: .6rem; letter-spacing: -.01em; padding: 6px 1px; min-width: 0; }
+  .style-btn span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .style-btn i { width: 28px; height: 28px; }
   body.building .hud-top .hint { display: none; }
   .back-link span { display: none; }
