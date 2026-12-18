@@ -75,10 +75,18 @@ async function start() {
     $('#loading')?.classList.add('done');
   }
   loadFeeds(); // after the planet exists, so it hears the 'live' signal
+  if (!previewing) countVisit();
   if (planetSlug && planetSlug !== 'brynn' && site?.world) {
     setTabIcon(site.world, site.buildings);
     showWelcome(site.displayName, site.world.identity?.welcome);
   }
+}
+
+/** Tell the universe someone visited (an anonymous count for "trending"; nothing about you is sent or kept). */
+function countVisit() {
+  setTimeout(() => {
+    fetch('/api/universe/visit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: planetSlug || '' }), keepalive: true, credentials: 'omit' }).catch(() => {});
+  }, 4000); // after the planet has loaded, never in its way
 }
 
 /** The planet's welcome message (its owner wrote it): a little card that greets visitors, then fades. */

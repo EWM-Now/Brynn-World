@@ -19,6 +19,7 @@ import * as roles from './roles.js';
 import * as create from './create.js';
 import * as studio from './studio.js';
 import * as mission from './mission.js';
+import * as universe from './universe.js';
 import { loadReserved } from './reserved.js';
 import { startAnnouncer } from './announcer.js';
 
@@ -118,6 +119,7 @@ app.use('/api/studio', create.router); // check-slug + make a planet (before the
 app.use('/api/studio', studio.router); // drafts, preview, publish, visibility
 app.use('/api/studio', roles.router);
 app.use(mission.publicRouter);              // POST /api/reports
+app.use('/api/universe', universe.router);   // discovery lists + anonymous visit counting
 app.use('/api/mission', mission.router);     // Mission Control (staff only)
 app.use(oauth.router);
 
@@ -246,7 +248,7 @@ app.get(['/create', '/create/', '/create/index.html'], page('create/index.html')
 app.get(['/mission-control', '/mission-control/'], page('mission/index.html'));
 
 // Terms and Privacy. Kept in server/legal/ and filled in with the contact email from the admin page.
-const LEGAL_UPDATED = '15 December 2026'; // change when the wording of either page changes
+const LEGAL_UPDATED = '18 December 2026'; // change when the wording of either page changes
 const escapeHtml = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function legalPage(file) {
   const raw = fs.readFileSync(path.join(ROOT, 'server/legal', file), 'utf8').replace(/((?:src|href)="\/(?:dist|css)\/[^"?]+\.(?:js|css))"/g, `$1?v=${BUILD_ID}"`);
@@ -289,6 +291,7 @@ app.listen(PORT, () => {
   if (!SESSION_SECRET_SET) console.warn('⚠  SESSION_SECRET is not set: admin sign-ins reset whenever the server restarts.');
   if (!fs.existsSync(path.join(ROOT, 'public/dist/site.js'))) console.warn('⚠  public/dist is missing: run `npm run build`.');
   startAnnouncer();
+  universe.startVisitCounter();
   if (db.configured()) {
     // Create/upgrade the database tables, then copy Brynn.World in. Runs after the site is already
     // up, and a problem here never stops the site: it keeps running from settings.json.
@@ -297,3 +300,12 @@ app.listen(PORT, () => {
       .catch((e) => console.warn('[db] setup failed, the site keeps using settings.json:', e.message));
   }
 });
+
+// On shutdown (a new deploy), write the visits counted in the last minute before stopping.
+for (const sig of ['SIGTERM', 'SIGINT']) {
+  process.once(sig, () => {
+    const stop = () => process.exit(0);
+    setTimeout(stop, 3000).unref();
+    universe.flushVisits().finally(stop);
+  });
+}

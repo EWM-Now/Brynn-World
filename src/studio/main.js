@@ -468,6 +468,9 @@ $('#addItemBtn').addEventListener('click', () => {
 function drawSettings() {
   const link = $('#planetLink');
   link.href = `/p/${slug}`; link.textContent = `${location.host}/p/${slug}`;
+  // How many came (never who): anonymous totals, refreshed every few minutes.
+  const v = info.planet.visits7d || 0;
+  $('#visitsNote').textContent = info.planet.publishedAt ? `👀 ${v} ${v === 1 ? 'visit' : 'visits'} in the last 7 days (just a count: nobody's name or details are kept).` : '';
   $$('#visBox input').forEach((r) => { r.checked = r.value === info.planet.visibility; r.disabled = !isOwner(); });
   $('#visNote').textContent = isOwner() ? 'This changes straight away (no need to publish).' : 'Only the owner can change this.';
   $('#teamForm').hidden = !isOwner();

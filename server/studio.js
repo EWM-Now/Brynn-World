@@ -168,12 +168,12 @@ async function audit(q, req, action, meta = {}) {
 router.get('/:slug/draft', onPlanet('editor'), notFlagship, wrap(async (req, res) => {
   const pool = db.getPool();
   const { rows: [p] } = await pool.query(
-    `select p.draft, p.draft_updated_at, p.published_at, pr.username as draft_by
+    `select p.draft, p.draft_updated_at, p.published_at, p.visits_7d, pr.username as draft_by
        from planets p left join profiles pr on pr.user_id = p.draft_updated_by where p.id = $1`, [req.planet.id]);
   const stored = storedDraft(p.draft);
   const draft = stored && !stored.invalid ? await withDiscovery(stored, req.planet.id, pool) : stored;
   res.json({
-    planet: { slug: req.planet.slug, name: req.planet.name, visibility: req.planet.visibility, status: req.planet.status, publishedAt: p.published_at },
+    planet: { slug: req.planet.slug, name: req.planet.name, visibility: req.planet.visibility, status: req.planet.status, publishedAt: p.published_at, visits7d: p.visits_7d },
     role: req.access.role,
     draft: draft || await publishedDraft(req.planet.id, pool),
     hasChanges: Boolean(draft),
