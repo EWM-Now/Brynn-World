@@ -3,6 +3,7 @@
 import '../shared/polyfills.js';
 import { avatarEmoji } from '../shared/avatars.js';
 import { $, $$, el, timeAgo } from '../shared/dom.js';
+import { planetPortrait } from '../world/portrait.js';
 
 let reasons = {};
 let galaxies = [];   // for the planets' galaxy picker
@@ -117,6 +118,7 @@ loaders.planets = async () => {
   const [{ planets }, g] = await Promise.all([api('GET', `/api/mission/planets?q=${encodeURIComponent(q)}`), api('GET', '/api/mission/galaxies')]);
   galaxies = g.galaxies;
   $('#planetList').replaceChildren(...(planets.length ? planets.map((p) => el('li', { class: `mc-item${p.status === 'suspended' ? ' is-down' : ''}` },
+    Object.assign(planetPortrait(p.world, { size: 112 }), { className: 'mc-portrait', title: `${p.name}: how it looks` }),
     el('div', { class: 'mc-main' },
       el('div', { class: 'mc-title' }, planetLink(p.slug, p.name), ' ', el('code', { text: `/p/${p.slug}` }),
         p.status === 'suspended' ? tag('taken down', 'down') : p.visibility === 'private' ? tag('hidden by owner') : tag('public', 'ok'),

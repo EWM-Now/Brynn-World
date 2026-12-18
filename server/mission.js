@@ -33,6 +33,7 @@ import { FLAGSHIP, SLUG_RE } from './planets.js';
 import { loadReserved } from './reserved.js';
 import { clip, line } from './validate.js';
 import { listGalaxies, cleanGalaxy, GALAXY_SLUG_RE } from './galaxies.js';
+import { normalizeWorld } from '../src/world/catalog.js';
 
 export const REPORT_REASONS = {
   spam: 'Spam or scam',
@@ -154,12 +155,13 @@ router.get('/planets', wrap(async (req, res) => {
   const q = line(req.query.q, 40).toLowerCase();
   const { rows } = await db.getPool().query(
     `select p.slug, p.name, p.kind, p.visibility, p.status, p.created_at, p.published_at, p.suspended_at, p.suspended_reason,
-            p.featured_at, g.slug as galaxy,
+            p.featured_at, g.slug as galaxy, p.appearance_published as world,
             o.username as owner, (select count(*) from reports r where r.planet_id = p.id and r.status = 'open')::int as open_reports
        from planets p left join profiles o on o.user_id = p.owner_user_id left join galaxies g on g.id = p.galaxy_id
       where $1 = '' or lower(p.slug) like '%' || $1 || '%' or lower(p.name) like '%' || $1 || '%' or lower(o.username) like '%' || $1 || '%'
       order by p.status = 'suspended' desc, open_reports desc, p.created_at desc limit 100`, [q]);
-  res.json({ planets: rows });
+  // world: the published look, for each planet's portrait
+  res.json({ planets: rows.map((r) => ({ ...r, world: normalizeWorld(r.world) })) });
 }));
 
 async function planetBySlug(slug) {

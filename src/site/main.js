@@ -76,7 +76,7 @@ async function start() {
   }
   loadFeeds(); // after the planet exists, so it hears the 'live' signal
   if (planetSlug && planetSlug !== 'brynn' && site?.world) {
-    setTabIcon(site.world);
+    setTabIcon(site.world, site.buildings);
     showWelcome(site.displayName, site.world.identity?.welcome);
   }
 }

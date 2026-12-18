@@ -241,8 +241,8 @@ function setIdentity(patch, key = null) {
 }
 function drawIcon() {
   if (!draft) return;
-  $('#iconPreview').replaceChildren(planetIcon(draft.world, 176));
-  setTabIcon(draft.world);
+  $('#iconPreview').replaceChildren(planetIcon(draft.world, 176, draft.buildings));
+  setTabIcon(draft.world, draft.buildings);
 }
 function drawIdentity() {
   if (!draft) return;
