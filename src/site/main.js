@@ -6,6 +6,7 @@ import { $ } from '../shared/dom.js';
 import { avatarEmoji } from '../shared/avatars.js';
 import { setTabIcon } from '../world/icon.js';
 
+arriveFromWarp();
 setupPanels();
 // The ⚙️ studio link: always on Brynn.World (it asks for the password); on other planets only for their team.
 if (planetSlug && planetSlug !== 'brynn') $('.admin-link').hidden = true;
@@ -82,6 +83,16 @@ async function start() {
   }
 }
 
+/** Came here through the universe map: the way back goes to the galaxy (or list) you came from, and the
+ * warp's '#warp' comes off the address once its flash has faded (world.css does the fading). */
+function arriveFromWarp() {
+  try {
+    const from = sessionStorage.getItem('bw:from');
+    if (from && /^\/universe(\/[a-z0-9/~-]*)?(\?[\w=&%.~+-]*)?$/i.test(from)) $('#universeLink').href = from;
+  } catch { /* storage blocked: the link goes to the universe's front page */ }
+  if (location.hash === '#warp') setTimeout(() => history.replaceState(history.state, '', location.pathname + location.search), 900);
+}
+
 /** Tell the universe someone visited (an anonymous count for "trending"; nothing about you is sent or kept). */
 function countVisit() {
   setTimeout(() => {
@@ -120,6 +131,7 @@ function showMissing(unreachable = false) {
   $('#heroStatus').replaceChildren(
     Object.assign(document.createElement('a'), { href: '/', className: 'missing-link', textContent: 'Visit Brynn.World' }),
     Object.assign(document.createElement('a'), { href: '/build/', className: 'missing-link', textContent: 'Build your own planet' }),
+    Object.assign(document.createElement('a'), { href: '/universe', className: 'missing-link', textContent: 'Explore the universe' }),
   );
 }
 

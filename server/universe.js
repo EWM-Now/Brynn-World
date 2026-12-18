@@ -50,7 +50,8 @@ function fromCache(key, ttl, make) {
   listCache.set(key, { t: Date.now(), p });
   return p;
 }
-export const clearDiscoveryCache = () => listCache.clear();
+/** Forget cached answers: called after anything that can change which planets are public (see index.js). */
+export const clearDiscoveryCache = () => { listCache.clear(); idCache.clear(); };
 
 /** What a list shows of a planet's look: enough to draw its portrait (no decorations, no welcome text). */
 function portraitWorld(raw) {
@@ -64,24 +65,25 @@ function portraitWorld(raw) {
 }
 
 // ---- GET /api/universe/planets ----------------------------------------------------------------------
-// ?list=featured|new|trending|random|all &galaxy=<slug> &interest=<id> &q=<name> &limit=24 &offset=0
+// ?list=featured|new|trending|random|all &galaxy=<slug> (or &open=1: in no galaxy) &interest=<id> &q=<name> &limit=24 &offset=0
 router.get('/planets', wrap(async (req, res) => {
   if (searchLimited(req.ip)) return res.status(429).json({ error: 'Slow down a little, space traveller.' });
   const started = process.hrtime.bigint();
   const q = line(req.query.q, 40).toLowerCase();
   const galaxy = GALAXY_SLUG_RE.test(String(req.query.galaxy || '')) ? String(req.query.galaxy) : '';
+  const open = !galaxy && req.query.open === '1'; // "open space": planets that aren't in any galaxy
   const interest = INTEREST_IDS.has(String(req.query.interest || '')) ? String(req.query.interest) : '';
-  let list = LISTS.includes(req.query.list) ? req.query.list : (q || galaxy || interest ? 'all' : 'featured');
+  let list = LISTS.includes(req.query.list) ? req.query.list : (q || galaxy || open || interest ? 'all' : 'featured');
   const limit = Math.min(MAX_LIMIT, Math.max(1, parseInt(req.query.limit, 10) || 24));
   const offset = list === 'random' ? 0 : Math.min(MAX_OFFSET, Math.max(0, parseInt(req.query.offset, 10) || 0));
-  const key = JSON.stringify([list, galaxy, interest, q, limit, offset]);
-  const body = await fromCache(key, list === 'random' ? 10e3 : 30e3, () => findPlanets({ list, galaxy, interest, q, limit, offset }));
+  const key = JSON.stringify([list, galaxy, open, interest, q, limit, offset]);
+  const body = await fromCache(key, list === 'random' ? 10e3 : 30e3, () => findPlanets({ list, galaxy, open, interest, q, limit, offset }));
   res.set('Cache-Control', 'public, max-age=30');
   res.set('Server-Timing', `db;dur=${(Number(process.hrtime.bigint() - started) / 1e6).toFixed(1)}`);
   res.json(body);
 }));
 
-async function findPlanets({ list, galaxy, interest, q, limit, offset }) {
+async function findPlanets({ list, galaxy, open, interest, q, limit, offset }) {
   const where = [`p.status = 'published'`, `p.visibility = 'public'`];
   const args = [];
   const arg = (v) => { args.push(v); return `$${args.length}`; };
@@ -90,6 +92,7 @@ async function findPlanets({ list, galaxy, interest, q, limit, offset }) {
   if (list === 'featured') where.push('p.featured_at is not null');
   if (list === 'trending') where.push('p.visits_7d > 0');
   if (galaxy) where.push(`g.slug = ${arg(galaxy)}`);
+  if (open) where.push('p.galaxy_id is null');
   if (interest) where.push(`${arg(interest)} = any(p.interests)`);
   if (q) {
     const like = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
@@ -139,11 +142,33 @@ async function findPlanets({ list, galaxy, interest, q, limit, offset }) {
 }
 
 // ---- GET /api/universe/galaxies ---------------------------------------------------------------------
+// Every galaxy with how many planets it has and a peek at up to 5 of them (for the map), plus
+// "open space": the public planets that aren't in any galaxy.
 router.get('/galaxies', wrap(async (req, res) => {
-  const galaxies = await fromCache('galaxies', 60e3, () => listGalaxies(db.getPool()));
+  if (searchLimited(req.ip)) return res.status(429).json({ error: 'Slow down a little, space traveller.' });
+  const body = await fromCache('galaxies', 60e3, () => galaxyMap(db.getPool()));
   res.set('Cache-Control', 'public, max-age=60');
-  res.json({ galaxies });
+  res.json(body);
 }));
+
+async function galaxyMap(pool) {
+  const galaxies = await listGalaxies(pool);
+  const { rows } = await pool.query(
+    `select slug, name, world, gslug from (
+       select p.slug, p.name, p.appearance_published as world, g.slug as gslug,
+              row_number() over (partition by p.galaxy_id order by p.featured_at is null, p.visits_7d desc, p.published_at desc) as n
+         from planets p left join galaxies g on g.id = p.galaxy_id
+        where p.status = 'published' and p.visibility = 'public' and (p.galaxy_id is not null or p.kind <> 'official')) t
+      where n <= 5`);
+  const { rows: [open] } = await pool.query(
+    `select count(*)::int as n from planets
+      where status = 'published' and visibility = 'public' and galaxy_id is null and kind <> 'official'`);
+  const peek = (g) => rows.filter((r) => r.gslug === g).map((r) => ({ slug: r.slug, name: r.name, world: portraitWorld(r.world) }));
+  return {
+    galaxies: galaxies.map((g) => ({ ...g, preview: peek(g.slug) })),
+    openSpace: { planets: open.n, preview: peek(null) },
+  };
+}
 
 // ---- POST /api/universe/visit: someone opened a planet ----------------------------------------------
 // Counted in memory and written once a minute; each visitor once per planet per day.

@@ -74,13 +74,29 @@ body {
   font: 800 .95rem var(--font-sign); background: var(--yellow); color: var(--ink); border-color: var(--ink);
 }
 .pill-link:hover, .pill-link:focus-visible { color: var(--ink); }
-.stardust { right: 14px; top: 70px; padding: 6px 14px; color: var(--yellow); font: 800 1rem var(--font-sign); gap: 6px; display: flex; }
+.universe-link {
+  right: 14px; top: 70px; display: flex; align-items: center; gap: 6px; padding: 6px 14px; min-height: 40px;
+  text-decoration: none; font: 800 .95rem var(--font-sign);
+}
+.universe-link:hover, .universe-link:focus-visible { color: var(--yellow); }
+body.previewing .universe-link { display: none; }
+.stardust { right: 14px; top: 122px; padding: 6px 14px; color: var(--yellow); font: 800 1rem var(--font-sign); gap: 6px; display: flex; }
 @media (max-width: 640px) {
-  .pill-link .long { display: none; }
+  .pill-link .long, .universe-link .long { display: none; }
+  /* phones: the planet's name fills the top, so the way to the universe sits in the bottom corner */
+  .universe-link { top: auto; bottom: max(14px, env(safe-area-inset-bottom)); }
+  .stardust { top: 70px; }
   .world-title { margin-top: 52px; -webkit-text-stroke-width: 5px; text-shadow: 0 4px 0 var(--ink); }
 }
 .pill-link .short { display: none; }
-@media (max-width: 640px) { .pill-link .short { display: inline; } }
+.universe-link .short { display: none; }
+@media (max-width: 640px) { .pill-link .short, .universe-link .short { display: inline; } }
+
+/* Arriving from the universe map (address ends in #warp): the warp's cream flash fades out.
+   Pure CSS, so it's there from the first frame. With animations off it's simply never seen. */
+.warp-in { display: none; position: fixed; inset: 0; z-index: 60; pointer-events: none; background: #fff6e0; opacity: 0; }
+.warp-in:target { display: block; animation: warp-in .8s ease-out; }
+@keyframes warp-in { from { opacity: 1; } }
 
 /* /p/<name> with no planet: just the message and two ways onward. */
 body.no-planet .places, body.no-planet .stardust { display: none; }

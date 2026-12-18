@@ -1,0 +1,186 @@
+/* The universe map (/universe): galaxies, a galaxy's planets, the list view and the planet card. */
+
+html, body { min-height: 100%; }
+body { background: var(--space); overflow-x: hidden; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+#warp { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 50; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---- top bar ---------------------------------------------------------------------------------------- */
+.uni-bar {
+  position: relative; z-index: 5; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: max(12px, env(safe-area-inset-top)) 14px 10px;
+}
+.uni-home {
+  display: grid; place-items: center; width: 44px; height: 44px; flex: none; color: var(--cream);
+  background: var(--space-2); border: var(--line) solid var(--cream); border-radius: var(--radius-sm); box-shadow: var(--press);
+}
+.uni-home:hover, .uni-home:focus-visible { color: var(--yellow); }
+.uni-home .icon { width: 22px; height: 22px; }
+.uni-brand { margin: 0; font: 400 1.6rem var(--font-display); color: var(--cream); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; text-shadow: 0 3px 0 var(--ink); }
+.uni-views {
+  display: flex; gap: 2px; padding: 3px; margin-left: auto; border-radius: 14px;
+  background: var(--space-2); border: var(--line) solid var(--cream); box-shadow: var(--press);
+}
+.uni-views a {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; min-height: 36px; border-radius: 10px;
+  color: var(--cream); text-decoration: none; font: 800 .95rem var(--font-sign);
+}
+.uni-views a[aria-current="true"] { background: var(--yellow); color: var(--ink); }
+.uni-views a:not([aria-current="true"]):hover { background: var(--space-3); color: var(--yellow); }
+.uni-search input {
+  width: 200px; min-height: 42px; padding: 8px 14px; border-radius: 14px; color: var(--cream);
+  background: var(--space-2); border: var(--line) solid rgba(255, 246, 224, .55); font: 600 1rem var(--font-body);
+}
+.uni-search input::placeholder { color: var(--muted); }
+.uni-search input:focus { border-color: var(--yellow); outline: none; }
+.uni-random { min-height: 42px; }
+@media (max-width: 760px) {
+  .uni-brand { display: none; } /* the page's big title says it */
+  .uni-bar { padding-bottom: 4px; }
+  .uni-search { order: 5; flex: 1 1 100%; display: flex; gap: 8px; }
+  .uni-search input { width: auto; flex: 1; }
+  .uni-random .long { display: none; }
+  .uni-views a { padding: 6px 9px; }
+}
+
+main { position: relative; z-index: 1; }
+.problem {
+  margin: 12px auto; width: min(560px, calc(100vw - 28px)); padding: 12px 16px; border-radius: var(--radius-sm);
+  background: var(--space-2); border: var(--line) solid var(--red); color: var(--err); font-weight: 700; text-align: center;
+}
+
+/* ---- the map ---------------------------------------------------------------------------------------- */
+.map-view { display: flex; flex-direction: column; height: calc(100dvh - 76px); min-height: 420px; }
+.map-head { text-align: center; padding: 0 16px; position: relative; z-index: 2; }
+.map-head h1 {
+  margin: 4px 0 2px; font-size: clamp(1.9rem, 5vw, 3rem); color: var(--cream);
+  -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; text-shadow: 0 5px 0 var(--ink);
+}
+.map-head h1:focus { outline: none; }
+.map-sub { margin: 0 auto; max-width: 560px; font-weight: 600; text-shadow: 0 2px 0 var(--ink); }
+.map-back { margin-top: 2px; }
+.stage { position: relative; flex: 1; margin: 6px 10px 10px; min-height: 260px; }
+.map-more { position: relative; z-index: 2; text-align: center; margin: 0 0 14px; font-weight: 700; text-shadow: 0 2px 0 var(--ink); }
+.empty-space { position: absolute; inset: 40% 0 auto; text-align: center; font: 800 1.2rem var(--font-sign); }
+@media (max-width: 760px) { .map-view { height: calc(100dvh - 124px); } }
+
+/* A galaxy: a turning swirl in its theme's colours, its planets orbiting round it. */
+.galaxy-node {
+  position: absolute; left: var(--x); top: var(--y); width: var(--size); height: var(--size); transform: translate(-50%, -50%);
+  display: block; color: var(--cream); text-decoration: none; border-radius: 50%;
+  transition: transform .2s;
+}
+.galaxy-node:hover, .galaxy-node:focus-visible { transform: translate(-50%, -50%) scale(1.07); color: var(--yellow); }
+.galaxy-node:focus-visible { outline: none; }
+.galaxy-node:focus-visible .swirl { box-shadow: 0 0 0 4px var(--yellow); }
+.swirl {
+  position: absolute; inset: 14%; border-radius: 50%; display: grid; place-items: center;
+  animation: spin var(--spin, 50s) linear infinite;
+}
+.swirl::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; filter: blur(4px);
+  background:
+    radial-gradient(circle, rgba(255,246,224,.95) 0 9%, transparent 32%),
+    conic-gradient(from 0deg, var(--c1), transparent 26%, var(--c2) 33%, transparent 59%, var(--c3) 66%, transparent 92%, var(--c1));
+  -webkit-mask: radial-gradient(circle, #000 40%, transparent 70%); mask: radial-gradient(circle, #000 40%, transparent 70%);
+}
+.swirl .core { position: relative; }
+.swirl .core { font-size: calc(var(--size) * .2); animation: spin var(--spin, 50s) linear infinite reverse; filter: drop-shadow(0 2px 0 var(--ink)); }
+.orbit { position: absolute; inset: 0; animation: spin calc(var(--spin, 50s) * 1.6) linear infinite; pointer-events: none; }
+.peek {
+  position: absolute; left: 50%; top: 50%; width: calc(var(--size) * .26); height: calc(var(--size) * .26);
+  transform: rotate(var(--a)) translateY(calc(var(--size) * -.47)) rotate(calc(var(--a) * -1)) translate(-50%, -50%);
+  transform-origin: 0 0;
+}
+.node-label {
+  position: absolute; left: 50%; top: 100%; transform: translate(-50%, -4px); display: grid; text-align: center; white-space: nowrap;
+  text-shadow: 0 2px 0 var(--ink), 0 0 6px var(--ink);
+}
+.node-label b { font: 800 1.05rem var(--font-sign); }
+.node-label small { font: 700 .85rem var(--font-body); color: var(--muted); }
+.galaxy-node:hover .node-label small { color: var(--cream); }
+
+/* One galaxy's planets */
+.galaxy-glow {
+  position: absolute; left: 50%; top: 50%; width: min(70%, 70vh); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 30deg, var(--c1), transparent 25%, var(--c2) 40%, transparent 60%, var(--c3) 75%, transparent 92%, var(--c1));
+  -webkit-mask: radial-gradient(circle, rgba(0,0,0,.5), transparent 68%); mask: radial-gradient(circle, rgba(0,0,0,.5), transparent 68%);
+  opacity: .55; animation: spin 140s linear infinite;
+}
+.planet-node {
+  position: absolute; left: var(--x); top: var(--y); width: var(--size); height: var(--size); transform: translate(-50%, -50%);
+  padding: 0; border: 0; background: none; color: var(--cream); cursor: pointer; border-radius: 50%;
+}
+.planet-node .art { display: block; width: 100%; height: 100%; animation: bob 5s ease-in-out infinite; animation-delay: var(--bob); }
+.planet-node:hover .art, .planet-node:focus-visible .art { transform: scale(1.1); animation-play-state: paused; }
+.planet-node:focus-visible { outline: none; }
+.planet-node:focus-visible .art { outline: 3px solid var(--yellow); outline-offset: 2px; border-radius: 50%; }
+.planet-node .star { position: absolute; right: 2%; top: 2%; font-size: max(14px, calc(var(--size) * .2)); filter: drop-shadow(0 2px 0 var(--ink)); }
+.node-name {
+  position: absolute; left: 50%; top: 100%; transform: translateX(-50%); max-width: calc(var(--size) * 1.7);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 .9rem var(--font-sign);
+  text-shadow: 0 2px 0 var(--ink), 0 0 6px var(--ink);
+}
+.planet-node:hover .node-name { color: var(--yellow); }
+@keyframes bob { 50% { transform: translateY(-5px); } }
+
+/* ---- a planet's card ------------------------------------------------------------------------------- */
+.planet-card {
+  width: min(400px, calc(100vw - 24px)); padding: 22px 22px 24px; text-align: center; color: var(--text);
+  background: var(--space-2); border: 4px solid var(--cream); border-radius: 28px; box-shadow: 0 8px 0 var(--ink);
+}
+.planet-card[open] { animation: pop .25s ease-out; }
+.planet-card::backdrop { background: rgba(5, 8, 25, .55); }
+.planet-card .close {
+  position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer;
+  border-radius: 50%; border: 2px solid rgba(255,246,224,.5); background: var(--space-3); color: var(--cream);
+}
+.planet-card .close:hover { background: var(--red); color: var(--ink); }
+.card-art canvas { width: 150px; height: 150px; display: block; margin: 0 auto 6px; }
+.planet-card h2 { margin: 0 0 4px; overflow-wrap: anywhere; }
+.card-tag { margin: 0 0 10px; color: var(--muted); overflow-wrap: anywhere; }
+.card-meta { margin: 10px 0 16px; font-weight: 700; }
+.card-go { width: 100%; }
+@media (max-width: 560px) {
+  .planet-card { margin: auto auto 0; width: 100vw; max-width: 100vw; border-radius: 28px 28px 0 0; border-bottom: 0; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+}
+
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 0; padding: 0; }
+.chip { padding: 3px 10px; border-radius: 999px; background: var(--space-3); font: 700 .85rem var(--font-body); }
+.chip.official { background: var(--yellow); color: var(--ink); }
+
+/* ---- list view ------------------------------------------------------------------------------------- */
+.list-view { width: min(1100px, calc(100vw - 24px)); margin: 0 auto; padding-bottom: 40px; }
+.list-view h1 { margin: 6px 0 12px; text-align: center; font-size: clamp(1.8rem, 5vw, 2.6rem); -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; text-shadow: 0 5px 0 var(--ink); }
+.list-view h1:focus { outline: none; }
+.list-tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.list-tabs button {
+  min-height: 42px; padding: 6px 14px; border-radius: 14px; cursor: pointer; color: var(--cream); font: 800 .95rem var(--font-sign);
+  background: var(--space-2); border: var(--line) solid rgba(255,246,224,.55); box-shadow: 0 4px 0 var(--ink);
+}
+.list-tabs button[aria-pressed="true"] { background: var(--yellow); color: var(--ink); border-color: var(--ink); }
+.list-tabs button:not([aria-pressed="true"]):hover { border-color: var(--cream); color: var(--yellow); }
+.list-filters { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center; margin: 14px 0 6px; }
+.list-filters label { display: flex; gap: 8px; align-items: center; font: 800 .95rem var(--font-sign); }
+.list-filters select {
+  min-height: 40px; padding: 6px 10px; border-radius: 12px; color: var(--cream); background: var(--space-2);
+  border: 2px solid rgba(255,246,224,.55); max-width: 60vw;
+}
+.list-note { text-align: center; color: var(--muted); font-weight: 700; min-height: 1.5em; margin: 6px 0 10px; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.card {
+  display: flex; gap: 14px; align-items: center; height: 100%; padding: 12px 14px; text-decoration: none; color: var(--text);
+  background: var(--space-2); border: var(--line) solid rgba(255,246,224,.6); border-radius: var(--radius); box-shadow: 0 5px 0 var(--ink);
+  transition: transform .15s, border-color .15s;
+}
+.card:hover, .card:focus-visible { transform: translateY(-3px); border-color: var(--yellow); color: var(--text); }
+.card-pic { width: 88px; height: 88px; flex: none; }
+.card-body { display: grid; gap: 4px; min-width: 0; }
+.card-title { font: 800 1.15rem var(--font-sign); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-line { color: var(--muted); font-size: .95rem; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.card .chips { justify-content: flex-start; }
+.card .chip { font-size: .78rem; padding: 2px 8px; }
+.card-visits { font-size: .85rem; color: var(--muted); font-weight: 600; }
+.list-more { text-align: center; margin-top: 18px; }
+@media (max-width: 400px) { .cards { grid-template-columns: 1fr; } .card-pic { width: 72px; height: 72px; } }

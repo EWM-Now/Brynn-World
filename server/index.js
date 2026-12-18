@@ -113,6 +113,14 @@ app.get('/api/public/discord', discordFeed);
 app.get('/api/planets/:slug/twitch', twitchFeed);
 app.get('/api/planets/:slug/discord', discordFeed);
 
+// When a planet is published, hidden, taken down, featured, moved to a galaxy or deleted, the
+// universe's lists forget their cached answers straight away (instead of up to a minute later).
+const CHANGES_PUBLIC = /^\/api\/(?:studio\/[^/]+\/(?:publish|visibility)|mission\/|me\/delete|admin\/)/;
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && CHANGES_PUBLIC.test(req.path)) res.on('finish', () => { if (res.statusCode < 400) universe.clearDiscoveryCache(); });
+  next();
+});
+
 // ---- citizen accounts (sign-in with Twitch, Discord or email) ---------------------
 app.use('/api', accounts.router);
 app.use('/api/studio', create.router); // check-slug + make a planet (before the /:slug routes)
@@ -246,6 +254,9 @@ app.get(['/admin', '/admin/', '/admin/index.html'], page('admin/index.html'));
 app.get(['/account', '/account/', '/account/index.html'], page('account/index.html'));
 app.get(['/create', '/create/', '/create/index.html'], page('create/index.html'));
 app.get(['/mission-control', '/mission-control/'], page('mission/index.html'));
+// The universe map (one page; the script picks the view from the address)
+app.get(['/universe', '/universe/', '/universe/list', '/universe/open'], page('universe/index.html'));
+app.get(['/universe/g/:slug', '/universe/g/:slug/'], (req, res, next) => (/^[a-z0-9-]{2,32}$/.test(req.params.slug) ? page('universe/index.html')(req, res, next) : next()));
 
 // Terms and Privacy. Kept in server/legal/ and filled in with the contact email from the admin page.
 const LEGAL_UPDATED = '18 December 2026'; // change when the wording of either page changes
